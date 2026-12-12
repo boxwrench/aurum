@@ -32,7 +32,7 @@ The creator’s brief is **imposing, inevitable, deliberate**. BX-77 has already
 - Keep the crest, high gorget, riveted shoulders and hexagonal reactor housing readable in silhouette and three-quarter light. The red point sits inside a dark horizontal recess.
 - Brass marks command armor. Chrome catches narrow highlights. Preserve dark articulation at the joints and a heavy woven cape. Reserve saturated crimson for the scanner and the signal.
 - Use warm service lamps to reveal structure through cold rain. Keep the brightest reflection away from the scanner. Inspect the outline at gameplay distance while moving.
-- **Playable chapter 04 study.** Beyond the Foundry arch, a single crimson signal brightens as BX-77 approaches the dais. The [room layout](../golden_knight/validation/relay.jpg) and proximity response are game interpretations. A synchronized pulse from the chest remains a proposal.
+- **Playable chapter 04 study.** Beyond the Foundry arch, the player reconstructs a failed roll call and a surviving path through two stations. The [hall](../golden_knight/validation/story-hall.jpg), dialogue, two-record lock and incoming reply are game interpretations. A synchronized pulse from the chest remains a proposal.
 
 ## Production tracker
 
