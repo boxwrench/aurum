@@ -38,29 +38,29 @@ button{background:#0e1e17;border-color:#396546}
 #before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
 #compare:after{content:"";position:absolute;inset:0 auto 0 var(--split);width:1px;background:#bfffd2}
 #split{width:100%;margin:14px 0;accent-color:var(--gold);cursor:ew-resize}
-</style>
-<header><b>Aurum / BX-77</b><nav><a href="#listen">Listen</a><a href="#room">Room</a><a href="#optics">Compare</a><a href="#motion">Motion</a><a href="#look">Materials</a><a href="#play">Play</a></nav></header>
+table{width:100%;border-collapse:collapse;text-align:right;font-size:clamp(11px,1.12vw,15px)}th:first-child{text-align:left}td,th{padding:7px 2px;border-bottom:1px solid var(--line)}caption{text-align:left;color:var(--gold);padding:8px 0}</style>
+<header><b>Aurum / BX-77</b><nav><a href="#listen">Listen</a><a href="#room">Room</a><a href="#optics">Compare</a><a href="#motion">Motion</a><a href="#look">Materials</a><a href="#play">Play</a><a href="#pace">Timing</a></nav></header>
 <main>
 <section id="listen">
-<small>BX-77 &nbsp; / &nbsp; FIELD RECORDING &nbsp; / &nbsp; MIX 01</small>
+<small>BX-77 &nbsp; / &nbsp; FIELD RECORDING &nbsp; / &nbsp; MIX 02 · WEST FIRST</small>
 <h2>Listen to Aegis</h2>
 <p>Start at a low volume. Can you follow the boots under the reactor? Listen for the rain pulling back under the arch and the reply after the lock turns.</p>
-<audio id="route" controls preload="metadata" style="width:100%" src="../audio/route-recording.ogg"></audio>
+<audio id="route" controls preload="metadata" style="width:100%" src="../audio/chapter-route.ogg"></audio>
 <div class="row" style="margin-top:12px">
 <button data-at="0">00:00 Boots</button>
-<button data-at="5">00:05 Arch</button>
-<button data-at="29">00:29 Lock</button>
-<button data-at="35">00:35 Reply</button>
-<button data-at="41">00:41 Return</button>
+<button data-at="14">00:14 Arch</button>
+<button data-at="47">00:47 Lock</button>
+<button data-at="52">00:52 Reply</button>
+<button data-at="59">00:59 Return</button>
 </div>
-<p id="cue" aria-live="polite">48.6 s · Stereo · Jump buttons start just before the cue. <a href="../audio/route-recording.ogg" download>Save recording</a></p>
+<p id="cue" aria-live="polite">67.2 s · Stereo · Jump buttons start just before the cue. <a href="../audio/chapter-route.ogg" download>Save recording</a></p>
 </section>
 <section id="room">
 <small>Chapter 04 &nbsp; / &nbsp; Playable study</small>
 <h1>Aegis goes quiet</h1>
 <p>Every Keep should have reported by now. Only rain answers. Walk through the arch as BX-77 and recover the last two records in this playable interpretation of <a href="https://www.boxwrench.dev/lore/">The Call to the Past</a>.</p>
 <figure>
-<img id="scene" src="validation/phosphor-linked.jpg" alt="The open relay with its illuminated glass lens">
+<img id="scene" src="validation/chapter-linked.jpg" alt="The open relay with its illuminated glass lens">
 <figcaption class="row"><div role="group" aria-label="Camera position">
 <button aria-pressed="false">01 Approach</button>
 <button aria-pressed="false">02 Hall</button>
@@ -68,7 +68,7 @@ button{background:#0e1e17;border-color:#396546}
 <button aria-pressed="false">04 Dais</button>
 <button aria-pressed="true">05 Link</button>
 <button aria-pressed="false">06 Reply</button>
-</div><a href="validation/phosphor-compact.jpg">4:3 capture ↗</a></figcaption>
+</div><a href="validation/chapter-compact.jpg">4:3 capture ↗</a></figcaption>
 </figure>
 </section>
 <section id="optics">
@@ -99,13 +99,47 @@ button{background:#0e1e17;border-color:#396546}
 <p><a href="validation/column.jpg">Compare the Blender column</a> &nbsp; · &nbsp; <a href="validation/radeon.jpg">Four camera angles</a></p>
 </section>
 <section id="play">
-<small>Linux x86-64 &nbsp; / &nbsp; dc61498</small>
+<small>Linux x86-64 &nbsp; / &nbsp; b2056c1</small>
 <h2>Walk the route</h2>
 <p>Extract the entire Linux archive, open the extracted folder and run <code>Aurum.x86_64</code>. Press F beside each amber station in either order. At the center of the dais, press F again and wait for a reply. The link remains open until you quit.</p>
-<nav><a class="download" href="Aurum-dc61498-Linux.tar.gz" download>Linux game ↓</a><a class="download" href="Courtyard-dc61498-source.zip" download>Unity source ↓</a></nav>
+<nav><a class="download" href="Aurum-b2056c1-Linux.tar.gz" download>Linux game ↓</a><a class="download" href="Courtyard-b2056c1-source.zip" download>Unity source ↓</a></nav>
 <p>WASD to move · Shift to run · Hold right mouse to orbit · F to interact · L to compare palettes · H to hide hints · Esc to exit.</p>
-<p>All 17 story checks passed on the R9700. <a href="validation/audio.txt">Read the test log</a> or <a href="validation/dc61498.sha256">check archive hashes</a>.</p>
+<p>Both station orders passed from spawn on the R9700. Try the other order after restarting. <a href="validation/chapter.txt">Read the test log</a> or <a href="validation/b2056c1.sha256">check archive hashes</a>.</p>
 </section>
+<section id="pace">
+<small>Vulkan · R9700 · VSync 1</small><h2>From the rain to the relay</h2><p>Frame intervals in milliseconds across 180 frames per view after 30 warmup frames. At 60 Hz each frame has 16.67 ms. The last column counts intervals over 25 ms.</p><h3>Display GPU · concurrent workload</h3><div class="grid"><table><caption>1080p</caption><thead><tr><th>View</th><th>Median</th><th>95th</th><th>Max</th><th>&gt;25</th></tr>
+</thead><tbody><tr><th>Spawn</th><td>17.17</td><td>33.46</td><td>36.49</td><td>25</td></tr>
+<tr><th>Columns</th><td>17.48</td><td>33.30</td><td>33.65</td><td>25</td></tr>
+<tr><th>Arch</th><td>17.41</td><td>32.94</td><td>35.92</td><td>21</td></tr>
+<tr><th>Hall</th><td>17.13</td><td>33.38</td><td>36.23</td><td>23</td></tr>
+<tr><th>Dais</th><td>17.45</td><td>33.56</td><td>34.72</td><td>48</td></tr>
+<tr><th>Dais linked</th><td>25.98</td><td>34.11</td><td>40.48</td><td>139</td></tr>
+<tr><th>Hall linked</th><td>22.05</td><td>33.37</td><td>46.28</td><td>35</td></tr>
+</tbody></table><table><caption>1440p</caption><thead><tr><th>View</th><th>Median</th><th>95th</th><th>Max</th><th>&gt;25</th></tr>
+</thead><tbody><tr><th>Spawn</th><td>24.32</td><td>26.78</td><td>38.06</td><td>58</td></tr>
+<tr><th>Columns</th><td>25.69</td><td>27.75</td><td>35.05</td><td>126</td></tr>
+<tr><th>Arch</th><td>24.71</td><td>26.96</td><td>34.77</td><td>78</td></tr>
+<tr><th>Hall</th><td>20.39</td><td>21.96</td><td>37.83</td><td>1</td></tr>
+<tr><th>Dais</th><td>20.36</td><td>22.20</td><td>33.46</td><td>2</td></tr>
+<tr><th>Dais linked</th><td>21.67</td><td>23.51</td><td>34.17</td><td>2</td></tr>
+<tr><th>Hall linked</th><td>21.94</td><td>26.38</td><td>40.04</td><td>31</td></tr>
+</tbody></table></div><h3>Second GPU · same desktop</h3><div class="grid"><table><caption>1080p</caption><thead><tr><th>View</th><th>Median</th><th>95th</th><th>Max</th><th>&gt;25</th></tr>
+</thead><tbody><tr><th>Spawn</th><td>18.16</td><td>35.09</td><td>36.98</td><td>73</td></tr>
+<tr><th>Columns</th><td>20.44</td><td>30.93</td><td>35.24</td><td>28</td></tr>
+<tr><th>Arch</th><td>16.77</td><td>27.12</td><td>37.87</td><td>17</td></tr>
+<tr><th>Hall</th><td>21.76</td><td>29.41</td><td>35.67</td><td>35</td></tr>
+<tr><th>Dais</th><td>22.59</td><td>33.31</td><td>39.54</td><td>33</td></tr>
+<tr><th>Dais linked</th><td>16.65</td><td>20.44</td><td>32.29</td><td>4</td></tr>
+<tr><th>Hall linked</th><td>16.69</td><td>23.08</td><td>47.19</td><td>5</td></tr>
+</tbody></table><table><caption>1440p</caption><thead><tr><th>View</th><th>Median</th><th>95th</th><th>Max</th><th>&gt;25</th></tr>
+</thead><tbody><tr><th>Spawn</th><td>18.46</td><td>26.30</td><td>34.98</td><td>16</td></tr>
+<tr><th>Columns</th><td>18.08</td><td>25.39</td><td>30.22</td><td>13</td></tr>
+<tr><th>Arch</th><td>19.58</td><td>24.75</td><td>31.97</td><td>9</td></tr>
+<tr><th>Hall</th><td>16.74</td><td>26.11</td><td>34.45</td><td>19</td></tr>
+<tr><th>Dais</th><td>17.97</td><td>23.73</td><td>26.52</td><td>3</td></tr>
+<tr><th>Dais linked</th><td>17.20</td><td>23.74</td><td>31.29</td><td>7</td></tr>
+<tr><th>Hall linked</th><td>17.40</td><td>29.74</td><td>35.73</td><td>45</td></tr>
+</tbody></table></div><p>Both runs use the same desktop. At 1440p the older build also missed the 16.67 ms target at spawn (24.14 ms median versus 24.32 ms here). Repeat on an idle machine before judging the cost of the lens.</p></section>
 </main>
 <footer>Local review page · Bookmark this file to reopen it. Keep it in the golden_knight folder beside the builds and validation media.</footer>
 <script>
@@ -121,8 +155,8 @@ const views=document.querySelectorAll('#room button');
 const scene=document.querySelector('#scene');
 views.forEach((button,index)=>button.onclick=()=>{
   views.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-  scene.src='validation/phosphor-'+['approach','hall','node1','core','linked','answer'][index]+'.jpg';
-  scene.alt=['Boxwrench approaching the illuminated arch','Boxwrench facing the hexagonal relay between the pillars','Reading the east record','The dormant lock','The opened relay','The response from the past'][index];
+  scene.src='validation/chapter-'+['approach','hall','node0','core','linked','answer'][index]+'.jpg';
+  scene.alt=['Boxwrench approaching the illuminated arch','Boxwrench facing the hexagonal relay between the pillars','Reading the west record','The dormant lock','The opened relay','The response from the past'][index];
 });
 </script>
 </html>

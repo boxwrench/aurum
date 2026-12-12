@@ -21,7 +21,7 @@ python3 tools/check_aurum.py
 
 For an existing clone, run `git lfs pull` before opening Unity. GitHub Actions checks the LFS objects and source handoff on pushes to main and on pull requests.
 
-- **Play on Linux x86-64.** Extract the complete `golden_knight/Aurum-dc61498-Linux.tar.gz` release and run `./Aurum-dc61498/Aurum.x86_64` from the extraction directory. If the archive is absent, [build the player](docs/development.md).
+- **Play on Linux x86-64.** Extract the complete `golden_knight/Aurum-b2056c1-Linux.tar.gz` release and run `./Aurum-b2056c1/Aurum.x86_64` from the extraction directory. If the archive is absent, [build the player](docs/development.md).
 - **Edit the game.** Open [Courtyard](golden_knight/Courtyard/README.md) with Unity **6000.0.85f2**. Load `Assets/Foundry.unity` and press Play. The knight and buildings appear at runtime.
 - **Edit Boxwrench.** Start with [V7 in Blender](golden_knight/v7/README.md). Keep V6 available for the import comparison.
 
@@ -47,4 +47,4 @@ For a quick source check, run `python3 tools/check_aurum.py` from this directory
 
 ## Sound credits
 
-Powered by Stability AI. Selected physical effects were generated with Stable Audio 3 Small-SFX. The reactor, relay body, lamp and terminal are synthesized locally. See the [source inventory and notice](audio/NOTICE) and [listen to the recorded route](audio/route-recording.ogg).
+Powered by Stability AI. Selected physical effects were generated with Stable Audio 3 Small-SFX. The reactor, relay body, lamp and terminal are synthesized locally. See the [source inventory and notice](audio/NOTICE) and [listen to the recorded route](audio/chapter-route.ogg).

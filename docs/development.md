@@ -89,7 +89,7 @@ Run the extracted player with a visible window on the test monitor.
 grep -E 'PACE_|ASSERT|FOUNDRY_FAILURES' pace.log
 ```
 
-Verify the actual resolution, GPU and vsync setting in PACE_DEVICE. Leave the window visible. Automated modes continue when focus changes. At each station the test skips 30 frames and times 180 consecutive end-of-frame intervals with the normal HUD and simulation clock. Screenshots follow sampling. The final check runs toward the gate. Require three PACE_MS lines and FOUNDRY_FAILURES 0. Compare p95 and intervals longer than 25 ms at 60 Hz. These are application timings, not physical monitor scans.
+Verify the actual resolution, GPU and vsync setting in PACE_DEVICE. Leave the window visible. Automated modes continue when focus changes. At each station the test skips 30 frames and times 180 consecutive end-of-frame intervals with the normal HUD and simulation clock. Screenshots follow sampling. The final check runs toward the gate. Require seven PACE_MS lines (spawn, columns, arch, hall, dais, linked dais and linked hall) and FOUNDRY_FAILURES 0. Compare p95 and intervals longer than 25 ms at 60 Hz. These are application timings, not physical monitor scans.
 
 ## Verify the relay hall
 
@@ -100,7 +100,7 @@ From an extracted Linux player directory, run the graphical test separately from
 grep -E 'ASSERT|FOUNDRY_FAILURES' relay.log
 ```
 
-Expect the route, record and link assertions to pass and `FOUNDRY_FAILURES 0`. The test starts near the arch and writes `/tmp/aurum04-approach.png`, `/tmp/aurum04-hall.png` and `/tmp/aurum04-core.png`. Compare with the [recorded route](../golden_knight/validation/phosphor-hall.jpg). The test walks the east station first, invokes the same interaction method as F and checks the link after departure. Repeat manually from spawn using F at the west station first, orbit at both jambs, toggle the palette with L, and return through the arch. Check that the support columns do not hide the character and rain streaks stop inside.
+Expect the route, record and link assertions to pass and `FOUNDRY_FAILURES 0`. The test walks from the courtyard spawn and writes `/tmp/aurum04-approach.png`, `/tmp/aurum04-hall.png` and `/tmp/aurum04-core.png`. Compare with the [recorded route](../golden_knight/validation/phosphor-hall.jpg). The test walks the east station first, invokes the same interaction method as F and checks the link after departure. Append `-westFirst` to reverse the order. Repeat manually from spawn using F at the west station first, orbit at both jambs, toggle the palette with L, and return through the arch. Check that the support columns do not hide the character and rain streaks stop inside.
 
 ## Combined audio checks
 
@@ -115,3 +115,10 @@ LOGS="$LOGS" audio/check.sh
 ```
 
 Expect AUDIO_FAILURES 0 in idle and route logs plus FOUNDRY_FAILURES 0 in the route log. Check the renderer, maximum estimated beat error under 10 ms, detected boot contacts, 2/2 reads, one opening, 5.5 s reply delay, peak below full scale and a non-silent mix. Keep the log for any timing miss. Repeat under idle GPU conditions before attributing the cause. Use `NOBUILD=1` only with a known matching player. The [primer](primer/audio.md) explains what still needs listening.
+
+
+### Full chapter regression on Linux
+
+Run `PY=/ai/environments/comfyui-rocm714/bin/python tools/verify_chapter.sh` on Nautilus or point PY at a Python environment with the audio dependencies. Use a visible desktop. The script builds once and sequentially checks both station orders, recorded mixes, traversal, and live timings. Each run prints a private temporary directory containing the logs, paired WAV and JSON files, and timing screenshots. Inspect the reported GPU and long frames even on success. Avoid concurrent captures because the player reuses names in /tmp.
+
+For a single reverse-order audio run use `audio/check.sh -westFirst`. The scripted interactions bypass keyboard input. Also play with F, H and L before signing off.

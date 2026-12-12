@@ -21,4 +21,6 @@ For a new take, specify one action, the material, listener distance and the desi
 
 The first recorder sat beside an AudioSource and captured only a muted rain track. Moving the test listener to a child without sources and checking the quietest whole second caught that failure. The [asset tests](../../audio/test_prep.py) also check the rhythm of the footfall band. A low pulse and long overlapping tails can hide a clean attack. The initial mix reduced the beds and reactor and shortened footfall tails.
 
-[Play the captured route](../../audio/route-recording.ogg). Compare the first steady steps with the turn, listen for a discontinuity at shelter, then hear whether the opening leaves space for the reply. Repeat at low playback volume. The checks can detect silence, clock drift and overload. The balance still needs a listener.
+[Play the captured route](../../audio/chapter-route.ogg). Compare the first steady steps with the turn, listen for a discontinuity at shelter, then hear whether the opening leaves space for the reply. Repeat at low playback volume. The checks can detect silence, clock drift and overload. The balance still needs a listener.
+
+The listener sits behind Boxwrench. A release cue mixed at the lock can sound too quiet from the camera. The opening has its own source so changing its audible range leaves the repeating pulse alone. Compare the recorded opening with the walk in both station orders.

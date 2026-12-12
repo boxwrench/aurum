@@ -1,5 +1,15 @@
 # Foundry validation · 12 December 2026
 
+## Full chapter · b2056c1
+
+[Checks and frame intervals](chapter.txt) · [Archive hashes](b2056c1.sha256) · [West-first recording](../../audio/chapter-route.ogg) · [Window timings](../review.html#pace)
+
+Separate players walked from spawn in each order. Duplicate reads, empty and partial lock attempts, repeated activation and return all passed. Each run played two records and one opening. Reply delay was 5.50 s. West and east listener peaks were 0.579 and 0.651. The opening exceeded the walk by 3.08 and 3.10 dB respectively. The exported Ogg passed the same recording checks. Scripted reads bypass the physical F key. The camera swept 72 angles at each of five locations, including both sides of the doorway.
+
+**Timing caveat.** Lore v3, Vulkan, vsync 1, 60 Hz desktop. Each stationary sample covers 180 intervals after 30 warmup frames. The display R9700 was at 98–99% utilization during spot checks while another graphics process was active. The second pass restricted Vulkan to the other R9700 using `DRI_PRIME=pci-0000_06_00_0!`. Both runs still presented through the same desktop. The samples cover settled views, excluding the opening animation. Repeat on an idle desktop before changing the approved optics.
+
+A control run of the archived 0b30e79 build on this desktop measured 24.140 ms median at 1440p spawn, compared with 24.315 ms for b2056c1 and 16.658 ms in its historical test. The smaller control window was resized to 1920 × 1043 and cannot be compared directly with 1080p. The extracted chapter route used 1280 × 683 and 720 × 540 for screenshots. The four chapter timing runs used the requested dimensions.
+
 ## Combined sound candidate dc61498
 
 [Check output](audio.txt) · [Archive hashes](dc61498.sha256) · [Route recording](../../audio/route-recording.ogg)

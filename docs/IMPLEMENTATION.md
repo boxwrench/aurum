@@ -29,19 +29,19 @@ Use the combined audio and narrative branch as the base. The shared main checkou
 
 ### 1. Verify both story routes
 
-In [FoundryBench.cs](../golden_knight/Courtyard/Assets/FoundryBench.cs), `RelayRoute` starts at the arch and currently walks east first. It invokes `RelaySignal.Read()` directly. Add a west-first variant by parameterizing station order. Calculate expected record bits from the visited station indices. Start each route with fresh scene state. Keep the existing east-first run for regression coverage.
+Run `PY=/ai/environments/comfyui-rocm714/bin/python tools/verify_chapter.sh` on Nautilus. The runner prints its temporary evidence directory first. It builds once, then runs independent west-first and east-first players. [RelayRoute](../golden_knight/Courtyard/Assets/FoundryBench.cs) walks from spawn and calls `RelaySignal.Read()` directly. Check the order marker in each log before comparing the WAV and JSON files. Keep the GPU free during captures.
 
 Check that a distant read does nothing, duplicate reads leave the same count, the lock rejects zero and one record, both orders unlock it, and the reply survives long enough to read. Verify the open link persists outside and resets on restart. Play once from spawn using physical F input. Check the camera against both doorway edges and toggle H and L. Record which checks were manual.
 
 ### 2. Measure the hall
 
-`WindowPacing` currently samples z = −10, 0 and 8. Keep those controls. Add hall and dais views around z = 19.7 and 25 facing forward. Capture the dormant and linked states separately. Reach the linked state through normal interactions. Stabilize the view before sampling. Use the same 30 warmups and 180 samples as the existing test.
+`WindowPacing` samples z = −10, 0 and 8. Keep those controls. It also measures hall and dais views around z = 19.7 and 25 facing forward. Capture the dormant and linked states separately. Reach the linked state through normal interactions. Stabilize the view before sampling. Use the same 30 warmups and 180 samples as the existing test.
 
 Follow the [timing procedure](development.md#live-window-timing). Report device, build, resolution, palette, vsync, state, median, p95, maximum and count above 25 ms. At 60 Hz the nominal interval is 16.67 ms. Compare with the same hardware and settings. Keep offscreen readback costs separate from window intervals. Investigate regressions before simplifying the approved optics.
 
 ### 3. Review the combined soundscape
 
-The combined branch includes the narrative work through a9525c5. See [audio checks](development.md#combined-audio-checks) and the [recording](../audio/route-recording.ogg). The relay stays faintly audible outside after linking. First reads, opening and reply have dedicated cues. Listen for buried steps, abrupt changes in rain, excessive reverb and masking at the reply. Coordinate any gain changes with the sound agent. Keep the measured mix for comparison.
+The combined branch includes the narrative work through a9525c5. See [audio checks](development.md#combined-audio-checks) and the [recording](../audio/chapter-route.ogg). The relay stays faintly audible outside after linking. First reads, opening and reply have dedicated cues. Listen for buried steps, abrupt changes in rain, excessive reverb and masking at the reply. Coordinate any gain changes with the sound agent. Keep the measured mix for comparison.
 
 ### 4. Prepare the next candidate
 

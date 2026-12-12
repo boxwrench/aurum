@@ -1,6 +1,6 @@
 # Foundry sound library
 
-[Listen to the relay route](route-recording.ogg) · [Recording marks, seconds](route-recording.json) · [How it was made](../docs/primer/audio.md) · [Credits and source names](NOTICE)
+[Listen to the relay route](chapter-route.ogg) · [Recording marks, seconds](chapter-route.json) · [How it was made](../docs/primer/audio.md) · [Credits and source names](NOTICE)
 
 The player loads prepared audio from [Resources/Audio](../golden_knight/Courtyard/Assets/Resources/Audio). A normal Unity build needs neither Python nor ComfyUI. The [source folder](source/) holds 34 selected takes. The generated audition pages and rejected takes are outside the source tree.
 
@@ -27,7 +27,7 @@ fresh=$(mktemp -d)
 "$PY" -I audio/prep.py audio/source "$fresh"
 "$PY" -I audio/test_prep.py "$fresh"
 diff -qr -x '*.meta' "$clips" "$fresh"
-"$PY" -I audio/test_prep.py --route audio/route-recording.ogg
+"$PY" -I audio/test_prep.py --route audio/chapter-route.ogg
 ```
 
 [prep.py](prep.py) replaces **all WAV and Ogg files beneath its destination**. Keep that destination separate from the source picks. To promote a reviewed change, run `"$PY" -I audio/prep.py audio/source "$clips"`, inspect the diff and preserve Unity metadata. A fixed Ogg serial and bit-exact muxing stabilize output on the same toolchain. Run [the Unity checks](../docs/development.md#combined-audio-checks) after any promotion.
@@ -45,3 +45,5 @@ GPU=1 OUT=out_ai3 PROMPTS=round3.json audio/spike/run_sa3.sh
 Listen before replacing any pick. Round one lives in [sa3_run.py](spike/sa3_run.py). Later prompt sets are [round two](spike/round2.json) and [round three](spike/round3.json). The synth and page scripts preserve the original experiment. Reproduction of the released clips starts from the selected FLACs.
 
 Powered by Stability AI. See [NOTICE](NOTICE) for the model attribution, seed inventory and licensing notes.
+
+The full recording starts at spawn. The legacy mark `leftSpawn` denotes leaving the arch approach near z = 8.3. Compare with the [earlier short run](route-recording.ogg). The current mix leaves headroom for overlapping cues and gives the lock release a separate source from the scheduled booms.

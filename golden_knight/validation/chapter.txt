@@ -1,0 +1,234 @@
+Aegis Goes Quiet / Linux b2056c1 / Vulkan / default Lore palette
+
+west/route
+RELAY_ORDER west-east
+ASSERT fresh scene True at (0.00, 0.00, -10.00)
+ASSERT spawn to approach True at (0.00, 0.01, 7.91)
+ASSERT dormant relay True at (0.00, 0.01, 7.91)
+ASSERT threshold crossed True at (0.00, 0.01, 19.61)
+ASSERT out of range True at (0.00, 0.01, 19.61)
+ASSERT relay active True at (0.00, 0.01, 25.58)
+ASSERT dais blocks True at (0.00, 0.01, 25.58)
+ASSERT lock needs both records True at (0.00, 0.01, 25.58)
+ASSERT waypoint (0.00, 0.00, 20.70) True at (0.00, 0.01, 20.78)
+ASSERT waypoint (-2.40, 0.00, 20.70) True at (-2.29, 0.01, 20.70)
+ASSERT record 0 True at (-2.29, 0.01, 20.70)
+ASSERT repeat 0 True at (-2.29, 0.01, 20.70)
+ASSERT waypoint (0.00, 0.00, 20.70) True at (-0.13, 0.01, 20.70)
+ASSERT waypoint (0.00, 0.00, 25.00) True at (0.00, 0.01, 24.91)
+ASSERT one record rejected True at (0.00, 0.01, 24.91)
+ASSERT waypoint (0.00, 0.00, 20.70) True at (0.00, 0.01, 20.83)
+ASSERT waypoint (2.40, 0.00, 20.70) True at (2.29, 0.01, 20.71)
+ASSERT record 1 True at (2.29, 0.01, 20.71)
+ASSERT repeat 1 True at (2.29, 0.01, 20.71)
+ASSERT waypoint (0.00, 0.00, 20.70) True at (0.12, 0.01, 20.70)
+ASSERT waypoint (0.00, 0.00, 25.00) True at (0.00, 0.01, 24.91)
+ASSERT path open True at (0.00, 0.01, 24.91)
+ASSERT repeat activation True at (0.00, 0.01, 24.91)
+ASSERT returned to Foundry True at (0.00, 0.01, 13.27)
+ASSERT clear of gate True at (0.00, 0.01, 8.29)
+ASSERT link persists outside True at (0.00, 0.01, 8.29)
+ASSERT reactor pulses scheduled True at (0.00, 0.01, 8.29)
+ASSERT reactor on beat True at (0.00, 0.01, 8.29)
+ASSERT relay faint at spawn True at (0.00, 0.01, 8.29)
+ASSERT relay full at dais True at (0.00, 0.01, 8.29)
+ASSERT relay recedes after return True at (0.00, 0.01, 8.29)
+ASSERT open link heard outside True at (0.00, 0.01, 8.29)
+ASSERT each record voiced once True at (0.00, 0.01, 8.29)
+ASSERT lock silent until open True at (0.00, 0.01, 8.29)
+ASSERT opening voiced once True at (0.00, 0.01, 8.29)
+ASSERT reply on cue True at (0.00, 0.01, 8.29)
+ASSERT footfalls present True at (0.00, 0.01, 8.29)
+ASSERT steps while walking True at (0.00, 0.01, 8.29)
+ASSERT step interval True at (0.00, 0.01, 8.29)
+ASSERT feet alternate True at (0.00, 0.01, 8.29)
+ASSERT turn steps True at (0.00, 0.01, 8.29)
+FOOTFALLS steps=158 walking=18 interval=0.33-0.33s alternate=17/17 turn=36
+ASSERT audio device live True at (0.00, 0.01, 8.29)
+ASSERT clocks agree True at (0.00, 0.01, 8.29)
+ASSERT listener below full scale True at (0.00, 0.01, 8.29)
+ASSERT mix never silent True at (0.00, 0.01, 8.29)
+ASSERT zone open at spawn True at (0.00, 0.01, 8.29)
+ASSERT zone sheltered in hall True at (0.00, 0.01, 8.29)
+ASSERT route recorded True at (0.00, 0.01, 8.29)
+MIX rate=48000 callbacks=3168 peak=0.579 dsp/game=1.018 seconds=67.6 shelter=0.00/1.00 quietestSecond=-26.2dB
+RELAYVOICE pulses=26 maxPeakError=3.80ms booms=3 terminalPeak=0.80 reads=2/2 opens=1 replyDelay=5.50s endGain=0.22
+AUDIO_FAILURES 0
+FOUNDRY_FAILURES 0
+
+east/route
+RELAY_ORDER east-west
+ASSERT fresh scene True at (0.00, 0.00, -10.00)
+ASSERT spawn to approach True at (0.00, 0.01, 7.91)
+ASSERT dormant relay True at (0.00, 0.01, 7.91)
+ASSERT threshold crossed True at (0.00, 0.01, 19.61)
+ASSERT out of range True at (0.00, 0.01, 19.61)
+ASSERT relay active True at (0.00, 0.01, 25.58)
+ASSERT dais blocks True at (0.00, 0.01, 25.58)
+ASSERT lock needs both records True at (0.00, 0.01, 25.58)
+ASSERT waypoint (0.00, 0.00, 20.70) True at (0.00, 0.01, 20.78)
+ASSERT waypoint (2.40, 0.00, 20.70) True at (2.29, 0.01, 20.70)
+ASSERT record 1 True at (2.29, 0.01, 20.70)
+ASSERT repeat 1 True at (2.29, 0.01, 20.70)
+ASSERT waypoint (0.00, 0.00, 20.70) True at (0.13, 0.01, 20.70)
+ASSERT waypoint (0.00, 0.00, 25.00) True at (0.00, 0.01, 24.91)
+ASSERT one record rejected True at (0.00, 0.01, 24.91)
+ASSERT waypoint (0.00, 0.00, 20.70) True at (0.00, 0.01, 20.83)
+ASSERT waypoint (-2.40, 0.00, 20.70) True at (-2.29, 0.01, 20.71)
+ASSERT record 0 True at (-2.29, 0.01, 20.71)
+ASSERT repeat 0 True at (-2.29, 0.01, 20.71)
+ASSERT waypoint (0.00, 0.00, 20.70) True at (-0.12, 0.01, 20.70)
+ASSERT waypoint (0.00, 0.00, 25.00) True at (0.00, 0.01, 24.91)
+ASSERT path open True at (0.00, 0.01, 24.91)
+ASSERT repeat activation True at (0.00, 0.01, 24.91)
+ASSERT returned to Foundry True at (0.00, 0.01, 13.27)
+ASSERT clear of gate True at (0.00, 0.01, 8.29)
+ASSERT link persists outside True at (0.00, 0.01, 8.29)
+ASSERT reactor pulses scheduled True at (0.00, 0.01, 8.29)
+ASSERT reactor on beat True at (0.00, 0.01, 8.29)
+ASSERT relay faint at spawn True at (0.00, 0.01, 8.29)
+ASSERT relay full at dais True at (0.00, 0.01, 8.29)
+ASSERT relay recedes after return True at (0.00, 0.01, 8.29)
+ASSERT open link heard outside True at (0.00, 0.01, 8.29)
+ASSERT each record voiced once True at (0.00, 0.01, 8.29)
+ASSERT lock silent until open True at (0.00, 0.01, 8.29)
+ASSERT opening voiced once True at (0.00, 0.01, 8.29)
+ASSERT reply on cue True at (0.00, 0.01, 8.29)
+ASSERT footfalls present True at (0.00, 0.01, 8.29)
+ASSERT steps while walking True at (0.00, 0.01, 8.29)
+ASSERT step interval True at (0.00, 0.01, 8.29)
+ASSERT feet alternate True at (0.00, 0.01, 8.29)
+ASSERT turn steps True at (0.00, 0.01, 8.29)
+FOOTFALLS steps=158 walking=18 interval=0.33-0.33s alternate=17/17 turn=36
+ASSERT audio device live True at (0.00, 0.01, 8.29)
+ASSERT clocks agree True at (0.00, 0.01, 8.29)
+ASSERT listener below full scale True at (0.00, 0.01, 8.29)
+ASSERT mix never silent True at (0.00, 0.01, 8.29)
+ASSERT zone open at spawn True at (0.00, 0.01, 8.29)
+ASSERT zone sheltered in hall True at (0.00, 0.01, 8.29)
+ASSERT route recorded True at (0.00, 0.01, 8.29)
+MIX rate=48000 callbacks=3214 peak=0.651 dsp/game=1.033 seconds=68.6 shelter=0.00/1.00 quietestSecond=-26.2dB
+RELAYVOICE pulses=26 maxPeakError=1.38ms booms=3 terminalPeak=0.80 reads=2/2 opens=1 replyDelay=5.50s endGain=0.22
+AUDIO_FAILURES 0
+FOUNDRY_FAILURES 0
+
+traverse
+ASSERT arrive at arch True at (0.00, 0.01, 9.70)
+ASSERT return from arch True at (0.00, 0.01, -10.19)
+ASSERT column blocks True at (3.55, 0.01, -1.49)
+ASSERT round column True at (1.58, 0.01, 2.54)
+ASSERT pipe barrier True at (7.25, 0.01, -3.00)
+ASSERT outer wall True at (0.00, 0.01, -14.35)
+ASSERT orbit near (6.80, 0.00, -3.00) min=0.72 max=3.90 True at (6.80, 0.01, -3.00)
+ASSERT orbit near (1.45, 0.00, 0.00) min=0.77 max=3.90 True at (1.45, 0.01, 0.00)
+ASSERT orbit near (0.00, 0.00, -13.50) min=1.00 max=3.90 True at (0.00, 0.01, -13.50)
+ASSERT orbit near (-0.94, 0.00, 13.50) min=0.35 max=3.90 True at (-0.94, 0.01, 13.50)
+ASSERT orbit near (0.94, 0.00, 13.50) min=0.35 max=3.90 True at (0.94, 0.01, 13.50)
+ASSERT held pose True at (0.00, 0.01, -5.00)
+ASSERT pose restored True at (0.00, 0.01, -5.00)
+ASSERT resume True at (0.00, 0.01, -2.83)
+ASSERT march distance True at (0.00, 0.01, -5.45)
+ASSERT quarter turn True at (0.98, 0.01, -5.45)
+FOUNDRY_FAILURES 0
+
+1080
+PACE_DEVICE AMD Radeon AI PRO R9700 (RADV GFX1201) 1920x1080 vsync=1
+PACE_MS view=spawn z=-10 median=17.170 p95=33.462 max=36.490 over25=25
+PACE_MS view=columns z=0 median=17.481 p95=33.301 max=33.653 over25=25
+PACE_MS view=arch z=8 median=17.407 p95=32.941 max=35.924 over25=21
+ASSERT real time gate approach True at (0.00, 0.01, 9.01)
+ASSERT unlinked baseline True at (0.00, 0.01, 9.25)
+PACE_MS view=hall z=19.7 median=17.129 p95=33.384 max=36.230 over25=23
+PACE_MS view=dais z=25 median=17.447 p95=33.561 max=34.723 over25=48
+ASSERT linked benchmark True at (0.00, 0.02, 25.00)
+PACE_MS view=dais-linked z=25 median=25.983 p95=34.110 max=40.477 over25=139
+PACE_MS view=hall-linked z=19.7 median=22.046 p95=33.367 max=46.282 over25=35
+FOUNDRY_FAILURES 0
+
+1440
+PACE_DEVICE AMD Radeon AI PRO R9700 (RADV GFX1201) 2560x1440 vsync=1
+PACE_MS view=spawn z=-10 median=24.315 p95=26.782 max=38.056 over25=58
+PACE_MS view=columns z=0 median=25.692 p95=27.755 max=35.055 over25=126
+PACE_MS view=arch z=8 median=24.715 p95=26.956 max=34.766 over25=78
+ASSERT real time gate approach True at (0.00, 0.01, 9.01)
+ASSERT unlinked baseline True at (0.00, 0.01, 9.25)
+PACE_MS view=hall z=19.7 median=20.393 p95=21.963 max=37.827 over25=1
+PACE_MS view=dais z=25 median=20.356 p95=22.205 max=33.458 over25=2
+ASSERT linked benchmark True at (0.00, 0.02, 25.00)
+PACE_MS view=dais-linked z=25 median=21.666 p95=23.511 max=34.173 over25=2
+PACE_MS view=hall-linked z=19.7 median=21.943 p95=26.375 max=40.040 over25=31
+FOUNDRY_FAILURES 0
+
+secondary/1080
+PACE_DEVICE AMD Radeon AI PRO R9700 (RADV GFX1201) 1920x1080 vsync=1
+PACE_MS view=spawn z=-10 median=18.158 p95=35.095 max=36.981 over25=73
+PACE_MS view=columns z=0 median=20.442 p95=30.926 max=35.242 over25=28
+PACE_MS view=arch z=8 median=16.771 p95=27.124 max=37.868 over25=17
+ASSERT real time gate approach True at (0.00, 0.01, 9.02)
+ASSERT unlinked baseline True at (0.00, 0.01, 9.27)
+PACE_MS view=hall z=19.7 median=21.763 p95=29.415 max=35.673 over25=35
+PACE_MS view=dais z=25 median=22.593 p95=33.312 max=39.536 over25=33
+ASSERT linked benchmark True at (0.00, 0.02, 25.00)
+PACE_MS view=dais-linked z=25 median=16.651 p95=20.439 max=32.287 over25=4
+PACE_MS view=hall-linked z=19.7 median=16.693 p95=23.084 max=47.192 over25=5
+FOUNDRY_FAILURES 0
+
+secondary/1440
+PACE_DEVICE AMD Radeon AI PRO R9700 (RADV GFX1201) 2560x1440 vsync=1
+PACE_MS view=spawn z=-10 median=18.459 p95=26.302 max=34.981 over25=16
+PACE_MS view=columns z=0 median=18.084 p95=25.394 max=30.222 over25=13
+PACE_MS view=arch z=8 median=19.583 p95=24.755 max=31.967 over25=9
+ASSERT real time gate approach True at (0.00, 0.01, 9.02)
+ASSERT unlinked baseline True at (0.00, 0.01, 9.27)
+PACE_MS view=hall z=19.7 median=16.739 p95=26.115 max=34.452 over25=19
+PACE_MS view=dais z=25 median=17.970 p95=23.729 max=26.516 over25=3
+ASSERT linked benchmark True at (0.00, 0.02, 25.00)
+PACE_MS view=dais-linked z=25 median=17.196 p95=23.744 max=31.286 over25=7
+PACE_MS view=hall-linked z=19.7 median=17.400 p95=29.736 max=35.729 over25=45
+FOUNDRY_FAILURES 0
+
+release
+RELAY_ORDER west-east
+ASSERT fresh scene True at (0.00, 0.00, -10.00)
+ASSERT spawn to approach True at (0.00, 0.01, 7.91)
+ASSERT dormant relay True at (0.00, 0.01, 7.91)
+ASSERT threshold crossed True at (0.00, 0.01, 19.61)
+ASSERT out of range True at (0.00, 0.01, 19.61)
+ASSERT relay active True at (0.00, 0.01, 25.58)
+ASSERT dais blocks True at (0.00, 0.01, 25.58)
+ASSERT lock needs both records True at (0.00, 0.01, 25.58)
+ASSERT waypoint (0.00, 0.00, 20.70) True at (0.00, 0.01, 20.78)
+ASSERT waypoint (-2.40, 0.00, 20.70) True at (-2.29, 0.01, 20.70)
+ASSERT record 0 True at (-2.29, 0.01, 20.70)
+ASSERT repeat 0 True at (-2.29, 0.01, 20.70)
+ASSERT waypoint (0.00, 0.00, 20.70) True at (-0.13, 0.01, 20.70)
+ASSERT waypoint (0.00, 0.00, 25.00) True at (0.00, 0.01, 24.91)
+ASSERT one record rejected True at (0.00, 0.01, 24.91)
+ASSERT waypoint (0.00, 0.00, 20.70) True at (0.00, 0.01, 20.83)
+ASSERT waypoint (2.40, 0.00, 20.70) True at (2.29, 0.01, 20.71)
+ASSERT record 1 True at (2.29, 0.01, 20.71)
+ASSERT repeat 1 True at (2.29, 0.01, 20.71)
+ASSERT waypoint (0.00, 0.00, 20.70) True at (0.12, 0.01, 20.70)
+ASSERT waypoint (0.00, 0.00, 25.00) True at (0.00, 0.01, 24.91)
+ASSERT path open True at (0.00, 0.01, 24.91)
+ASSERT repeat activation True at (0.00, 0.01, 24.91)
+ASSERT returned to Foundry True at (0.00, 0.01, 13.27)
+ASSERT clear of gate True at (0.00, 0.01, 8.29)
+ASSERT link persists outside True at (0.00, 0.01, 8.29)
+FOUNDRY_FAILURES 0
+east walk -20.17 dBFS, release -17.08 dBFS, margin 3.10 dB
+west walk -20.34 dBFS, release -17.26 dBFS, margin 3.08 dB
+
+0b30e79 archive control / actual window sizes below
+PACE_DEVICE AMD Radeon AI PRO R9700 (RADV GFX1201) 1920x1043 vsync=1
+PACE_MS z=-10 median=24.720 p95=34.746 max=40.512 over25=86
+PACE_MS z=0 median=25.194 p95=33.772 max=39.005 over25=95
+PACE_MS z=8 median=24.271 p95=34.616 max=55.258 over25=85
+ASSERT real time gate approach True at (0.00, 0.01, 9.04)
+FOUNDRY_FAILURES 0
+PACE_DEVICE AMD Radeon AI PRO R9700 (RADV GFX1201) 2560x1440 vsync=1
+PACE_MS z=-10 median=24.140 p95=35.083 max=46.368 over25=75
+PACE_MS z=0 median=24.985 p95=35.182 max=50.336 over25=89
+PACE_MS z=8 median=25.140 p95=34.877 max=43.363 over25=90
+ASSERT real time gate approach True at (0.00, 0.02, 9.05)
+FOUNDRY_FAILURES 0
