@@ -34,8 +34,9 @@
 | --- | --- | --- |
 | 1 Levels and cue latch | **done** | `audio/check.sh`: `cue latch adopts restore`, `cue latch partial restore`, `levels silence bus`, `levels not persisted in tests`, `every source has a bus` all True. `AUDIO_FAILURES 0` (idle and route), `FOUNDRY_FAILURES 0`. |
 | 2 Poll and neglected machinery | **done** | test_prep PASS. Idle: `poll plays once` True, `POLL pings=6 started=1.62s done=6.02s`. Route: `NEGLECT dips=31 crackles=31 stalls=2`, lamp, motor and poll asserts True, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. Motor take: `motor_stall_c_s707` (alternatives `b_s707`, `c_s77` in `audio/spike/out_ai4`, untracked). |
-| 3 Diagnostic vision prototype | todo | |
-| 4 Docs, handoff, recording | todo | |
+| 3 Diagnostic vision prototype | **done** (96c79c0) | test_prep PASS. Self-test: three `scan input` asserts True. Route: `scan shows two breaks`, `scan shows one break`, `scan updates while visible`, `reduced motion stills chevrons`, `scan sounds once per toggle` True. `SCAN on=2 off=2 breaks=0 live=2`, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. Captures `/tmp/aurum-scan-{0,1,2}.png` checked by eye: dashed feeds and ✕ glyphs; one chevron feed; two chevron feeds and two lit notches; the centre is clear. |
+| 4 Docs, handoff, recording | **done** (2824504) | `tools/check_aurum.py` passed, `git diff --check` clean, `test_prep --route audio/slice-route.ogg` PASS. |
+| Final review | running | A fresh reviewer is checking the audio commits only (eaa780a, 7201b05, f53de23, 96c79c0, 2824504). |
 
 **Rulings:**
 - T1: no `LeveledSource.OneShot`. `PlayOneShot` output is already scaled by the source volume, which `LeveledSource` sets to `Base × Level` every LateUpdate, so one-shots follow the bus live, even mid-sound.
