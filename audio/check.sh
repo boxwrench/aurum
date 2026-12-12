@@ -17,4 +17,4 @@ fi
 "$PROJECT/Build/Aurum.x86_64" -force-vulkan -screen-fullscreen 0 -screen-width 960 -screen-height 540 \
   -aurumRelay -aurumAudio "$@" -logFile "$LOGS/route.log" >/dev/null 2>&1
 grep -E "^(ASSERT|SOUNDSCAPE|RELAYVOICE|FOOTFALLS|AUDIO_FAILURES|FOUNDRY_FAILURES)" "$LOGS/route.log"
-grep -q "FOUNDRY_FAILURES 0" "$LOGS/route.log" && ! grep -qE "AUDIO_FAILURES [1-9]" "$LOGS/route.log"
+grep -q "FOUNDRY_FAILURES 0" "$LOGS/route.log" && grep -q "AUDIO_FAILURES 0" "$LOGS/route.log"

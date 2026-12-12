@@ -24,6 +24,8 @@ public static class AudioBoot {
             yield return null; // let RelayHall and Storm finish their Start
             var scape=Camera.main.gameObject.AddComponent<Soundscape>();
             scape.hero=hero.transform;
+            hero.gameObject.AddComponent<RelayVoice>().hero=hero.transform;
+            if(Check)Camera.main.gameObject.AddComponent<AudioCheck>().hero=hero.transform;
             Destroy(gameObject);
         }
     }

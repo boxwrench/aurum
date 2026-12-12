@@ -18,7 +18,7 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
 | --- | --- | --- |
 | 1 Asset preparation | **done** | `$PY -I audio/test_prep.py golden_knight/Courtyard/Assets/Resources/Audio` → PASS. 21 footfalls (12 picks and 9 march slices), 12 armour clips, 3 pipe ticks, 11 MB. Unity build succeeds with import rules applied. |
 | 2 Bootstrap, beds, zones, emitters, reverb | **done** | `audio/check.sh` → `SOUNDSCAPE emitters steam=10 lamp=10 pipes=3`, `FOUNDRY_FAILURES 0`. |
-| 3 Reactor and relay in step | todo | |
+| 3 Reactor and relay in step | **done** | `audio/check.sh` → 5 relay asserts True, `RELAYVOICE pulses=9 maxPeakError=1.33ms booms=2 terminalPeak=0.80`, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. |
 | 4 Footfalls, armour, draw | todo | |
 | 5 Audio check and route recording | todo | |
 | 6 Docs, primer, credits | todo | |
@@ -33,6 +33,10 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
 - T2: added `audio/check.sh`, which builds, runs the windowed route with `-aurumRelay -aurumAudio`, prints the ASSERT lines and fails if either failure count is non-zero. `NOBUILD=1` reuses the last build. Every later "build and run" step uses it.
 - T2: reverb zones use min/max distance instead of one radius. The courtyard zone is full to 16 m and fades by 20 m. The hall zone is full to 8 m and fades by 12 m. This stops the courtyard zone covering the hall.
 - T2: steam and lamp sources are placed per cluster (quads within 1.5 m or 1 m merged), because several quads make one vent.
+- T3: `AudioCheck.cs` was created in Task 3 rather than Task 5, so each task's assertions run as a real failing test first. Task 4 adds footstep checks, and Task 5 adds the recorder, device, clock, zone and peak checks. AudioCheck reports when it sees FoundryBench log `FOUNDRY_FAILURES` (via `Application.logMessageReceived`), before the player quits.
+- T3: peak error is measured at the frame the visual peak passes. It compares the scheduled DSP time with the DSP clock extrapolated by real time between mix buffers. This is the drift between game and audio clocks over the 0.3 s lookahead, not a value that is zero by construction. The first pulse is excluded because it can be scheduled late at startup.
+- T3: "relay faint at spawn" and "relay quiet after return" also require gain > 0.02, so a silent voice cannot pass them.
+- T3: RelayVoice is a component on the hero (reactor sources are its children). Relay, boom and terminal sources sit under a "Relay voice" object at fixed hall positions. The wake boom lands on the next relay answer, not immediately. It re-arms once Response drops below 0.01.
 - T2: AudioBoot adds only `Soundscape` for now. Tasks 3–5 each add their own `AddComponent` line to `AudioBoot.Runner.Start`.
 
 ## Global Constraints
@@ -121,19 +125,19 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
 - Consumes `RelaySignal.Response` (public getter) and the clips `reactor`, `relay_body`, `relay_boom` and `terminal`.
 - Produces `public sealed class RelayVoice : MonoBehaviour`, with `public double LastReactorDsp`, `public double LastPeakError` (seconds, |scheduled DSP − predicted visual peak DSP|) and `public float RelayGain`.
 
-- [ ] **Step 1: Implement the scheduling.**
+- [x] **Step 1: Implement the scheduling.**
   - Two reactor sources alternate. The reactor plays 2D-ish on the hero: spatialBlend 0.3.
   - Each period, schedule the next pulse with `PlayScheduled(dspNow + (nextPeak - Time.time))`, where `nextPeak = 2π·ceil(Time.time·2.5/2π)/2.5`.
   - The relay body is 3D at the hex lock, scheduled `P/2` later. `RelayGain = 0.08 + 0.92·Response`, smoothed over 0.5 s.
   - The boom plays once when Response first exceeds 0.05, then on every fourth pulse while Response > 0.95.
   - The terminal is 3D at (0, 1.2, 26.2). It fades in over 1.5 s while Response > 0.9 and fades out otherwise.
-- [ ] **Step 2: Log the assertions.** These go to `AudioCheck` (Task 5), or are logged directly if it's absent:
+- [x] **Step 2: Log the assertions.** These go to `AudioCheck` (Task 5), or are logged directly if it's absent:
   - `ASSERT reactor on beat` passes when `LastPeakError < 0.010`.
   - `ASSERT relay faint at spawn` passes when `RelayGain < 0.15` at z ≈ 8.
   - `ASSERT relay full at dais` passes when `RelayGain > 0.9`.
   - `ASSERT relay quiet after return` passes when `RelayGain < 0.15` after returning to z < 11.
-- [ ] **Step 3: Build and run** `-aurumRelay -aurumAudio`. Expected: all four pass, plus `FOUNDRY_FAILURES 0`.
-- [ ] **Step 4: Commit** with the message "Schedule the Hex-Lock reactor and relay answer on the visible relay beat".
+- [x] **Step 3: Build and run** `-aurumRelay -aurumAudio`. Expected: all four pass, plus `FOUNDRY_FAILURES 0`.
+- [x] **Step 4: Commit** with the message "Schedule the Hex-Lock reactor and relay answer on the visible relay beat".
 
 ### Task 4: Footfalls, armour and draw
 
