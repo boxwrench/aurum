@@ -39,6 +39,7 @@ public class Storm:MonoBehaviour {
   rain.gameObject.AddComponent<MeshFilter>().mesh=mesh;rain.gameObject.AddComponent<MeshRenderer>().sharedMaterial=new Material(Resources.Load<Shader>("Downpour"));
  }
  bool skipMirror;
+ SovereignLift lift;
  public void BenchmarkMode(string mode){
   skipMirror=mode=="noReflection";
   floor.mainTexture=skipMirror?Texture2D.blackTexture:(Texture)image;
@@ -47,6 +48,9 @@ public class Storm:MonoBehaviour {
    if(r.name=="Steam")r.enabled=mode!="noSteam";
  }
  void LateUpdate(){
+  if(!lift)lift=hero.GetComponent<SovereignLift>();
+  if(lift&&lift.InShaft){rain.gameObject.SetActive(false);return;}
+  if(!rain.gameObject.activeSelf&&!skipMirror&&lift&&!FoundryBench.Active)rain.gameObject.SetActive(true);
   rain.position=new Vector3(transform.position.x,0,transform.position.z);
   floor.SetVector("_HeroPos",hero.position);
   if(skipMirror||SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null)return;

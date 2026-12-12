@@ -30,6 +30,8 @@ public class Courtyard : MonoBehaviour {
  Camera cam;
  float cameraReach=3.9f,travel;
  RelaySignal relay;
+ SovereignLift lift;
+ public bool CanBoard=>free&&!pivotMotion.Busy&&direction==0;
  PlayableGraph graph;
  AnimationMixerPlayable mix;
  float yaw,pitch=7,speed,clock,phase;
@@ -62,6 +64,7 @@ public class Courtyard : MonoBehaviour {
   QualitySettings.shadowDistance=24;QualitySettings.antiAliasing=2;
   Yard.Build(cam,transform);
   relay=FindFirstObjectByType<RelaySignal>();
+  lift=GetComponent<SovereignLift>();
   cam.gameObject.AddComponent<LorePalette>().Install(knight,weave);
   if(FoundryBench.Testing||RouteCheck.Active)Application.runInBackground=true;
   if(FoundryBench.Testing)bench=gameObject.AddComponent<FoundryBench>();
@@ -71,14 +74,21 @@ public class Courtyard : MonoBehaviour {
   float dt=Time.deltaTime;
   AudioBoot.Controls();
   if(Input.GetKeyDown(KeyCode.H))Hints=!Hints;
-  if(Input.GetKeyDown(KeyCode.Escape))Application.Quit();
+  if(Input.GetKeyDown(KeyCode.Escape)){
+   if(lift.Reading)lift.Read();else Application.Quit();
+  }
+  lift.Tick(dt);
   if(RouteCheck.Active&&Time.time>2.98f)yaw=145;
   if(bench){yaw=bench.yaw;pitch=bench.pitch;}
-  else if(Input.GetMouseButton(1)){
+  else if(!lift.Locked&&Input.GetMouseButton(1)){
    yaw+=Input.GetAxisRaw("Mouse X")*2.6f;
    pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,-87,62);
   }
-  if((bench?bench.use:Input.GetKeyDown(KeyCode.E))&&!pivotMotion.Busy&&direction==0&&speed<.05f){direction=free?1:-1;free=false;}
+  if(lift.Travelling){
+   yaw=Mathf.MoveTowardsAngle(yaw,180,dt*160);
+   pitch=Mathf.MoveTowards(pitch,-6,dt*90);
+  }
+  if(!lift.Locked&&(bench?bench.use:Input.GetKeyDown(KeyCode.E))&&!pivotMotion.Busy&&direction==0&&speed<.05f){direction=free?1:-1;free=false;}
   if(direction!=0){
    clock=Mathf.Clamp(clock+dt*direction,0,draw.length);
    if(clock<=0||clock>=draw.length){direction=0;free=clock<=0;}
@@ -86,6 +96,7 @@ public class Courtyard : MonoBehaviour {
   Vector3 input=new Vector3((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),0,(Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
   if(RouteCheck.Active)input=Time.time<2.8f?Vector3.forward:Vector3.zero;
   if(bench)input=bench.input;
+  if(lift.Locked){input=Vector3.zero;speed=0;}
   Vector3 move=Quaternion.Euler(0,yaw,0)*input.normalized;
   bool fast=bench?bench.fast:Input.GetKey(KeyCode.LeftShift)||RouteCheck.Active&&Time.time>1;
   float turn=free&&move.sqrMagnitude>.01f?Vector3.SignedAngle(transform.forward,move,Vector3.up):0;
@@ -102,8 +113,8 @@ public class Courtyard : MonoBehaviour {
   else if(!reverse&&Mathf.Abs(turn)>.01f)transform.Rotate(0,Mathf.Clamp(turn,-240*dt,240*dt),0);
   float goal=free&&!planting?move.magnitude*(fast?Charge:March)*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(28,105,Mathf.Abs(turn)))):0;
   speed=Mathf.MoveTowards(speed,goal,dt*(speed<goal?4.6f:7f));
-  motor.Move((transform.forward*speed-Vector3.up*3)*dt);
-  float actual=Vector3.ProjectOnPlane(motor.velocity,Vector3.up).magnitude;
+  if(motor.enabled)motor.Move((transform.forward*speed-Vector3.up*3)*dt);
+  float actual=motor.enabled?Vector3.ProjectOnPlane(motor.velocity,Vector3.up).magnitude:0;
   travel=actual;
   float r=Mathf.InverseLerp(March,Charge,actual),w=Mathf.Clamp01(actual/March);
   mix.SetInputWeight(0,free?1-w:0);mix.SetInputWeight(1,w-r);mix.SetInputWeight(2,r);mix.SetInputWeight(3,free?0:1);
@@ -124,14 +135,16 @@ public class Courtyard : MonoBehaviour {
   var rot=Quaternion.Euler(pitch,yaw,0);
   var back=Quaternion.Euler(Mathf.Max(-8,pitch)*(1-sky),yaw,0)*Vector3.back;
   float d=3.9f;
-  if(Physics.SphereCast(pivot,.19f,back,out var hit,d,1<<8)) d=Mathf.Max(.3f,hit.distance-.07f);
+  if(!lift.Travelling&&Physics.SphereCast(pivot,.19f,back,out var hit,d,1<<8)) d=Mathf.Max(.3f,hit.distance-.07f);
   // Retract immediately for clearance. Ease back out after passing a jamb.
   cameraReach=Mathf.Min(d,cameraReach+6f*Time.deltaTime);
   cam.transform.SetPositionAndRotation(pivot+back*Mathf.Min(cameraReach,Mathf.Lerp(3.9f,.45f,sky)),rot);
  }
  public bool Hints {get;set;}=true;
  void OnGUI(){
+  if(lift)lift.Hud();
   AudioBoot.Indicator();
+  if(lift&&lift.Locked)return;
   if(!Hints||RouteCheck.Active||(bench&&!FoundryBench.Review&&!FoundryBench.Pace))return;
   Phosphor.Controls();
  }

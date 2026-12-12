@@ -93,7 +93,7 @@ public sealed class RelaySignal : MonoBehaviour {
   bool reply=Linked&&Time.time>=until&&Time.time<until+6;
   if(outside&&!reply&&Time.time>=until)return;
   int near=Nearby();
-  string task=Linked?"PATH OPEN  /  EARTH.21C":
+  string task=Linked?"Return through the arch":
     outside?"Pass through the arch":Records==3?"Approach the central lock":Records==0?"Read both amber stations":
     "Read the amber station";
   if(near>=0&&!Linked)

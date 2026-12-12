@@ -14,7 +14,8 @@ public class FoundryBench : MonoBehaviour {
     public static readonly bool March=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumMarch")>=0;
     public static readonly bool Relay=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumRelay")>=0;
     public static readonly bool Vault=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumVault")>=0;
-    public static bool Testing=>Vault||Relay||March||Column||Pace||Active||Traverse||Review;
+    public static readonly bool Descent=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumDescent")>=0;
+    public static bool Testing=>Descent||Vault||Relay||March||Column||Pace||Active||Traverse||Review;
     public Vector3 input;
     public float yaw,pitch=7;
     public bool use;
@@ -240,6 +241,53 @@ public class FoundryBench : MonoBehaviour {
         if(Application.isBatchMode)cam.Render();
         RouteCheck.Capture(target,System.IO.Path.Combine(studyDirectory,name));
     }
+    IEnumerator DescentStudy(){
+        var lift=GetComponent<SovereignLift>();
+        studyDirectory=Environment.GetEnvironmentVariable("AURUM_STUDY")??"/tmp";
+        System.IO.Directory.CreateDirectory(studyDirectory);
+        if(Application.isBatchMode){
+            target=new RenderTexture(1280,720,24,RenderTextureFormat.ARGB32){antiAliasing=2};
+            cam.targetTexture=target;
+        }
+        Teleport(0,-12,180);
+        lift.Read();
+        Teleport(0,-10,0);
+        Check("lift locked",!lift.Travelling);
+        yield return RelayRoute();
+        yield return Move(Vector3.forward,220);
+        yield return End;
+        StudyFrame("descent-return.png");
+        yield return Move(Vector3.forward,114);
+        pitch=4;
+        yield return End;
+        StudyFrame("descent-beacon.png");
+        Check("back across rain",lift.AtLift);
+        lift.Read();
+        Check("boarding",lift.Travelling);
+        lift.Read();
+        Check("ignore double call",lift.Travelling);
+        pitch=-6;
+        for(int frame=0;frame<465;frame++){
+            yield return End;
+            if(Environment.GetEnvironmentVariable("AURUM_RIDE")=="1")StudyFrame($"ride-{frame:D3}.png");
+            if(frame==172||frame==394||frame==431)StudyFrame($"descent-{frame}.png");
+            if(frame==172)Check("mid shaft",lift.InShaft&&transform.position.y< -20&&!motor.enabled);
+        }
+        Check("arrive at archive",lift.Below&&!lift.Travelling&&motor.enabled);
+        StudyFrame("descent-landing.png");
+        yield return Move(Vector3.forward,176);
+        yield return End;
+        StudyFrame("descent-rail.png");
+        Check("safe rail",lift.AtRail&&transform.position.z> -23.2f);
+        lift.Read();Check("memory",lift.Reading&&lift.memory&&lift.memory.width==1672&&lift.memory.height==941);
+        yield return null;
+        lift.Read();
+        yield return Move(Vector3.back,212);
+        Check("back at car",lift.AtLift);
+        lift.Read();
+        for(int j=0;j<460;j++)yield return null;
+        Check("return link",!lift.Below&&transform.position.y>-.1f&&lift.relay.Linked&&lift.relay.Records==3&&motor.enabled);
+    }
     IEnumerator VaultStudy(){
         Check("quiet default",Mathf.Approximately(AudioListener.volume,.325f));
         AudioBoot.Adjust(-1,false);
@@ -443,7 +491,7 @@ public class FoundryBench : MonoBehaviour {
         if(!Pace)Time.captureFramerate=30;
         yield return null;
         cam=Camera.main;motor=GetComponent<CharacterController>();
-        if(Vault)yield return VaultStudy();else if(Relay)yield return RelayRoute();else if(March)yield return MarchStudy();else if(Column)yield return ColumnView();else if(Pace)yield return WindowPacing();else if(Active)yield return Profile();else if(Review)yield return ReviewDisplay();else yield return Exercise();
+        if(Descent)yield return DescentStudy();else if(Vault)yield return VaultStudy();else if(Relay)yield return RelayRoute();else if(March)yield return MarchStudy();else if(Column)yield return ColumnView();else if(Pace)yield return WindowPacing();else if(Active)yield return Profile();else if(Review)yield return ReviewDisplay();else yield return Exercise();
         Debug.Log("FOUNDRY_FAILURES "+failures);
         RouteCheck.Finish(failures==0?0:2);
     }

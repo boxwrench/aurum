@@ -186,5 +186,6 @@ public static partial class Yard {
    mesh.CombineMeshes(pair.Value.ToArray());o.AddComponent<MeshFilter>().sharedMesh=mesh;var rend=o.AddComponent<MeshRenderer>();rend.sharedMaterial=pair.Key;rend.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
   }
   batches.Clear();
+  Sovereign(player,floor);
  }
 }

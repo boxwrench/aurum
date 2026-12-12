@@ -66,8 +66,9 @@ public sealed class Soundscape : MonoBehaviour {
     void Update(){
         float z=hero?hero.position.z:0;
         ShelterWeight=Mathf.SmoothStep(0,1,Mathf.InverseLerp(ArchStart,HallThreshold,z));
-        rainOpen.volume=RainLevel*(1-ShelterWeight);
-        rainSheltered.volume=RainLevel*ShelterWeight;
+        float surface=hero?Mathf.InverseLerp(-8,0,hero.position.y):1;
+        rainOpen.volume=RainLevel*(1-ShelterWeight)*surface;
+        rainSheltered.volume=RainLevel*ShelterWeight*surface;
         if(hero&&pipes.Length>0&&Time.time>=nextTick){
             nextTick=Time.time+Random.Range(2f,7f);
             var dir=Random.insideUnitCircle.normalized*Random.Range(4f,12f);
