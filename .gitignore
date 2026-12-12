@@ -1,0 +1,34 @@
+# Local research dependencies and temporary files
+/node_modules/
+/gallery.log
+/gallery.pid
+__pycache__/
+*.pyc
+*.blend[0-9]*
+# Local distribution archives. Unity has a project-level ignore file.
+/golden_knight/Aurum-*.tar.gz
+/golden_knight/Courtyard*-source.zip
+/golden_knight/v*/Aurum-v*.zip
+
+# Machine-local configuration, credentials and tool binaries
+/.aws/
+/.codex/
+/.agents/
+/native/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.keystore
+*.log
+*.pid
+# Generated research intermediates, previews and superseded root exports
+/avatar/trellis/*_*.glb
+/avatar/trellis/*_cutout.png
+/avatar/sprite-stack/*.npy
+/golden_knight/Aurum
+/golden_knight/Aurum.blend
+/golden_knight/Aurum.glb
+/golden_knight/v*/motion/

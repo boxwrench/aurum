@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brass Knight · Animated</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#14191f;color:#ede6d5;font:15px system-ui}header{display:flex;align-items:center;gap:24px;padding:20px 28px;border-bottom:1px solid #ffffff15;flex-wrap:wrap}h1{font-size:18px;margin:0}small{color:#aaa393}nav{display:flex;gap:8px}button{font:inherit;background:#272e35;border:1px solid #ffffff20;color:inherit;padding:10px 18px;border-radius:6px;cursor:pointer}button[aria-pressed=true]{background:#b99b5d;color:#121820}main{display:grid;place-items:center;min-height:70vh}canvas{height:min(76vh,780px);max-width:100%;object-fit:contain;image-rendering:pixelated;touch-action:none}footer{display:flex;align-items:center;justify-content:center;gap:24px;padding:16px;flex-wrap:wrap;color:#aaa393}label{display:flex;gap:10px;align-items:center}input{accent-color:#b99b5d}#status{min-width:230px;font-size:13px}a{color:#d5bc83} @media(max-width:600px){header{padding:14px;gap:12px}button{padding:9px 12px}}
+</style>
+<header><div><h1>Brass Knight</h1><small>Animated sprite stack</small></div><nav aria-label="Character animation"><button data-clip="idle" aria-pressed="true">Idle</button><button data-clip="draw" aria-pressed="false">Draw sword</button><button data-clip="walk" aria-pressed="false">Walk</button></nav><button id="pause">Pause</button><button id="replay">Replay</button></header>
+<main><canvas id="view" width="320" height="256" aria-label="Animated brass knight; drag to rotate"></canvas></main>
+<footer><label>Angle <input id="angle" type="range" min="-180" max="180" value="-25"><output id="angleOut">-25°</output></label><label>Speed <input id="speed" type="range" min="0.25" max="1.5" step="0.05" value="1"><output id="speedOut">1×</output></label><span id="status">Idle · scanning visor</span><span>Drag to rotate · Space to pause</span><a href="static.html">Static stack</a></footer>
+<script>
+const RIG=/*__RIG__*/null;
+const raw=Uint8Array.from(atob(RIG.faces),c=>c.charCodeAt(0));
+const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
+const size=canvas.width*canvas.height,depth=new Float32Array(size),image=ctx.createImageData(canvas.width,canvas.height),pixels=new Uint32Array(image.data.buffer);
+let clip='idle',time=0,paused=false,speed=1,angle=-25,previous=0;
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),len=a=>Math.hypot(...a),norm=a=>mul(a,1/(len(a)||1)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},mix=(a,b,t)=>add(mul(a,1-t),mul(b,t));
+function transform(origin,target,direction=[0,0,-1],rotation=0){
+ const z=norm(direction);let x=norm(cross([0,1,0],z));if(len(x)<.1)x=[1,0,0];let y=cross(z,x);
+ // Original segment direction is -Z. Ensure identity in the rest pose.
+ x=mul(x,-1);y=cross(mul(z,-1),x);
+ const axis=mul(z,-1);
+ return p=>{const d=sub(p,origin);return add(target,add(add(mul(x,d[0]),mul(y,d[1])),mul(axis,d[2])))};
+}
+function rotateX(p,pivot,a){let d=sub(p,pivot),c=Math.cos(a),s=Math.sin(a);return add(pivot,[d[0],d[1]*c-d[2]*s,d[1]*s+d[2]*c])}
+function ik(shoulder,wrist,l1,l2,hint=[0,1,0]){let delta=sub(wrist,shoulder),dist=Math.max(Math.abs(l1-l2)+.01,Math.min(len(delta),l1+l2-.01)),axis=norm(delta),a=(l1*l1-l2*l2+dist*dist)/(2*dist),h=Math.sqrt(Math.max(0,l1*l1-a*a));let bend=norm(sub(hint,mul(axis,dot(hint,axis))));return add(shoulder,add(mul(axis,a),mul(bend,h)))}
+const pack=(r,g,b)=>((255<<24)|(Math.max(0,Math.min(255,b))<<16)|(Math.max(0,Math.min(255,g))<<8)|Math.max(0,Math.min(255,r)))>>>0;
+// Face corners use one shared depth buffer across every limb, weapon, and skirt.
+const corners=[[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],[[0,1,0],[0,1,1],[1,1,1],[1,1,0]],[[0,0,0],[0,1,0],[1,1,0],[1,0,0]],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]];
+
+const meshVertices=[],meshFaces=[],vertexLookup=new Map();
+for(let i=0;i<raw.length;i+=8){const ids=[];for(const c of corners[raw[i+3]]){
+ const x=raw[i]+c[0],y=raw[i+1]+c[1],z=raw[i+2]+c[2],bone=raw[i+7],key=x+128*(y+128*(z+256*bone));
+ let id=vertexLookup.get(key);if(id===undefined){id=meshVertices.length;vertexLookup.set(key,id);meshVertices.push([x,y,z,bone])}ids.push(id);
+}meshFaces.push({ids,i})}
+
+let ca=1,sa=0;
+function project(p){let x=p[0]-38,y=p[1]-29;return [160+x*ca-y*sa,225-p[2]+(x*sa+y*ca)*.28,(x*sa+y*ca)*.96+p[2]*.28]}
+function triangle(a,b,c,col){let area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(area<.00001)return;
+ let x0=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),x1=Math.min(319,Math.ceil(Math.max(a[0],b[0],c[0]))),y0=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),y1=Math.min(255,Math.ceil(Math.max(a[1],b[1],c[1])));
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let px=x+.5,py=y+.5;let u=((b[0]-px)*(c[1]-py)-(b[1]-py)*(c[0]-px))/area,v=((c[0]-px)*(a[1]-py)-(c[1]-py)*(a[0]-px))/area,w=1-u-v;if(u<-.0001||v<-.0001||w<-.0001)continue;let d=u*a[2]+v*b[2]+w*c[2],i=y*320+x;if(d>depth[i]){depth[i]=d;pixels[i]=col}}
+}
+function quad(points,col){let a=project(points[0]),b=project(points[1]),c=project(points[2]),d=project(points[3]);triangle(a,b,c,col);triangle(a,c,d,col)}
+function box(a,b,col,pose=p=>p){for(let f=0;f<6;f++)quad(corners[f].map(c=>pose([c[0]?b[0]:a[0],c[1]?b[1]:a[1],c[2]?b[2]:a[2]])),col)}
+function segment(a,b,width,col){let d=norm(sub(b,a)),x=norm(cross(d,[0,1,0]));if(len(x)<.1)x=[1,0,0];let y=cross(d,x);const pose=p=>add(a,add(add(mul(x,p[0]),mul(y,p[1])),mul(d,p[2])));box([-width/2,-1,0],[width/2,1,len(sub(b,a))],col,pose)}
+function poseAt(t){
+ const walk=clip==='walk',phase=t*2*Math.PI/1.15,swing=walk?Math.sin(phase)*.48:0;
+ const bob=walk?-4+(1-Math.cos(phase*2))*.5:Math.sin(t*2)*.35;
+ const root=p=>add(p,[0,0,bob]);const bones=Array.from({length:15},()=>root);
+ bones[1]=p=>root(p); // Eye stays attached to the helmet in all clips.
+ const hipL=[25,30,94],hipR=[51,30,94];
+ for(const [hip,thigh,shin,a] of [[hipL,7,8,swing],[hipR,9,10,-swing]]){
+  if(walk){
+   let ph=((phase+(thigh===9?Math.PI:0))%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+   const hipWorld=add(hip,[0,0,bob]);
+   let ankle=[hip[0],30+16*Math.cos(ph),ph>Math.PI?-Math.sin(ph)*10:0];
+   let ankleJoint=add(ankle,[0,0,14]);
+   let knee=ik(hipWorld,ankleJoint,41,39);
+   bones[thigh]=transform(hip,hipWorld,sub(knee,hipWorld));
+   bones[shin]=transform([hip[0],30,53],knee,sub(ankleJoint,knee));
+   bones[thigh===7?13:14]=p=>add(p,sub(ankle,[hip[0],30,0]));
+  }else{
+   bones[thigh]=root;bones[shin]=root;
+  }
+ }
+ let swordProgress=0,wrist=[65,29,74],swordAxis=[0,0,-1];
+ if(clip==='draw'){
+  const reach=smooth(t/.65),lift=smooth((t-.7)/1.0),present=smooth((t-1.8)/.75);
+  wrist=mix([65,29,74],[62,42,94],reach);wrist=mix(wrist,[80,54,145],lift);wrist=mix(wrist,[80,58,108],present);
+  // Finish pointing forward (+Y) and about 33 degrees upward, instead of upright.
+  const tilt=present*(Math.PI/2+Math.atan2(.55,.85));swordAxis=norm([present*.1,Math.sin(tilt),-Math.cos(tilt)]);swordProgress=lift;
+ }
+ for(const [shoulder,upper,lower,sign] of [[[10,29,139],3,4,1],[[65,29,139],5,6,-1]]){
+  let elbow,hand;
+  if(clip==='draw'&&upper===5){hand=wrist;elbow=ik(shoulder,hand,23,42,[1,.2,-.5])}
+  else {let a=-swing*sign*.20;elbow=rotateX(add(shoulder,[0,0,-23]),shoulder,a);hand=add(elbow,sub(rotateX([0,0,-42],[0,0,0],a-.08),[0,0,0]));}
+  const elbowRest=[shoulder[0],29,116];
+  const up=transform(shoulder,shoulder,sub(elbow,shoulder)); const fore=transform(elbowRest,elbow,sub(hand,elbow));
+  bones[upper]=p=>root(up(p));bones[lower]=p=>root(fore(p));
+ }
+ bones[11]=p=>{let k=Math.max(0,(94-p[2])/76),sway=walk?Math.sin(phase-.6)*3*k:Math.sin(t*2-.5)*.5*k;return root(add(p,[0,sway,0]))};
+ return {bones,root,wrist,swordAxis,swordProgress};
+}
+function render(){
+ ca=Math.cos(angle*Math.PI/180);sa=Math.sin(angle*Math.PI/180);pixels.fill(pack(20,25,31));depth.fill(-Infinity);
+ // Ground contacts provide a stationary reference while limbs swing.
+ for(let y=219;y<236;y++)for(let x=111;x<209;x++)if(((x-160)/48)**2+((y-228)/7)**2<1)pixels[y*320+x]=pack(13,17,22);
+ const pose=poseAt(time),scan=38+Math.sin(time*4.2)*6;
+ const projected=meshVertices.map(v=>project((pose.bones[v[3]]||pose.root)(v)));
+ for(const mesh of meshFaces){const i=mesh.i,x=raw[i],y=raw[i+1],z=raw[i+2],bone=raw[i+7];
+  let r=raw[i+4],g=raw[i+5],b=raw[i+6];
+  if(bone===1&&z>=157&&z<=160&&x>=30&&x<=45&&y>=35){let glow=Math.exp(-(((x-scan)/1.35)**2));r=25+230*glow;g=3+45*glow;b=3+12*glow;}
+  const c=pack(r|0,g|0,b|0),a=projected[mesh.ids[0]],b0=projected[mesh.ids[1]],c0=projected[mesh.ids[2]],d=projected[mesh.ids[3]];
+  triangle(a,b0,c0,c);triangle(a,c0,d,c);
+ }
+ // The scanner is a thin surface on the front of the helmet, depth-tested with it.
+ for(let x=31;x<=45;x++){let nx=(x-38)/10,fy=30+9*Math.sqrt(Math.max(0,1-nx*nx));let glow=Math.exp(-(((x-scan)/1.2)**2));box([x,fy,158],[x+1,fy+.7,159.5],pack(30+225*glow,4+50*glow,4+10*glow),pose.root)}
+ // Fixed sheath at the hip; the blade moves only with the gripping hand.
+ const sheathTop=pose.root([62,40,94]),sheathTip=pose.root([62,39,47]);
+ segment(sheathTop,sheathTip,4,pack(61,51,32));segment(add(sheathTop,[-2,0,0]),add(sheathTip,[-2,0,0]),1,pack(164,132,68));
+ let grip=clip==='draw'?pose.root(mix([62,40,94],pose.wrist,smooth(time/.65))):sheathTop;
+ let axis=clip==='draw'?pose.swordAxis:[0,0,-1];
+ const tip=add(grip,mul(axis,45)),pommel=add(grip,mul(axis,-7));
+ if(clip==='draw'&&time>.7){
+  let exposedTip=tip;
+  if(time<1.8&&tip[2]<sheathTop[2])exposedTip=[tip[0],tip[1],sheathTop[2]];
+  segment(grip,exposedTip,2.8,pack(184,197,199));
+ }
+ segment(grip,pommel,3,pack(128,93,42));
+ segment(add(grip,[-6,0,0]),add(grip,[6,0,0]),2.6,pack(199,164,83));
+ ctx.putImageData(image,0,0);
+ document.getElementById('status').textContent=clip==='draw'?(time<2.6?'Drawing sword':'Sword ready · Replay to draw again'):clip==='walk'?'Walk · regular pace':'Idle · scanning visor';
+}
+function selectClip(value){clip=value;time=0;document.querySelectorAll('[data-clip]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.clip===clip)));render()}
+document.querySelectorAll('[data-clip]').forEach(b=>b.onclick=()=>selectClip(b.dataset.clip));
+const pause=document.getElementById('pause');pause.onclick=()=>{paused=!paused;pause.textContent=paused?'Resume':'Pause'};document.getElementById('replay').onclick=()=>{time=0;render()};
+document.getElementById('angle').oninput=e=>{angle=+e.target.value;document.getElementById('angleOut').textContent=angle+'°';render()};
+document.getElementById('speed').oninput=e=>{speed=+e.target.value;document.getElementById('speedOut').textContent=speed+'×'};
+let dragging=null;canvas.onpointerdown=e=>{dragging=[e.clientX,angle];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(dragging){angle=dragging[1]+(e.clientX-dragging[0])*.5;render()}};canvas.onpointerup=()=>dragging=null;
+window.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();pause.click()}});
+function tick(now){const dt=previous?Math.min(.05,(now-previous)/1000):0;previous=now;if(!paused){time+=dt*speed;render()}requestAnimationFrame(tick)}
+window.knightAnimation={setClip:selectClip,seek:t=>{time=t;render()},setAngle:a=>{angle=a;render()},state:()=>({clip,time,angle,paused})};
+render();requestAnimationFrame(tick);
+</script></html>

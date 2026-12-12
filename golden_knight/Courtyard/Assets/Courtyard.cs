@@ -1,0 +1,105 @@
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+public class Courtyard : MonoBehaviour {
+ public GameObject model;
+ public Texture2D weave;
+ static readonly string[] metals={"Gold","Silver","Champagne","Gunmetal"};
+ void FinishArmor(){
+  foreach(var skin in knight.GetComponentsInChildren<SkinnedMeshRenderer>()){
+   foreach(var mat in skin.materials){
+    var name=mat.name.Replace(" (Instance)","");
+    if(!mat.HasProperty("_Metallic"))continue;
+    bool metal=System.Array.IndexOf(metals,name)>=0;
+    mat.SetFloat("_Metallic",metal?.83f:.07f);
+    mat.SetFloat("_Glossiness",metal?.73f:.29f);
+    if(name=="Mantle"){mat.mainTexture=weave;mat.color=Color.white;}
+    if(name=="Optic"||name=="Red falloff"){
+     mat.EnableKeyword("_EMISSION");mat.SetColor("_EmissionColor",Color.red*(name=="Optic"?4f:.6f));
+    }
+   }
+  }
+ }
+ public AnimationClip idle, walk, run, draw;
+ CharacterController motor;
+ Transform knight;
+ Camera cam;
+ PlayableGraph graph;
+ AnimationMixerPlayable mix;
+ float yaw,pitch=7,speed,clock,phase;
+ int direction;
+ bool free=true;
+ void Start(){
+  knight=Instantiate(model,transform).transform;
+  knight.localPosition=Vector3.zero;
+  knight.localRotation=Quaternion.identity;
+  FinishArmor();
+  motor=gameObject.AddComponent<CharacterController>();
+  motor.skinWidth=.025f;motor.height=1.86f;motor.radius=.38f;motor.center=Vector3.up*.94f;motor.stepOffset=.18f;
+  var animator=knight.GetComponent<Animator>();if(!animator)animator=knight.gameObject.AddComponent<Animator>();animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+  animator.applyRootMotion=false;
+  graph=PlayableGraph.Create("Aurum");
+  mix=AnimationMixerPlayable.Create(graph,4);
+  var output=AnimationPlayableOutput.Create(graph,"Pose",animator);output.SetSourcePlayable(mix);
+  var clips=new[]{idle,walk,run,draw};
+  for(int i=0;i<4;i++){
+   var p=AnimationClipPlayable.Create(graph,clips[i]);graph.Connect(p,0,mix,i);p.SetSpeed(0);
+  }
+  graph.Play();
+  cam=Camera.main;
+  if(!cam){cam=new GameObject("Orbit").AddComponent<Camera>();cam.tag="MainCamera";}
+  cam.nearClipPlane=.05f;cam.fieldOfView=55;
+  cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.073f,.104f,.148f);
+  QualitySettings.shadowDistance=24;QualitySettings.antiAliasing=2;
+  Yard.Build(cam,transform);
+  if(RouteCheck.Active)gameObject.AddComponent<RouteCheck>();
+ }
+ void Update(){
+  float dt=Time.deltaTime;
+  if(Input.GetKeyDown(KeyCode.H))hints=!hints;
+  if(Input.GetKeyDown(KeyCode.Escape))Application.Quit();
+  if(RouteCheck.Active&&Time.time>2.98f)yaw=145;
+  if(Input.GetMouseButton(1)){
+   yaw+=Input.GetAxisRaw("Mouse X")*2.6f;
+   pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,-8,62);
+  }
+  if(Input.GetKeyDown(KeyCode.E)&&direction==0&&speed<.05f){direction=free?1:-1;free=false;}
+  if(direction!=0){
+   clock=Mathf.Clamp(clock+dt*direction,0,draw.length);
+   if(clock<=0||clock>=draw.length){direction=0;free=clock<=0;}
+  }
+  Vector3 input=new Vector3((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),0,(Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
+  if(RouteCheck.Active)input=Time.time<2.8f?Vector3.forward:Vector3.zero;
+  Vector3 move=Quaternion.Euler(0,yaw,0)*input.normalized;
+  float goal=free?move.magnitude*((Input.GetKey(KeyCode.LeftShift)||RouteCheck.Active&&Time.time>1)?1.92f:1.06f):0;
+  speed=Mathf.MoveTowards(speed,goal,dt*7);
+  if(goal>0) transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(move),dt*480);
+  motor.Move((transform.forward*speed-Vector3.up*3)*dt);
+  float r=Mathf.InverseLerp(1.06f,1.92f,speed),w=Mathf.Clamp01(speed/1.06f);
+  mix.SetInputWeight(0,free?1-w:0);mix.SetInputWeight(1,w-r);mix.SetInputWeight(2,r);mix.SetInputWeight(3,free?0:1);
+  mix.GetInput(0).SetTime(Time.time%idle.length);
+  phase=(phase+dt*Mathf.Lerp(1/walk.length,1/run.length,r))%1;
+  mix.GetInput(1).SetTime(phase*walk.length);
+  mix.GetInput(2).SetTime(phase*run.length);
+  mix.GetInput(3).SetTime(clock);
+ }
+ void LateUpdate(){
+  var pivot=transform.position+Vector3.up*1.28f;var rot=Quaternion.Euler(pitch,yaw,0);
+  var back=rot*Vector3.back;float d=3.9f;
+  if(Physics.SphereCast(pivot,.19f,back,out var hit,d,1<<8)) d=Mathf.Max(.3f,hit.distance-.07f);
+  cam.transform.SetPositionAndRotation(pivot+back*d,rot);
+ }
+ bool hints=true;
+ void OnGUI(){
+  if(!hints||RouteCheck.Active)return;
+  float scale=Mathf.Min(Screen.width/750f,Screen.height/410f,1.2f);
+  GUI.matrix=Matrix4x4.Scale(Vector3.one*scale);
+  GUI.color=new Color(.025f,.038f,.055f,.91f);
+  GUI.DrawTexture(new Rect(18,Screen.height/scale-49,677,33),Texture2D.whiteTexture);
+  GUI.color=new Color(.94f,.69f,.35f);
+  GUI.DrawTexture(new Rect(18,Screen.height/scale-49,3,33),Texture2D.whiteTexture);
+  GUI.color=new Color(.93f,.91f,.82f);
+  GUI.Label(new Rect(32,Screen.height/scale-42,660,24),"WASD  Move     Shift  Run     Right mouse  Orbit     E  Draw / return when still     H  Hide     Esc  Quit");
+ }
+ void OnDestroy(){if(graph.IsValid())graph.Destroy();}
+}

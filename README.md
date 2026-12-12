@@ -1,0 +1,40 @@
+# Aurum · Foundry courtyard
+
+A playable third-person prototype in a rain-soaked industrial courtyard. Boxwrench, the playable knight, has four animation clips and a 39-bone rig. The lit arch is the end of the route. There is no level transition yet.
+
+![Boxwrench approaching the Foundry gate](golden_knight/RainGate.png)
+
+## Start here
+
+For source work, install Git LFS before cloning so Blender and Unity receive the model binaries.
+
+```sh
+git lfs install
+git clone https://github.com/boxwrench/aurum.git
+cd aurum
+python3 tools/check_aurum.py
+```
+
+For an existing clone, run `git lfs pull` before opening Unity. GitHub Actions checks the LFS objects and source handoff on pushes to main and on pull requests.
+
+- **Play on Linux x86-64.** Extract the complete `golden_knight/Aurum-Rain-Linux.tar.gz` release and run `./Aurum-Rain/Aurum.x86_64` from the extraction directory. If the archive is absent, [build the player](docs/development.md).
+- **Edit the game.** Open [Courtyard](golden_knight/Courtyard/README.md) with Unity **6000.0.85f2**. Load `Assets/Foundry.unity` and press Play. The knight and buildings appear at runtime.
+- **Edit Boxwrench.** Start with [V7 in Blender](golden_knight/v7/README.md). Keep V6 available for the import comparison.
+
+Move with WASD, run with Left Shift and hold the right mouse button to orbit. Press E while still to play or reverse Draw. H toggles hints. Escape quits the player.
+
+## Project map
+
+| Question | Start here |
+| --- | --- |
+| How does the scene work? | [Architecture](docs/architecture.md) |
+| How do I build, test and package it? | [Development guide](docs/development.md) |
+| Where do changes belong? | [Contributing](CONTRIBUTING.md) |
+| What is verified and what comes next? | [Roadmap](golden_knight/ROADMAP.md) |
+| Why did we choose this structure? | [Decision records](docs/decisions/) |
+
+## Other work in this workspace
+
+The workspace also covers character research. The [mesh experiments](avatar/NOTES.md), [sprite turntable](avatar/sprite-stack/README.md), [reference sheets](lore/) and [gallery generator](build_gallery.py) are independent of the Unity player. The root Node dependencies support those experiments. Unity does not require npm. Some [research tools](tools/) reference machine-local model directories.
+
+For a quick source check, run `python3 tools/check_aurum.py` from this directory.

@@ -1,0 +1,17 @@
+{
+  "name": "wrong-stack",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "hullyeah-3d": "^0.4.0",
+    "sculta-3d": "^0.4.6"
+  }
+}

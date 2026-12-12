@@ -1,0 +1,16 @@
+{
+  "slices": 176,
+  "sliceWidth": 76,
+  "sliceHeight": 58,
+  "sheet": "knight_slices.png",
+  "source": "reference.png",
+  "inferred": [
+    "rounded anatomical cross-sections",
+    "hidden depth"
+  ],
+  "method": "rounded anatomical stacks with blended view projection",
+  "camera": {
+    "squash": 0.28,
+    "spacing": 1
+  }
+}

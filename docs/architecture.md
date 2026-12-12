@@ -1,0 +1,74 @@
+# Architecture
+
+## Current shape
+
+The `aurum` repository contains one playable Unity project starring Boxwrench. Existing asset names such as `Aurum.fbx` and `Aurum Rig` identify Boxwrench in the pipeline. Blender supplies versioned assets. The gallery, sprite viewer and mesh experiments have independent entry points. [ADR-0001](decisions/ADR-0001-independent-workflows.md) records why those workflows stay separate.
+
+```text
+golden_knight/                 Blender character source, generated exports, Unity project
+  v6/, v7/                     versioned Blender source/build scripts and FBX/GLB handoffs
+  Courtyard/                   Unity scene, runtime scripts, resources, editor/build helpers
+avatar/                        image/model iterations, reference material, sprite-stack workflow
+tools/                         Blender and mesh/image helper scripts
+native/, node_modules/         local CLI tools and installed JS packages
+lore/                          visual reference sheets
+docs/                          repository architecture and decisions
+```
+
+## Asset flow
+
+```mermaid
+flowchart LR
+  V7["v7/build.py · Blender 5.3"] --> Scene["Aurum.blend"]
+  V7 --> Model["Aurum.fbx + Weave.png"]
+  V7 --> Portable["Aurum.glb · standalone export"]
+  V6["v6/Aurum.fbx"] --> Baseline["Knight/Baseline.fbx"]
+  Model --> Knight["Assets/Knight"]
+  Baseline --> Setup["AurumSetup.Create"]
+  Knight --> Setup
+  Setup --> Foundry["Assets/Foundry.unity"]
+  Foundry --> Game["Courtyard.Start"]
+  Game --> Player["Animator + Playables + CharacterController"]
+  Game --> Yard["Yard.Build"]
+  Yard --> Weather["Storm + Resources shaders"]
+```
+
+The arrows from the versioned folders into Unity represent **manual file copies**. The generator writes files beside itself. The editor uses the copies under [Assets/Knight](../golden_knight/Courtyard/Assets/Knight/). A new export only reaches the game after promotion.
+
+| Producer | Unity destination under Assets/Knight | Consumer expectation |
+| --- | --- | --- |
+| `v6/Aurum.fbx` | `Baseline.fbx` | At least 21 bones, Scan and Draw. Used during setup. |
+| `v7/Aurum.fbx` | `Aurum.fbx` | At least 39 bones, Scan, Draw, Walk and Run. Clip lookup matches name suffixes. |
+| `v7/Weave.png` | `Weave.png` | Mantle material on the player. |
+
+Compare files with [check_aurum.py](../tools/check_aurum.py). It checks byte equality. Regenerated FBXs can change even when the poses look identical. Review the export, preserve destination metadata and copy the approved files together. See the [rig notes](../golden_knight/v7/README.md) for scale, frame ranges and keyed attachments.
+
+## Runtime boundaries
+
+All paths below start at [Courtyard/Assets](../golden_knight/Courtyard/Assets/).
+
+| Owner | Responsibility | If changing it |
+| --- | --- | --- |
+| `Editor/AurumSetup.cs` | Generic import settings, clip references and scene generation | Preserve the saved scene and build list before regeneration. Update the validator and both consumers when names change. |
+| `Courtyard.cs` | Character setup, material mapping, input, in-place clip mixing and movement | Keep movement speeds aligned with the gait. The camera follows in LateUpdate and checks layer 8 for obstructions. |
+| `Yard.cs` | Architecture, collision, lights and material batches | Camera blockers belong to layer 8. Combined visual meshes and colliders are separate. Check both when moving a pillar. |
+| `Storm.cs` | Rain, synthesized audio and a 480 × 270 reflection camera | Runs after the follow camera. The mirror excludes layer 9 to avoid reflecting the floor and rain. |
+| `Resources/*.shader` | Wet floor, patina, vapor and rain | Keep resource names synchronized with runtime lookups. Patina uses fixed lamp positions. |
+| `Editor/LocalBuild.cs` and `RouteCheck.cs` | Editor entry points, Linux packaging and automated movement assertions | Update the scripted route and final position checks when changing spawn, layout or camera. |
+
+The [development guide](development.md) covers the build and smoke tests. The [roadmap](../golden_knight/ROADMAP.md) separates completed checks from proposed work.
+
+## Independent tools
+
+[Sprite stacking](../avatar/sprite-stack/README.md) has a browser viewer and its own reconstruction tests. [Mesh experiments](../avatar/NOTES.md) include native tools and machine-specific paths. The [gallery script](../build_gallery.py) generates HTML from existing outputs. These workflows can supply candidate assets through a documented export step.
+
+## Staged scaling plan
+
+1. **Make today's handoffs repeatable.** Document the authoritative source, tool versions, generated outputs and local verification command per workflow. Keep large generated renders and archives out of routine source changes where practical.
+2. **Stabilize asset contracts.** Extend the existing copy check with clip duration and scale assertions when another rig is introduced.
+3. **Automate only repeated work.** Once a workflow has a deterministic command and known inputs, add a script or CI job for that workflow. Begin with cheap checks for file presence, import and movement. Reserve render/player performance checks for controlled environments.
+4. **Extract shared infrastructure when duplication appears.** If multiple projects share a real runtime or asset contract, create a versioned reusable package and migrate consumers deliberately. Avoid consolidating the currently independent experiments preemptively.
+
+## Decision records
+
+See [decisions](decisions/README.md) for accepted decisions and the lightweight record template.

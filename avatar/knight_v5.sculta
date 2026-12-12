@@ -1,0 +1,90 @@
+# knight v3 - rounded forms via lofted ellipse rings. Z-up, metres, ~2.05m tall.
+def brass(p) = p | mat("brass", color=(0.72,0.53,0.18), metallic=1, roughness=0.35)
+def steel(p) = p | mat("steel", color=(0.78,0.80,0.83), metallic=1, roughness=0.18)
+def blk(p) = p | mat("black", color=(0.04,0.04,0.05), metallic=0.2, roughness=0.8)
+def ell(a,b) = [(a*cos(2*pi*i/12), b*sin(2*pi*i/12)) for i in range(12)]
+
+# ---------- boots, greaves, knees, thighs ----------
+def boot(sx) = brass(box(0.19,0.36,0.11) | bevel(all,0.02) | move(sx*0.15,-0.05,0.055))
+bootL = boot(-1)
+bootR = boot(1)
+def ankle(sx) = brass(cyl(0.10,0.05,segs=12) | move(sx*0.15,0.0,0.14))
+ankL = ankle(-1)
+ankR = ankle(1)
+def greave(sx) = steel(loft([(0.15,ell(0.09,0.095)),(0.45,ell(0.105,0.11))]) | move(sx*0.145,0.0,0))
+greaveL = greave(-1)
+greaveR = greave(1)
+def knee(sx) = brass(sphere(0.095) | scale(1.0,1.0,0.85) | move(sx*0.145,-0.04,0.52))
+kneeL = knee(-1)
+kneeR = knee(1)
+def thigh(sx) = blk(loft([(0.58,ell(0.09,0.095)),(1.04,ell(0.11,0.115))]) | move(sx*0.14,0,0))
+thighL = thigh(-1)
+thighR = thigh(1)
+
+# ---------- belt, cape panels ----------
+belt = brass(loft([(1.02,ell(0.24,0.15)),(1.10,ell(0.24,0.15))]))
+def pouch(x) = brass(box(0.06,0.03,0.06) | bevel(all,0.005) | move(x,-0.15,1.06))
+pouch1 = pouch(-0.15)
+pouch2 = pouch(-0.075)
+pouch3 = pouch(0.0)
+pouch4 = pouch(0.075)
+pouch5 = pouch(0.15)
+def side_panel(sx) = blk(loft([(0.30,[(sx*0.20,-0.17),(sx*0.40,-0.24),(sx*0.40,0.22),(sx*0.20,0.17)]),(1.03,[(sx*0.19,-0.13),(sx*0.30,-0.15),(sx*0.30,0.15),(sx*0.19,0.13)])]))
+panelL = side_panel(-1)
+panelR = side_panel(1)
+back_cape = blk(loft([(0.30,[(-0.36,0.18),(0.36,0.18),(0.36,0.28),(-0.36,0.28)]),(1.10,[(-0.24,0.14),(0.24,0.14),(0.24,0.19),(-0.24,0.19)])]))
+
+# ---------- torso ----------
+waist = steel(loft([(1.10,ell(0.19,0.13)),(1.24,ell(0.20,0.13))]))
+def rib(z) = steel(loft([(z,ell(0.21,0.14)),(z+0.018,ell(0.21,0.14))]))
+rib1 = rib(1.10)
+rib2 = rib(1.15)
+rib3 = rib(1.20)
+chest = brass(loft([(1.24,ell(0.21,0.13)),(1.40,ell(0.275,0.16)),(1.58,ell(0.26,0.145))]))
+hexrim = brass(cyl(0.115,0.03,segs=6,axis=y) | move(0,-0.165,1.42))
+hexplate = steel(cyl(0.085,0.04,segs=6,axis=y) | move(0,-0.18,1.42))
+collar = steel(loft([(1.56,ell(0.18,0.15)),(1.68,ell(0.21,0.16)),(1.77,ell(0.245,0.185))]))
+
+# ---------- shoulders and arms ----------
+def pauld(sx) = brass(loft([(1.50,ell(0.15,0.15)),(1.58,ell(0.155,0.145)),(1.66,ell(0.11,0.10)),(1.70,ell(0.04,0.04))]) | move(sx*0.325,0,0))
+pauldL = pauld(-1)
+pauldR = pauld(1)
+def lame(sx) = steel(loft([(1.45,ell(0.13,0.13)),(1.50,ell(0.15,0.145))]) | move(sx*0.34,0,0))
+lameL = lame(-1)
+lameR = lame(1)
+def upper(sx) = steel(cyl(0.088,0.28,segs=12) | move(sx*0.375,0,1.32))
+upL = upper(-1)
+upR = upper(1)
+def elbow(sx) = brass(sphere(0.092) | move(sx*0.375,0,1.16))
+elbL = elbow(-1)
+elbR = elbow(1)
+def fore(sx) = steel(loft([(0.92,ell(0.075,0.078)),(1.14,ell(0.095,0.10))]) | move(sx*0.375,0,0))
+foreL = fore(-1)
+foreR = fore(1)
+def cuff(sx) = brass(cyl(0.082,0.04,segs=12) | move(sx*0.375,0,0.95))
+cuffL = cuff(-1)
+cuffR = cuff(1)
+def hand(sx) = blk(box(0.10,0.11,0.14) | bevel(all,0.01) | move(sx*0.375,0,0.86))
+handL = hand(-1)
+handR = hand(1)
+
+# ---------- head ----------
+helm = brass(loft([(1.72,ell(0.125,0.135)),(1.80,ell(0.14,0.15)),(1.92,ell(0.135,0.145)),(2.00,ell(0.10,0.11)),(2.05,ell(0.035,0.04))]))
+crest = brass(box(0.025,0.22,0.08) | move(0,0.0,2.06) | bevel(all,0.005))
+faceplate = blk(box(0.17,0.03,0.17) | move(0,-0.125,1.80))
+visor = box(0.14,0.02,0.032) | move(0,-0.147,1.875) | mat("visor", color=(1,0.05,0.05), emissive=(1,0.05,0.05))
+
+# ---------- sword + scabbard ----------
+scab = brass(box(0.055,0.025,0.68) | rot(0,-12,0) | move(0.31,-0.26,0.74))
+guard = brass(box(0.15,0.035,0.028) | move(0.245,-0.26,1.08))
+hilt = blk(cyl(0.017,0.14,segs=10) | move(0.245,-0.26,1.17))
+pommel = brass(sphere(0.03) | move(0.245,-0.26,1.25))
+
+# ---------- backpack + wrench emblem ----------
+pack = brass(box(0.34,0.14,0.40) | bevel(all,0.02) | move(0,0.26,1.44))
+packplate = steel(box(0.27,0.015,0.32) | move(0,0.337,1.44))
+wr_bar = brass(box(0.035,0.02,0.20) | rot(0,25,0) | move(0,0.35,1.44))
+wr_top = brass(cyl(0.055,0.02,segs=6,axis=y) | cut(cyl(0.025,0.06,segs=6,axis=y)) | move(0.043,0.35,1.535))
+wr_bot = brass(cyl(0.055,0.02,segs=6,axis=y) | cut(cyl(0.025,0.06,segs=6,axis=y)) | move(-0.043,0.35,1.345))
+
+yoke = brass(loft([(1.50,ell(0.31,0.15)),(1.60,ell(0.26,0.145)),(1.70,ell(0.17,0.13))]))

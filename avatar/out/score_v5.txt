@@ -1,0 +1,3 @@
+view=front flip=False IoU=0.816  (red=reference only, blue=model only)
+view=back flip=False IoU=0.832  (red=reference only, blue=model only)
+view=side flip=True IoU=0.669  (red=reference only, blue=model only)
