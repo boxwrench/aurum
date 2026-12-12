@@ -1,0 +1,51 @@
+BUILD_RESULT Succeeded
+ASSERT arrive at arch True at (0.00, 0.01, 9.84)
+ASSERT return from arch True at (0.30, 0.01, -10.22)
+ASSERT column blocks True at (3.55, 0.01, -1.49)
+ASSERT round column True at (1.21, 0.01, 2.87)
+ASSERT pipe barrier True at (7.25, 0.01, -3.00)
+ASSERT outer wall True at (0.00, 0.01, -14.35)
+ASSERT orbit near (6.80, 0.00, -3.00) min=0.72 max=3.90 True at (6.80, 0.01, -3.00)
+ASSERT orbit near (1.45, 0.00, 0.00) min=0.77 max=3.90 True at (1.45, 0.01, 0.00)
+ASSERT orbit near (0.00, 0.00, -13.50) min=1.00 max=3.90 True at (0.00, 0.01, -13.50)
+ASSERT held pose True at (0.00, 0.01, -5.00)
+ASSERT pose restored True at (0.00, 0.01, -5.00)
+ASSERT resume True at (0.00, 0.01, -3.08)
+FOUNDRY_FAILURES 0
+ASSERT read rain samples True at (0.00, 0.00, -10.00)
+RAIN_AUDIO peak=0.2078 rms=0.0455 boundary=0.0425 meanStep=0.0225
+ASSERT audio signal True at (0.00, 0.00, -10.00)
+ASSERT display 960 True at (0.00, 0.00, -10.00)
+ASSERT display 720 True at (0.00, 0.00, -10.00)
+FOUNDRY_FAILURES 0
+Vulkan renderer=[AMD Radeon AI PRO R9700 (RADV GFX1201)] id=[7551]
+Vulkan driverLibraryString=[radv (3), Mesa 26.2.4-1ubuntu1~26.04.1]
+BENCH_DEVICE AMD Radeon AI PRO R9700 (RADV GFX1201) Vulkan 1.1.0 [26.2.4 (0x06802004)] 2560x1440
+BENCH_MS 0 full 1.436 1.859
+ASSERT nonempty image True at (0.00, 0.01, -10.00)
+BENCH_MS 0 noReflection 1.303 1.740
+ASSERT nonempty image True at (0.00, 0.01, -10.00)
+BENCH_MS 0 noRain 1.423 1.898
+ASSERT nonempty image True at (0.00, 0.01, -10.00)
+BENCH_MS 0 noSteam 1.404 1.692
+ASSERT nonempty image True at (0.00, 0.01, -10.00)
+BENCH_MS 1 full 1.439 2.325
+ASSERT nonempty image True at (0.00, 0.01, 0.00)
+BENCH_MS 1 noReflection 1.282 1.588
+ASSERT nonempty image True at (0.00, 0.01, 0.00)
+BENCH_MS 1 noRain 1.394 1.825
+ASSERT nonempty image True at (0.00, 0.01, 0.00)
+BENCH_MS 1 noSteam 1.374 1.659
+ASSERT nonempty image True at (0.00, 0.01, 0.00)
+BENCH_MS 2 full 1.312 1.590
+ASSERT nonempty image True at (0.00, 0.01, 8.00)
+BENCH_MS 2 noReflection 1.203 1.433
+ASSERT nonempty image True at (0.00, 0.01, 8.00)
+BENCH_MS 2 noRain 1.315 1.789
+ASSERT nonempty image True at (0.00, 0.01, 8.00)
+BENCH_MS 2 noSteam 1.335 1.695
+ASSERT nonempty image True at (0.00, 0.01, 8.00)
+FOUNDRY_FAILURES 0
+Vulkan renderer=[AMD Radeon AI PRO R9700 (RADV GFX1201)] id=[7551]
+Vulkan driverLibraryString=[radv (3), Mesa 26.2.4-1ubuntu1~26.04.1]
+PLAY_CHECK True delta 0.3577158 at (0.00, 0.01, -5.40) camera (-2.22, 1.77, -2.23)

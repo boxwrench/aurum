@@ -33,7 +33,7 @@ def check():
 
     for path in ["Foundry.unity", "Courtyard.cs", "Yard.cs", "Storm.cs",
                  "LorePalette.cs", "Resources/LoreCel.shader", "Resources/LorePlates.shader",
-                 "Resources/LoreGlow.shader", "RouteCheck.cs", "Editor/AurumSetup.cs", "Editor/LocalBuild.cs",
+                 "Resources/LoreGlow.shader", "RouteCheck.cs", "FoundryBench.cs", "Editor/AurumSetup.cs", "Editor/LocalBuild.cs",
                  "Resources/Wet.shader", "Resources/Vapor.shader",
                  "Resources/Downpour.shader", "Resources/Patina.shader"]:
         if not (ASSETS / path).is_file():
@@ -58,7 +58,7 @@ def check():
             guids[guid[1]] = path
 
     pages = [ROOT / "README.md", ROOT / "CONTRIBUTING.md", GAME / "ROADMAP.md",
-             GAME / "Courtyard/README.md", GAME / "v7/README.md"]
+             GAME / "validation/README.md", GAME / "Courtyard/README.md", GAME / "v7/README.md"]
     pages.extend((ROOT / "docs").rglob("*.md"))
     for page in pages:
         if not page.is_file():

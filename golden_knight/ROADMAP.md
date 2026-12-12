@@ -8,9 +8,11 @@
 | --- | --- | --- |
 | [Boxwrench V7](v7/README.md) | Blender reimported FBX and GLB with 39 bones and four actions. Unity imported V6 and V7. | Finger controls and in-place clips are first passes. |
 | [Player and camera](Courtyard/README.md) | Unity Play Mode movement check and Linux automated route passed. | The route tests forward motion, foot displacement, height and camera position. |
-| [Foundry rain pass](Rain.png) | [Gate](RainGate.png) and [orbit](RainOrbit.png) captures show wet plates, procedural architecture and weather. | Captured on software rendering. No target GPU benchmark yet. |
+| [Foundry rain pass](Rain.png) | [Gate](RainGate.png) and [orbit](RainOrbit.png) captures show wet plates, procedural architecture and weather. | Captured on software rendering. See the Lore v3 measurements below. |
 
-Local release files are `Aurum-Rain-Linux.tar.gz` and `Courtyard-Rain-source.zip`. The older `Aurum-Linux.tar.gz` contains the blockout. Source checkouts can omit these archives.
+Local release files are `Aurum-c64d8ae-Linux.tar.gz` and `Courtyard-c64d8ae-source.zip`. The older `Aurum-Linux.tar.gz` contains the blockout. Source checkouts can omit these archives.
+
+[Candidate validation](validation/README.md) covers the automated route, R9700 offscreen timings, four camera angles, audio signal and clean build. Remaining checks include hands-on movement, listening, and windowed Radeon frame times at all three stations.
 
 ## Next milestone · Validate the first playable
 

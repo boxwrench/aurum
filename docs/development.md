@@ -67,3 +67,15 @@ sha256sum "$LOGS/Aurum-Lore-v3-Linux.tar.gz"
 ```
 
 Extract into an empty directory and rerun the player check there before distributing. Record the build revision, editor version, checksum and test outcomes with the release.
+
+## Extended Foundry validation
+
+Run these separately from the extracted player directory. Each writes a log. The capture paths in /tmp are shared across runs.
+
+```sh
+./Aurum.x86_64 -batchmode -nographics -aurumTraverse -logFile traverse.log
+./Aurum.x86_64 -screen-fullscreen 0 -aurumReview -logFile review.log
+./Aurum.x86_64 -batchmode -force-vulkan -aurumBench -logFile bench.log
+```
+
+Check the renderer in the log before reporting hardware results. For the [December measurements](../golden_knight/validation/README.md), the test host required a process-local prefix on the benchmark command, `LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libdrm.so.2:/usr/lib/x86_64-linux-gnu/libdrm_amdgpu.so.1`. Leave it off on a working host. Repeat the route in a live window for presentation timing and listen through a rain loop boundary.
