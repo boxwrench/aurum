@@ -53,9 +53,30 @@ public static class Yard {
    }
   }
  }
+ static bool Fluted(Vector3 p){
+  var asset=Resources.Load<GameObject>("FlutedColumn");
+  if(!asset)return false;
+  var parts=asset.GetComponentsInChildren<MeshFilter>();
+  var finishes=new Dictionary<string,Material>{{"Iron",iron},{"Steel",steel},{"Black",black},{"Brass",brass}};
+  var bounds=new Bounds();
+  foreach(var part in parts){
+   if(!finishes.Remove(part.name))return false;
+   foreach(var v in part.sharedMesh.vertices)bounds.Encapsulate(part.transform.TransformPoint(v));
+  }
+  if(finishes.Count!=0||(bounds.size-new Vector3(2.16f,15,2.16f)).magnitude>.01f||bounds.min.y<-.001f){
+   Debug.LogError("Column import mismatch "+bounds);return false;
+  }
+  foreach(var part in parts){
+   var mat=part.name=="Iron"?iron:part.name=="Steel"?steel:part.name=="Black"?black:brass;
+   batches[mat].Add(new CombineInstance{mesh=part.sharedMesh,transform=Matrix4x4.Translate(p)*part.transform.localToWorldMatrix});
+  }
+  Debug.Log("FLUTED_COLUMN "+bounds);
+  return true;
+ }
  static void Column(float x,float z){
   var p=new Vector3(x,0,z);
   var c=root.gameObject.AddComponent<CapsuleCollider>();c.center=p+Vector3.up*6;c.radius=1.08f;c.height=14;
+  if(x==6 && z==-6 && System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-classicColumn")<0 && Fluted(p))return;
   Rod(p,p+Vector3.up*12,.79f,iron);
   for(int j=0;j<12;j++){
    var v=new Vector3(Mathf.Sin(j*Mathf.PI/6),0,Mathf.Cos(j*Mathf.PI/6));

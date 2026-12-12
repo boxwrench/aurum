@@ -62,6 +62,7 @@ public sealed class LorePalette : MonoBehaviour {
     }
     public void Apply(bool enable){
         active=enable;
+        if(active)view.depthTextureMode|=DepthTextureMode.DepthNormals;
         floor.shader=active?loreFloor:originalFloor;
         foreach(var item in variants)if(item.renderer)item.renderer.sharedMaterials=active?item.lore:item.rain;
         view.backgroundColor=active?new Color(.106f,.116f,.139f):oldSky;
@@ -82,6 +83,8 @@ public sealed class LorePalette : MonoBehaviour {
             }
         }
         post.SetVector("_Lens",lens);
+        // Line half-width in texels scales with height: about 1.4 px lines at 900p, like the lookdev frames.
+        post.SetVector("_Ink",new Vector4(Mathf.Max(.6f,source.height/1440f*1.1f),.92f,7,26));
         int w=Mathf.Max(1,source.width/4),h=Mathf.Max(1,source.height/4);
         var a=RenderTexture.GetTemporary(w,h,0);var b=RenderTexture.GetTemporary(w,h,0);
         a.filterMode=b.filterMode=FilterMode.Bilinear;

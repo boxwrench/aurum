@@ -1,6 +1,6 @@
 Shader "Foundry/LorePlates" {
  Properties { _MainTex ("Reflection",2D)="black"{} _Grain ("Height",2D)="gray"{} }
- SubShader { Pass {
+ SubShader { Tags{"RenderType"="Opaque"} Pass {
  CGPROGRAM
  #pragma vertex vert
  #pragma fragment frag

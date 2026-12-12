@@ -1,5 +1,7 @@
 # Aurum roadmap
 
+See the [Boxwrench story and style guide](../docs/boxwrench.md) for character direction and open review items.
+
 **Current milestone** — The rain courtyard is playable on Linux x86-64. Keep one knight, one courtyard and one continuous route until movement and performance are measured. The [development guide](../docs/development.md) describes the checks and [architecture](../docs/architecture.md) identifies where changes belong.
 
 ## Delivered and verified

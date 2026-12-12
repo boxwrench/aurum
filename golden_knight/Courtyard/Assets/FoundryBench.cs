@@ -10,10 +10,13 @@ public class FoundryBench : MonoBehaviour {
     public static readonly bool Traverse=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumTraverse")>=0;
     public static readonly bool Review=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumReview")>=0;
     public static readonly bool Pace=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumPace")>=0;
-    public static bool Testing=>Pace||Active||Traverse||Review;
+    public static readonly bool Column=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumColumn")>=0;
+    public static readonly bool March=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumMarch")>=0;
+    public static bool Testing=>March||Column||Pace||Active||Traverse||Review;
     public Vector3 input;
     public float yaw;
     public bool use;
+    public bool fast=true;
     RenderTexture target;
     Camera cam;
     CharacterController motor;
@@ -38,13 +41,13 @@ public class FoundryBench : MonoBehaviour {
     IEnumerator Exercise(){
         yield return Move(Vector3.forward,310);
         Check("arrive at arch",transform.position.z>9&&transform.position.z<13);
-        yield return Move(Vector3.back,318);
+        yield return Move(Vector3.back,342);
         Check("return from arch",transform.position.z< -9);
         Teleport(3.55f,-3,0);
         yield return Move(Vector3.forward,70);
         Check("column blocks",Mathf.Abs(transform.position.z+1.46f)<.12f);
-        yield return Move(Vector3.left,36);
-        yield return Move(Vector3.forward,68);
+        yield return Move(Vector3.left,48);
+        yield return Move(Vector3.forward,80);
         Check("round column",transform.position.z>1);
         Teleport(6,-3,90);
         yield return Move(Vector3.forward,50);
@@ -74,8 +77,14 @@ public class FoundryBench : MonoBehaviour {
         use=true;yield return null;use=false;
         yield return Move(Vector3.zero,75);
         Check("pose restored",Vector3.Distance(prop.position,held)<.02f);
-        yield return Move(Vector3.forward,30);
+        yield return Move(Vector3.forward,36);
         Check("resume",transform.position.z> -3.5f);
+        fast=false;
+        Teleport(0,-8,0);
+        yield return Move(Vector3.forward,90);
+        Check("march distance",Mathf.Abs(transform.position.z+5.42f)<.1f);
+        yield return Move(Vector3.right,50);
+        Check("quarter turn",Vector3.Dot(transform.forward,Vector3.right)>.99f);
     }
     static readonly WaitForEndOfFrame End=new WaitForEndOfFrame();
     IEnumerator Profile(){
@@ -140,6 +149,40 @@ public class FoundryBench : MonoBehaviour {
             }
         }
     }
+    IEnumerator MarchStudy(){
+        fast=false;
+        Teleport(0,-7,0);
+        cam.fieldOfView=43;
+        var left=GetComponentsInChildren<Transform>().First(t=>t.name=="Boot.L");
+        var right=GetComponentsInChildren<Transform>().First(t=>t.name=="Boot.R");
+        var previous=Vector3.zero;
+        Transform last=null;
+        float slip=0;
+        int samples=0;
+        for(int frame=0;frame<180;frame++){
+            yaw=Mathf.Lerp(150,65,Mathf.SmoothStep(0,1,frame/150f));
+            var heading=frame<105?Vector3.forward:Vector3.right;
+            input=frame<15||frame>=155?Vector3.zero:Quaternion.Euler(0,-yaw,0)*heading;
+            yield return End;
+            var planted=left.position.y<right.position.y?left:right;
+            if(frame>=30&&frame<102&&planted==last&&Mathf.Abs(left.position.y-right.position.y)>.03f){
+                slip+=Vector3.ProjectOnPlane(planted.position-previous,Vector3.up).magnitude;
+                samples++;
+            }
+            last=planted;previous=planted.position;
+            RouteCheck.Capture(null,$"/tmp/aurum-march-{frame:D3}.png");
+        }
+        Debug.Log($"MARCH contactFrames={samples} meanSlipMM={1000*slip/Mathf.Max(samples,1):F3}");
+    }
+    IEnumerator ColumnView(){
+        Teleport(4.7f,-7.9f,18);
+        for(int i=0;i<18;i++)yield return End;
+        var mode=Array.IndexOf(Environment.GetCommandLineArgs(),"-classicColumn")>=0?"classic":"fluted";
+        RouteCheck.Capture(null,"/tmp/aurum-column-"+mode+".png");
+        Teleport(6,-9,0);
+        yield return Move(Vector3.forward,60);
+        Check("column module blocks",Mathf.Abs(transform.position.z+7.46f)<.12f);
+    }
     IEnumerator WindowPacing(){
         if(Application.isBatchMode || cam.targetTexture!=null){
             Check("window required",false);
@@ -171,7 +214,7 @@ public class FoundryBench : MonoBehaviour {
         if(!Pace)Time.captureFramerate=30;
         yield return null;
         cam=Camera.main;motor=GetComponent<CharacterController>();
-        if(Pace)yield return WindowPacing();else if(Active)yield return Profile();else if(Review)yield return ReviewDisplay();else yield return Exercise();
+        if(March)yield return MarchStudy();else if(Column)yield return ColumnView();else if(Pace)yield return WindowPacing();else if(Active)yield return Profile();else if(Review)yield return ReviewDisplay();else yield return Exercise();
         Debug.Log("FOUNDRY_FAILURES "+failures);
         RouteCheck.Finish(failures==0?0:2);
     }

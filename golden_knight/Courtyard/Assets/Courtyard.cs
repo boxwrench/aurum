@@ -22,7 +22,9 @@ public class Courtyard : MonoBehaviour {
  }
  public AnimationClip idle, walk, run, draw;
  CharacterController motor;
- Transform knight;
+ Transform knight,helm;
+ const float March=.86f, Charge=1.92f;
+ float lead;
  Camera cam;
  PlayableGraph graph;
  AnimationMixerPlayable mix;
@@ -35,6 +37,7 @@ public class Courtyard : MonoBehaviour {
   knight.localPosition=Vector3.zero;
   knight.localRotation=Quaternion.identity;
   FinishArmor();
+  foreach(var joint in knight.GetComponentsInChildren<Transform>())if(joint.name=="Helm")helm=joint;
   motor=gameObject.AddComponent<CharacterController>();
   motor.skinWidth=.025f;motor.height=1.86f;motor.radius=.38f;motor.center=Vector3.up*.94f;motor.stepOffset=.18f;
   var animator=knight.GetComponent<Animator>();if(!animator)animator=knight.gameObject.AddComponent<Animator>();animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
@@ -77,19 +80,26 @@ public class Courtyard : MonoBehaviour {
   if(RouteCheck.Active)input=Time.time<2.8f?Vector3.forward:Vector3.zero;
   if(bench)input=bench.input;
   Vector3 move=Quaternion.Euler(0,yaw,0)*input.normalized;
-  float goal=free?move.magnitude*((bench||Input.GetKey(KeyCode.LeftShift)||RouteCheck.Active&&Time.time>1)?1.92f:1.06f):0;
-  speed=Mathf.MoveTowards(speed,goal,dt*7);
-  if(goal>0) transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(move),dt*480);
+  bool fast=bench?bench.fast:Input.GetKey(KeyCode.LeftShift)||RouteCheck.Active&&Time.time>1;
+  float turn=free&&move.sqrMagnitude>.01f?Vector3.SignedAngle(transform.forward,move,Vector3.up):0;
+  // The visor finds the bearing before the torso commits.
+  lead=Mathf.MoveTowards(lead,Mathf.Clamp(turn,-27,27),dt*165);
+  if(Mathf.Abs(turn)>.01f)transform.Rotate(0,Mathf.Clamp(turn,-240*dt,240*dt),0);
+  float goal=free?move.magnitude*(fast?Charge:March)*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(28,105,Mathf.Abs(turn)))):0;
+  speed=Mathf.MoveTowards(speed,goal,dt*(speed<goal?4.6f:7f));
   motor.Move((transform.forward*speed-Vector3.up*3)*dt);
-  float r=Mathf.InverseLerp(1.06f,1.92f,speed),w=Mathf.Clamp01(speed/1.06f);
+  float actual=Vector3.ProjectOnPlane(motor.velocity,Vector3.up).magnitude;
+  float r=Mathf.InverseLerp(March,Charge,actual),w=Mathf.Clamp01(actual/March);
   mix.SetInputWeight(0,free?1-w:0);mix.SetInputWeight(1,w-r);mix.SetInputWeight(2,r);mix.SetInputWeight(3,free?0:1);
-  mix.GetInput(0).SetTime(Time.time%idle.length);
-  phase=(phase+dt*Mathf.Lerp(1/walk.length,1/run.length,r))%1;
+  mix.GetInput(0).SetTime((Time.time*.55f)%idle.length);
+  phase=(phase+dt*Mathf.Max(actual,March)/Mathf.Lerp(1.06f,1.28f,r))%1;
   mix.GetInput(1).SetTime(phase*walk.length);
   mix.GetInput(2).SetTime(phase*run.length);
   mix.GetInput(3).SetTime(clock);
  }
  void LateUpdate(){
+  // Animation writes the base pose before LateUpdate. Preserve the authored Draw.
+  if(helm&&free)helm.rotation=Quaternion.AngleAxis(lead,Vector3.up)*helm.rotation;
   var pivot=transform.position+Vector3.up*1.28f;var rot=Quaternion.Euler(pitch,yaw,0);
   var back=rot*Vector3.back;float d=3.9f;
   if(Physics.SphereCast(pivot,.19f,back,out var hit,d,1<<8)) d=Mathf.Max(.3f,hit.distance-.07f);

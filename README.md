@@ -29,6 +29,7 @@ Move with WASD, run with Left Shift and hold the right mouse button to orbit. Pr
 
 | Question | Start here |
 | --- | --- |
+| Who is BX-77 and how should he move? | [Story and style guide](docs/boxwrench.md) |
 | How does the scene work? | [Architecture](docs/architecture.md) |
 | How do I build, test and package it? | [Development guide](docs/development.md) |
 | Where do changes belong? | [Contributing](CONTRIBUTING.md) |

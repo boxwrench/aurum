@@ -1,0 +1,57 @@
+# Boxwrench · Story and style guide
+
+Aurum is the project. Boxwrench is BX-77, the character. Use this page when reviewing a pose, shader, sound or environment change. Last reviewed 12 December 2026.
+
+## Story record
+
+The source for this section is [The Call to the Past](https://www.boxwrench.dev/lore/). Chapter numbers follow the transmission archive. Keep new scene ideas in the production section until the story establishes them.
+
+| Chapter | What we know | Detail to preserve |
+| --- | --- | --- |
+| 00–01 | The record begins with BX-77 entering service in Reality-Layer Theta-9. His manufacture remains unknown. | A single red scanner resolves first in the dark. |
+| 02 | As High-Mormaer, BX-77 oversees the Schiltron Vanguard from Aegis Citadel Keep. Redshanks hold the line. | His authority comes through observation and decisions. |
+| 03 | The Convergence Wars overturn his predictions. He works on damaged machinery to save the signal. | Keep the repair work legible even in the rain. |
+| 04 | Aegis is damaged and partly functional. A surviving relay responds to the reactor in his chest. | The silence around him makes that response significant. |
+| 05–06 | BX-77 reaches into our past, sending constraints that help people discover their own solutions. | A narrow crimson transmission connects his world to ours. |
+
+## Performance direction
+
+The creator’s brief is **imposing, inevitable, deliberate**. BX-77 has already considered the distance before he takes the first step. Let the viewer see the decision happen.
+
+| Beat | Direction | Review test |
+| --- | --- | --- |
+| At rest | Keep the torso quiet. Let the recessed optic do the searching. | Watch two idle loops for rhythmic head bob or a floating visor. |
+| Departure | Gather weight, then push through a planted boot. | Review the first three steps in profile with the floor seams visible. |
+| March | Keep the shoulders broad and the cadence even. Let the cape trail the change in speed. | Compare each boot against a fixed seam through stance. |
+| Turn | Let the helmet acquire the bearing, then bring the mass around. | Review 90° and 180° changes from front and rear. Check the gorget and cape. |
+| Arrival | Let the final foot bear the weight. Hold a moment before the next gesture. | Check for skating, oscillation or a snap to neutral. |
+| Sound · proposed | A low boot impact, then a small plate movement that dies away into rain. | Compare near and far perspectives with the rain loop running. |
+
+## Visual direction
+
+- Keep the crest, high gorget, riveted shoulders and hexagonal reactor housing readable in silhouette and three-quarter light. The red point sits inside a dark horizontal recess.
+- Brass marks command armor. Chrome catches narrow highlights. Preserve dark articulation at the joints and a heavy woven cape. Reserve saturated crimson for the scanner and the signal.
+- Use warm service lamps to reveal structure through cold rain. Keep the brightest reflection away from the scanner. Inspect the outline at gameplay distance while moving.
+- **Proposed chapter 04 study.** Treat the Foundry as an approach inside damaged Aegis. Leave most machinery dark. At the arch, one relay could answer a pulse from the chest. The current arch is a route endpoint. The placement and interaction remain proposals.
+
+## Production tracker
+
+| Area | Current evidence | Next review |
+| --- | --- | --- |
+| Movement | [Unity controller](../golden_knight/Courtyard/Assets/Courtyard.cs) retimes the existing V7 clips. March 0.86 m/s, fast stride 1.92 m/s, helmet lead up to 27°. | Review the pivot, braking and cape by hand. Dedicated turn clips remain open. |
+| Materials | Lore v3 is the prior baseline. The shader-lookdev revision adds depth and normal outlines, stepped metal shading and revised floor treatment. | Compare the same pose at both resolutions. Check thin gold edges for shimmer. |
+| Architecture | [Blender generator](../golden_knight/environment/column.py) supplies one 15 m fluted column at (6, 0, −6) with a floor pivot and the existing capsule. | Compare with the procedural column before wider use. |
+| Sound | [First playable checks](../golden_knight/validation/README.md) cover the rain signal. | Listen across a loop seam and assess perceived scale. |
+| Story | Published chapters above. | Confirm the Foundry’s place in the story before adding a relay event. |
+
+When a direction changes, update the relevant row with the date, source or capture, decision and remaining question. Keep a change to the game separate from a change to published lore.
+
+### 12 December 2026 · motion and ink study
+
+[Watch the six-second march](../golden_knight/validation/BX77-march.mp4) · [Shader comparison](../golden_knight/validation/ink.jpg) · [Column comparison](../golden_knight/validation/column.jpg)
+
+The previous treatment is on the left of each comparison. Use the right-hand ink treatment for this candidate. It separates the dark machinery from the wall while keeping the visor distinct. Preserve the older baseline for comparison. The column comparison was captured before the ink update.
+
+At 30 simulated frames per second, the lower boot moved an average of 0.73 mm horizontally per sampled frame over 54 straight-line samples. The test skips frames where boot heights differ by 3 cm or less. This estimate excludes pivots, starts and stops. The 90° route check verifies final bearing only.
+
+Run the windowed player with `-aurumMarch -screen-width 960 -screen-height 720` to write 180 frames to `/tmp/aurum-march-*.png`. Use `-aurumColumn` with and without `-classicColumn` for the column comparison. Re-export the FBX from the repository root with `blender -b --python-exit-code 1 -P golden_knight/environment/column.py`. Keep mesh read/write enabled for Unity batching.
