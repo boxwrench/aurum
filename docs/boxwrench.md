@@ -32,7 +32,7 @@ The creator’s brief is **imposing, inevitable, deliberate**. BX-77 has already
 - Keep the crest, high gorget, riveted shoulders and hexagonal reactor housing readable in silhouette and three-quarter light. The red point sits inside a dark horizontal recess.
 - Brass marks command armor. Chrome catches narrow highlights. Preserve dark articulation at the joints and a heavy woven cape. Reserve saturated crimson for the scanner and the signal.
 - Use warm service lamps to reveal structure through cold rain. Keep the brightest reflection away from the scanner. Inspect the outline at gameplay distance while moving.
-- **Playable chapter 04 study.** Beyond the Foundry arch, a single crimson signal brightens as BX-77 approaches the dais. The [room layout](../golden_knight/validation/relay.jpg) and proximity response are game interpretations. A synchronized pulse from the chest remains a proposal.
+- **Playable chapter 04 study.** Beyond the Foundry arch, the player reconstructs a failed roll call and a surviving path through two stations. The [hall](../golden_knight/validation/story-hall.jpg), dialogue, two-record lock and incoming reply are game interpretations. A synchronized pulse from the chest remains a proposal.
 
 ## Production tracker
 
@@ -63,3 +63,11 @@ The [pivot overlay](../golden_knight/Courtyard/Assets/PivotMotion.cs) handles tu
 The pelvis shifts toward the support leg. Two-bone inverse kinematics place the boots, with a short interval for both soles to settle. Three cape links follow the rate of turn with increasing delay. This is a flat-floor prototype. It does not solve uneven terrain or cloth collisions. The motion pass leaves audio to the separate sound workstream.
 
 [Watch the turn study](../golden_knight/validation/BX77-turn.mp4). In the 30 Hz quarter-turn test the peak difference in boot height reached 79 mm. The smaller of the two boot displacements stayed below 0.1 mm per sampled frame during the measured turn. This is a support check, not a measurement of the toe contact patch.
+
+### 12 December 2026 · interface and relay optics
+
+Use phosphor green for system prompts and transmissions. The terminal is BX-77’s view of the record. Amber marks a pending station. Crimson belongs to the signal in the world. Preserve the broad ink shadows on the armor and reserve reflective glass and fine machined highlights for the relay. Compare [the activated lens](../golden_knight/validation/phosphor-linked.jpg) with [the compact interface](../golden_knight/validation/phosphor-compact.jpg). This is a visual direction for the game, separate from the published archive.
+
+### Creator feedback · 12 December 2026
+
+Keep the planted turn and the updated relay dais as the visual baseline. The creator likes the deliberate weight of the pivot and cited RoboCop’s walk as a movement reference. Carry that quality into straight-line walking, braking and reversals. Judge the transfer of weight against fixed floor seams and allow the cape to settle after the torso. Preserve BX-77’s own silhouette and timing. The next gait pass should compare against the [turn study](../golden_knight/validation/BX77-turn.mp4) and leave the [approved dais](../golden_knight/validation/phosphor-linked.jpg) intact.

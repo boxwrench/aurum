@@ -1,0 +1,34 @@
+# Aurum handoff
+
+Start with the [implementation plan and working method](IMPLEMENTATION.md). The next coding task is the west-first relay test. Keep the existing east-first route intact.
+
+## Current state
+
+The current playable study is **Aegis Goes Quiet**, a chapter 04 interpretation. Walk from the Foundry through the arch, recover both records in either order in the relay hall, then activate the dais and wait for the reply. The link remains open until restart. Walk back through the same arch to return. The approved dais design is in the playable build and the local review page.
+
+The user likes the planted turns for their deliberate, RoboCop-like weight, with the helmet leading the turn and the mass following. Keep that movement reference. Audio is a separate workstream on `feature/audio-environment`. Coordinate with its agent before integrating any sound changes.
+
+## Review and reproduction
+
+Codex CLI links are unreliable for this user. Update this local HTML page with new previews and open it directly.
+
+```sh
+xdg-open /ai/wrong-stack/golden_knight/review.html
+```
+
+It shows room states, relay optics, march and turn studies, material comparisons, and links to the playable Linux build and Unity source. Play with WASD, Shift, and right mouse. Press F at both amber stations in either order, then F at the dais and wait. L compares palettes, H hides hints, and Esc exits.
+
+The Linux archive is `golden_knight/Aurum-a5a33af-Linux.tar.gz`. Extract it, then run `Aurum-a5a33af/Aurum.x86_64`. The R9700 build passed 17 relay assertions (`golden_knight/validation/phosphor.txt`). The extracted archive passed a separate windowed smoke check. The relay route can be repeated in a visible window with `-aurumRelay`. See [development instructions](development.md#verify-the-relay-hall). The build also has a courtyard smoke check and window-pacing mode. Use the exact build and notes recorded in validation before treating timing data as current.
+
+## Worktree and shared changes
+
+The window-pacing feature worktree is `/tmp/aurum-pace-git`, branch `feature/window-pacing`. The playable build is `a5a33af`. The shared `/ai/wrong-stack` `main` checkout has many dirty, uncommitted feature and documentation changes, including the relay room, review page, validation captures, and current docs. Do not reset, checkout over, or replace those files. Inspect `git status` before editing. The temporary worktree can disappear after a reboot. Use `git worktree list` and `git log -1 feature/window-pacing` to locate the latest snapshot. Keep local archives beside the review page in the shared checkout.
+
+## Next steps
+
+1. Read the local review page and play the extracted build end to end. Manually check west-first and east-first activation, the threshold from both directions, both jamb camera orbits, foot placement, cape intersections, and the Lore/Rain comparison in the hall.
+2. Review whether the reply and record prompts communicate the chapter clearly. Treat story details as a playable interpretation. Keep the published lore separate.
+3. Coordinate the audio agent on the indoor transition. Listen while crossing the threshold both ways and through a rain loop boundary.
+4. Work in an isolated worktree based on `feature/window-pacing`. Keep the a5a33af candidate available for comparison. Use a new archive name for the next build.
+
+See [the roadmap](../golden_knight/ROADMAP.md), [validation notes](../golden_knight/validation/README.md), and [Boxwrench direction](boxwrench.md) for more context.

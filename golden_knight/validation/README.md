@@ -1,5 +1,13 @@
 # Foundry validation · 12 December 2026
 
+## Phosphor and optics · a5a33af
+
+[Windowed and batch checks](phosphor.txt) cover the relay, smoke route, traversal and display tests on the R9700. The extracted player passed the windowed Vulkan smoke test. See the [image comparison](../review.html#optics), [compact capture](phosphor-compact.jpg) and [archive hashes](a5a33af.sha256). The optics use an analytic glass approximation and modeled light sources. Performance timings below predate this pass.
+
+## Playable chapter study · f5c3d1e
+
+The extracted Linux player completed [17 relay checks](story.txt) on the R9700. The route begins at the arch, tests the sealed lock, walks east then west, opens the path and returns outside. The test invokes the interaction method directly. Physical F input and west-first play need manual review. See the [local review page](../review.html) and [archive hashes](f5c3d1e.sha256). The earlier candidates below predate the interactive chapter.
+
 ## Relay candidate 9e75b17
 
 The [approach, hall and dais](relay.jpg) were captured with Lore enabled in a 1280 × 720 Vulkan window on the R9700. [Recorded assertions](relay.txt) cover the relay round trip and courtyard regression checks. All seven relay checks passed. The extracted player passed the windowed smoke check. The source ZIP passed its integrity check. Verify [both archives](9e75b17.sha256) from golden_knight with `sha256sum -c validation/9e75b17.sha256`.

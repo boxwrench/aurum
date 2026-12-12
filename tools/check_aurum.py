@@ -33,6 +33,7 @@ def check():
 
     for path in ["Foundry.unity", "Courtyard.cs", "Yard.cs", "Storm.cs",
                  "RelayHall.cs", "RelaySignal.cs", "PivotMotion.cs", "Resources/FlutedColumn.fbx",
+                 "Phosphor.cs", "Resources/DejaVuSansMono.ttf", "Resources/DejaVuLicense.txt", "Resources/RelayOptics.shader",
                  "LorePalette.cs", "Resources/LoreCel.shader", "Resources/LorePlates.shader",
                  "Resources/LoreGlow.shader", "RouteCheck.cs", "FoundryBench.cs", "Editor/AurumSetup.cs", "Editor/LocalBuild.cs",
                  "Resources/Wet.shader", "Resources/Vapor.shader",

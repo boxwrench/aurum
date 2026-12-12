@@ -1,0 +1,43 @@
+Vulkan renderer=[AMD Radeon AI PRO R9700 (RADV GFX1201)] id=[7551]
+ASSERT dormant relay True at (0.00, 0.01, 8.00)
+ASSERT threshold crossed True at (0.00, 0.01, 19.70)
+ASSERT out of range True at (0.00, 0.01, 19.70)
+ASSERT relay active True at (0.00, 0.01, 25.58)
+ASSERT dais blocks True at (0.00, 0.01, 25.58)
+ASSERT lock needs both records True at (0.00, 0.01, 25.58)
+ASSERT waypoint (0.00, 0.00, 20.70) True at (0.00, 0.01, 20.78)
+ASSERT waypoint (2.40, 0.00, 20.70) True at (2.29, 0.01, 20.70)
+ASSERT record 1 True at (2.29, 0.01, 20.70)
+ASSERT waypoint (-2.40, 0.00, 20.70) True at (-2.31, 0.01, 20.70)
+ASSERT record 0 True at (-2.31, 0.01, 20.70)
+ASSERT waypoint (0.00, 0.00, 20.70) True at (-0.14, 0.01, 20.70)
+ASSERT waypoint (0.00, 0.00, 25.00) True at (0.00, 0.01, 24.91)
+ASSERT path open True at (0.00, 0.01, 24.91)
+ASSERT returned to Foundry True at (0.00, 0.01, 13.27)
+ASSERT clear of gate True at (0.00, 0.01, 8.29)
+ASSERT link persists outside True at (0.00, 0.01, 8.29)
+FOUNDRY_FAILURES 0
+Vulkan renderer=[AMD Radeon AI PRO R9700 (RADV GFX1201)] id=[7551]
+PLAY_CHECK True delta 0.3562633 at (0.00, 0.01, -5.67) camera (-2.22, 1.77, -2.50)
+Vulkan renderer=[AMD Radeon AI PRO R9700 (RADV GFX1201)] id=[7551]
+ASSERT arrive at arch True at (0.00, 0.01, 9.70)
+ASSERT return from arch True at (0.00, 0.01, -10.19)
+ASSERT column blocks True at (3.55, 0.01, -1.49)
+ASSERT round column True at (1.58, 0.01, 2.54)
+ASSERT pipe barrier True at (7.25, 0.01, -3.00)
+ASSERT outer wall True at (0.00, 0.01, -14.35)
+ASSERT orbit near (6.80, 0.00, -3.00) min=0.72 max=3.90 True at (6.80, 0.01, -3.00)
+ASSERT orbit near (1.45, 0.00, 0.00) min=0.77 max=3.90 True at (1.45, 0.01, 0.00)
+ASSERT orbit near (0.00, 0.00, -13.50) min=1.00 max=3.90 True at (0.00, 0.01, -13.50)
+ASSERT held pose True at (0.00, 0.01, -5.00)
+ASSERT pose restored True at (0.00, 0.01, -5.00)
+ASSERT resume True at (0.00, 0.01, -2.83)
+ASSERT march distance True at (0.00, 0.01, -5.45)
+ASSERT quarter turn True at (0.98, 0.01, -5.45)
+FOUNDRY_FAILURES 0
+Vulkan renderer=[AMD Radeon AI PRO R9700 (RADV GFX1201)] id=[7551]
+ASSERT read rain samples True at (0.00, 0.00, -10.00)
+ASSERT audio signal True at (0.00, 0.00, -10.00)
+ASSERT display 960 True at (0.00, 0.00, -10.00)
+ASSERT display 720 True at (0.00, 0.00, -10.00)
+FOUNDRY_FAILURES 0

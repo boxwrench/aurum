@@ -114,14 +114,7 @@ public class Courtyard : MonoBehaviour {
  public bool Hints {get;set;}=true;
  void OnGUI(){
   if(!Hints||RouteCheck.Active||(bench&&!FoundryBench.Review&&!FoundryBench.Pace))return;
-  float scale=Mathf.Min(Screen.width/750f,Screen.height/410f,1.2f);
-  GUI.matrix=Matrix4x4.Scale(Vector3.one*scale);
-  GUI.color=new Color(.025f,.038f,.055f,.91f);
-  GUI.DrawTexture(new Rect(18,Screen.height/scale-49,677,33),Texture2D.whiteTexture);
-  GUI.color=new Color(.94f,.69f,.35f);
-  GUI.DrawTexture(new Rect(18,Screen.height/scale-49,3,33),Texture2D.whiteTexture);
-  GUI.color=new Color(.93f,.91f,.82f);
-  GUI.Label(new Rect(32,Screen.height/scale-42,660,24),"WASD  Move     Shift  Run     RMB  Orbit     E  Draw / return     L  Palette     H  Hide     Esc  Quit");
+  Phosphor.Controls();
  }
  void OnDestroy(){if(graph.IsValid())graph.Destroy();}
 }

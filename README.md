@@ -1,12 +1,14 @@
 # Aurum · Foundry courtyard
 
-A playable third-person prototype in a rain-soaked industrial courtyard. Boxwrench, the playable knight, has four animation clips and a 39-bone rig. Walk straight through the lit arch to enter the Aegis relay hall. Approach the red signal, then turn around and walk back. Both spaces share one scene.
+A third-person playable story about BX-77 recovering the last signal from Aegis. Boxwrench, the playable knight, has four animation clips and a 39-bone rig. Walk straight through the lit arch to enter the Aegis relay hall. Press F near each amber station in either order, then press F at the center of the dais. Stay for the reply. Progress lasts until you restart. Both spaces share one scene.
 
-[View the approach, relay hall and dais](golden_knight/validation/relay.jpg)
+[Open the local review page](golden_knight/review.html)
 
 [Release checks, screenshots and Radeon timings](golden_knight/validation/README.md)
 
 ## Start here
+
+For ongoing work, read the [agent handoff](docs/HANDOFF.md) and [implementation plan](docs/IMPLEMENTATION.md) before editing the shared workspace.
 
 For source work, install Git LFS before cloning so Blender and Unity receive the model binaries.
 
@@ -19,7 +21,7 @@ python3 tools/check_aurum.py
 
 For an existing clone, run `git lfs pull` before opening Unity. GitHub Actions checks the LFS objects and source handoff on pushes to main and on pull requests.
 
-- **Play on Linux x86-64.** Extract the complete `golden_knight/Aurum-9e75b17-Linux.tar.gz` release and run `./Aurum-9e75b17/Aurum.x86_64` from the extraction directory. If the archive is absent, [build the player](docs/development.md).
+- **Play on Linux x86-64.** Extract the complete `golden_knight/Aurum-a5a33af-Linux.tar.gz` release and run `./Aurum-a5a33af/Aurum.x86_64` from the extraction directory. If the archive is absent, [build the player](docs/development.md).
 - **Edit the game.** Open [Courtyard](golden_knight/Courtyard/README.md) with Unity **6000.0.85f2**. Load `Assets/Foundry.unity` and press Play. The knight and buildings appear at runtime.
 - **Edit Boxwrench.** Start with [V7 in Blender](golden_knight/v7/README.md). Keep V6 available for the import comparison.
 
