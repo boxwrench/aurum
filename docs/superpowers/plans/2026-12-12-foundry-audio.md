@@ -17,7 +17,7 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
 | Task | Status | Evidence |
 | --- | --- | --- |
 | 1 Asset preparation | **done** | `$PY -I audio/test_prep.py golden_knight/Courtyard/Assets/Resources/Audio` → PASS. 21 footfalls (12 picks and 9 march slices), 12 armour clips, 3 pipe ticks, 11 MB. Unity build succeeds with import rules applied. |
-| 2 Bootstrap, beds, zones, emitters, reverb | todo | |
+| 2 Bootstrap, beds, zones, emitters, reverb | **done** | `audio/check.sh` → `SOUNDSCAPE emitters steam=10 lamp=10 pipes=3`, `FOUNDRY_FAILURES 0`. |
 | 3 Reactor and relay in step | todo | |
 | 4 Footfalls, armour, draw | todo | |
 | 5 Audio check and route recording | todo | |
@@ -30,6 +30,10 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
 - T1: pipe ticks are sliced with min gap 0.25 s and min clearance 0.3 s, against 0.5 and 0.6 for march steps, because ticks are short and dense.
 - T1: the importer sets load type by name, not duration (duration is unknown in `OnPreprocessAudio`). Beds stream. Everything else, including the reactor and relay, decompresses on load so `PlayScheduled` is sample-accurate.
 - T1: prep deletes only audio files on re-run and keeps `.meta` files, so Unity GUIDs stay stable.
+- T2: added `audio/check.sh`, which builds, runs the windowed route with `-aurumRelay -aurumAudio`, prints the ASSERT lines and fails if either failure count is non-zero. `NOBUILD=1` reuses the last build. Every later "build and run" step uses it.
+- T2: reverb zones use min/max distance instead of one radius. The courtyard zone is full to 16 m and fades by 20 m. The hall zone is full to 8 m and fades by 12 m. This stops the courtyard zone covering the hall.
+- T2: steam and lamp sources are placed per cluster (quads within 1.5 m or 1 m merged), because several quads make one vent.
+- T2: AudioBoot adds only `Soundscape` for now. Tasks 3–5 each add their own `AddComponent` line to `AudioBoot.Runner.Start`.
 
 ## Global Constraints
 
@@ -98,15 +102,15 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
   - `public sealed class Soundscape : MonoBehaviour`, on `Camera.main`, with `public Transform hero` and `public float ShelterWeight { get; }`. ShelterWeight is 0 in the open, 1 in the hall, and blends through the arch over z 15 → 19.7 (smoothstep).
   - `static class AudioBoot` with `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]`. It spawns a runner that waits until `FindFirstObjectByType<Courtyard>()`, `Camera.main` and a `Boot.L` bone exist. It then adds `Soundscape` (camera), `RelayVoice` (Task 3), `Footfalls` (Task 4, on the Courtyard actor) and, with `-aurumAudio`, `AudioCheck` (Task 5).
 
-- [ ] **Step 1: Implement `Soundscape`.** It creates child sources and never touches the camera's existing `AudioSource`:
+- [x] **Step 1: Implement `Soundscape`.** It creates child sources and never touches the camera's existing `AudioSource`:
   - Beds: 2D looping `keep`, plus `rain_open` and `rain_sheltered` with gains `(1 - ShelterWeight)` and `ShelterWeight`.
   - 3D looping `steam` at every `Steam` object and `lamp` at every `Amber` light. Logarithmic rolloff, min 1 m, max 14 m, random start time.
   - Pipe ticks: every 2–7 s, one random `pipes/*` clip at a random point 4–12 m from the hero, 3D.
   - Two `AudioReverbZone`s. The courtyard zone is centred at (0, 3, -2) with radius 30 m and `decayTime` 4.2. The hall zone is centred at (0, 4, 26) with radius 12 m and `decayTime` 5.5. Both are dark: `roomHF` -1200.
   - Sets the old Storm rain source's `volume = 0` (the first `AudioSource` on the camera whose clip is named "Rain on steel").
-- [ ] **Step 2: Implement `AudioBoot`.** This is what makes Steps 3 and 4 observable.
-- [ ] **Step 3: Build and run.** `"$UNITY" -batchmode -nographics -projectPath "$PROJECT" -quit -executeMethod LocalBuild.Linux` → `BUILD_RESULT Succeeded`, then run the player with `-aurumRelay`. Expected: `FOUNDRY_FAILURES 0`, and the log shows `SOUNDSCAPE emitters steam=<n> lamp=<m>` with n and m > 0.
-- [ ] **Step 4: Commit** with the message "Add soundscape beds, shelter blend, emitters and hall reverb".
+- [x] **Step 2: Implement `AudioBoot`.** This is what makes Steps 3 and 4 observable.
+- [x] **Step 3: Build and run.** `"$UNITY" -batchmode -nographics -projectPath "$PROJECT" -quit -executeMethod LocalBuild.Linux` → `BUILD_RESULT Succeeded`, then run the player with `-aurumRelay`. Expected: `FOUNDRY_FAILURES 0`, and the log shows `SOUNDSCAPE emitters steam=<n> lamp=<m>` with n and m > 0.
+- [x] **Step 4: Commit** with the message "Add soundscape beds, shelter blend, emitters and hall reverb".
 
 ### Task 3: Reactor and relay in step
 
