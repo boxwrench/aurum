@@ -241,6 +241,15 @@ public class FoundryBench : MonoBehaviour {
         RouteCheck.Capture(target,System.IO.Path.Combine(studyDirectory,name));
     }
     IEnumerator VaultStudy(){
+        Check("quiet default",Mathf.Approximately(AudioListener.volume,.325f));
+        AudioBoot.Adjust(-1,false);
+        Check("volume down",Mathf.Approximately(AudioListener.volume,.2925f));
+        AudioBoot.Adjust(0,true);
+        Check("mute",AudioListener.volume==0);
+        AudioBoot.Adjust(0,true);
+        Check("restore volume",Mathf.Approximately(AudioListener.volume,.2925f));
+        AudioBoot.Adjust(1,false);
+        Check("volume up",Mathf.Approximately(AudioListener.volume,.325f));
         studyDirectory=Environment.GetEnvironmentVariable("AURUM_STUDY")??"/tmp";
         System.IO.Directory.CreateDirectory(studyDirectory);
         if(Application.isBatchMode){

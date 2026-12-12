@@ -59,12 +59,20 @@ static class Phosphor {
         Print(x+14*u,y+29*u,"> "+text.Substring(0,count),Size(16),green,true);
         GUI.color=saved;
     }
+    public static void Volume(string value){
+        if(Event.current.type!=EventType.Repaint)return;
+        Color saved=GUI.color;
+        float u=Scale,x=Screen.width-204*u;
+        Panel(new Rect(x,18*u,186*u,34*u));
+        Print(x+12*u,24*u,"> AUDIO  "+value,Size(14),green);
+        GUI.color=saved;
+    }
     public static void Controls(){
         if(Event.current.type!=EventType.Repaint)return;
         Color saved=GUI.color;
         float u=Scale,y=Screen.height-49*u;
         Panel(new Rect(18*u,y,821*u,32*u));
-        Print(30*u,y+5*u,"> WASD move   SHIFT run   RMB orbit   F read   E draw/return   L look   H hide   ESC quit",Size(14),dim);
+        Print(30*u,y+5*u,"> WASD move  SHIFT run  RMB orbit  F read  E draw  L look  -/+ vol  M mute  H hide  ESC quit",Size(14),dim);
         GUI.color=saved;
     }
 }

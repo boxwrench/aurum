@@ -69,6 +69,7 @@ public class Courtyard : MonoBehaviour {
  }
  void Update(){
   float dt=Time.deltaTime;
+  AudioBoot.Controls();
   if(Input.GetKeyDown(KeyCode.H))Hints=!Hints;
   if(Input.GetKeyDown(KeyCode.Escape))Application.Quit();
   if(RouteCheck.Active&&Time.time>2.98f)yaw=145;
@@ -130,6 +131,7 @@ public class Courtyard : MonoBehaviour {
  }
  public bool Hints {get;set;}=true;
  void OnGUI(){
+  AudioBoot.Indicator();
   if(!Hints||RouteCheck.Active||(bench&&!FoundryBench.Review&&!FoundryBench.Pace))return;
   Phosphor.Controls();
  }
