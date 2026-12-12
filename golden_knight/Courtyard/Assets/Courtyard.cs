@@ -54,6 +54,7 @@ public class Courtyard : MonoBehaviour {
   QualitySettings.shadowDistance=24;QualitySettings.antiAliasing=2;
   Yard.Build(cam,transform);
   cam.gameObject.AddComponent<LorePalette>().Install(knight,weave);
+  if(FoundryBench.Testing||RouteCheck.Active)Application.runInBackground=true;
   if(FoundryBench.Testing)bench=gameObject.AddComponent<FoundryBench>();
   if(RouteCheck.Active)gameObject.AddComponent<RouteCheck>();
  }
@@ -96,7 +97,7 @@ public class Courtyard : MonoBehaviour {
  }
  public bool Hints {get;set;}=true;
  void OnGUI(){
-  if(!Hints||RouteCheck.Active||(bench&&!FoundryBench.Review))return;
+  if(!Hints||RouteCheck.Active||(bench&&!FoundryBench.Review&&!FoundryBench.Pace))return;
   float scale=Mathf.Min(Screen.width/750f,Screen.height/410f,1.2f);
   GUI.matrix=Matrix4x4.Scale(Vector3.one*scale);
   GUI.color=new Color(.025f,.038f,.055f,.91f);

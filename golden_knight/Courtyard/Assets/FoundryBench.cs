@@ -9,7 +9,8 @@ public class FoundryBench : MonoBehaviour {
     public static readonly bool Active=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumBench")>=0;
     public static readonly bool Traverse=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumTraverse")>=0;
     public static readonly bool Review=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumReview")>=0;
-    public static bool Testing=>Active||Traverse||Review;
+    public static readonly bool Pace=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumPace")>=0;
+    public static bool Testing=>Pace||Active||Traverse||Review;
     public Vector3 input;
     public float yaw;
     public bool use;
@@ -139,11 +140,38 @@ public class FoundryBench : MonoBehaviour {
             }
         }
     }
+    IEnumerator WindowPacing(){
+        if(Application.isBatchMode || cam.targetTexture!=null){
+            Check("window required",false);
+            yield break;
+        }
+        Debug.Log($"PACE_DEVICE {SystemInfo.graphicsDeviceName} {Screen.width}x{Screen.height} vsync={QualitySettings.vSyncCount}");
+        foreach(float z in new[]{-10f,0f,8f}){
+            Teleport(0,z,0);
+            for(int i=0;i<30;i++)yield return End;
+            var frames=new double[180];
+            double previous=Time.realtimeSinceStartupAsDouble;
+            for(int i=0;i<frames.Length;i++){
+                yield return End;
+                double now=Time.realtimeSinceStartupAsDouble;
+                frames[i]=(now-previous)*1000;
+                previous=now;
+            }
+            Array.Sort(frames);
+            Debug.Log(FormattableString.Invariant($"PACE_MS z={z} median={.5*(frames[89]+frames[90]):F3} p95={frames[170]:F3} max={frames[179]:F3} over25={frames.Count(t=>t>25)}"));
+            RouteCheck.Capture(null,$"/tmp/aurum-pace-{z}.png");
+        }
+        input=Vector3.forward;
+        float deadline=Time.unscaledTime+4;
+        while(transform.position.z<9 && Time.unscaledTime<deadline)yield return null;
+        input=Vector3.zero;
+        Check("real time gate approach",transform.position.z>=9);
+    }
     IEnumerator Start(){
-        Time.captureFramerate=30;
+        if(!Pace)Time.captureFramerate=30;
         yield return null;
         cam=Camera.main;motor=GetComponent<CharacterController>();
-        if(Active)yield return Profile();else if(Review)yield return ReviewDisplay();else yield return Exercise();
+        if(Pace)yield return WindowPacing();else if(Active)yield return Profile();else if(Review)yield return ReviewDisplay();else yield return Exercise();
         Debug.Log("FOUNDRY_FAILURES "+failures);
         RouteCheck.Finish(failures==0?0:2);
     }
