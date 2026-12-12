@@ -18,7 +18,7 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
 | --- | --- | --- |
 | 1 Asset preparation | **done** | `$PY -I audio/test_prep.py golden_knight/Courtyard/Assets/Resources/Audio` → PASS. 21 footfalls (12 picks and 9 march slices), 12 armour clips, 3 pipe ticks, 11 MB. Unity build succeeds with import rules applied. |
 | 2 Bootstrap, beds, zones, emitters, reverb | **done** | `audio/check.sh` → `SOUNDSCAPE emitters steam=10 lamp=10 pipes=3`, `FOUNDRY_FAILURES 0`. |
-| 3 Reactor and relay in step | **done** | `audio/check.sh` → 5 relay asserts True, `RELAYVOICE pulses=9 maxPeakError=1.33ms booms=2 terminalPeak=0.80`, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. |
+| 3 Reactor and relay in step | **done** | `audio/check.sh` → 5 relay asserts True, `RELAYVOICE pulses=9 maxPeakError≈0.32ms booms=2 terminalPeak=0.80` over 4 runs, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. |
 | 4 Footfalls, armour, draw | todo | |
 | 5 Audio check and route recording | todo | |
 | 6 Docs, primer, credits | todo | |
@@ -35,6 +35,7 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
 - T2: steam and lamp sources are placed per cluster (quads within 1.5 m or 1 m merged), because several quads make one vent.
 - T3: `AudioCheck.cs` was created in Task 3 rather than Task 5, so each task's assertions run as a real failing test first. Task 4 adds footstep checks, and Task 5 adds the recorder, device, clock, zone and peak checks. AudioCheck reports when it sees FoundryBench log `FOUNDRY_FAILURES` (via `Application.logMessageReceived`), before the player quits.
 - T3: peak error is measured at the frame the visual peak passes. It compares the scheduled DSP time with the DSP clock extrapolated by real time between mix buffers. This is the drift between game and audio clocks over the 0.3 s lookahead, not a value that is zero by construction. The first pulse is excluded because it can be scheduled late at startup.
+- T3 (bug found and fixed): the first DSP clock estimate read `AudioSettings.dspTime` once per frame. That value only advances once per 20 ms mix buffer, so one run in two missed the beat by a whole buffer (20.00 ms). `DspNow()` now keeps a slowly leaking maximum of `dspTime − realtime`, which is accurate to under a millisecond. Peak error went from up to 20 ms to 0.31–0.34 ms over four runs.
 - T3: "relay faint at spawn" and "relay quiet after return" also require gain > 0.02, so a silent voice cannot pass them.
 - T3: RelayVoice is a component on the hero (reactor sources are its children). Relay, boom and terminal sources sit under a "Relay voice" object at fixed hall positions. The wake boom lands on the next relay answer, not immediately. It re-arms once Response drops below 0.01.
 - T2: AudioBoot adds only `Soundscape` for now. Tasks 3–5 each add their own `AddComponent` line to `AudioBoot.Runner.Start`.

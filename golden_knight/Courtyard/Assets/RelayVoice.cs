@@ -18,13 +18,16 @@ public sealed class RelayVoice : MonoBehaviour {
     int flip;
     double scheduledPeak=-1,scheduledDsp;
     bool measured,awake,boomPending;
-    double dspSeen,realSeen;
+    double offset=double.NegativeInfinity,offsetAt;
 
-    // AudioSettings.dspTime advances once per mix buffer; extrapolate between steps with the real clock.
+    // AudioSettings.dspTime only advances once per mix buffer (20 ms here), so a single reading can be a
+    // whole buffer stale. dspTime - realtime never exceeds its true value; the running maximum, leaking
+    // 1 ms per second to follow sound-card clock drift, recovers the true offset to well under a millisecond.
     double DspNow(){
-        double d=AudioSettings.dspTime,r=Time.realtimeSinceStartupAsDouble;
-        if(d!=dspSeen){dspSeen=d;realSeen=r;}
-        return dspSeen+(r-realSeen);
+        double r=Time.realtimeSinceStartupAsDouble,sample=AudioSettings.dspTime-r;
+        offset-=(r-offsetAt)*.001;offsetAt=r;
+        if(sample>offset)offset=sample;
+        return r+offset;
     }
     static AudioSource Source(string name,string clip,Transform parent,Vector3 at,float blend,float min,float max){
         var s=new GameObject(name).AddComponent<AudioSource>();
@@ -59,15 +62,16 @@ public sealed class RelayVoice : MonoBehaviour {
         terminal.volume=Mathf.MoveTowards(terminal.volume,termTarget,dt*.8f/1.5f);
         TerminalPeak=Mathf.Max(TerminalPeak,terminal.volume);
 
+        double dspNow=DspNow();
         double now=Time.timeAsDouble,peak=Math.Ceiling(now/Period)*Period;
         if(scheduledPeak>=0&&!measured&&now>=scheduledPeak){
             // The DSP time this frame stands for, minus how far past the peak the frame is.
-            LastPeakError=Math.Abs(scheduledDsp-(DspNow()-(now-scheduledPeak)));
+            LastPeakError=Math.Abs(scheduledDsp-(dspNow-(now-scheduledPeak)));
             if(Pulses>1)MaxPeakError=Math.Max(MaxPeakError,LastPeakError);
             measured=true;
         }
         if(peak>scheduledPeak+1e-6&&peak-now<Lookahead){
-            double dsp=DspNow()+(peak-now);
+            double dsp=dspNow+(peak-now);
             reactor[flip].PlayScheduled(dsp);
             relay[flip].PlayScheduled(dsp+Period/2);
             long index=(long)Math.Round(peak/Period);
