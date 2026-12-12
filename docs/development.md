@@ -132,3 +132,7 @@ Run `AURUM_STUDY=$(mktemp -d) ./Aurum.x86_64 -batchmode -force-vulkan -aurumMarc
 ### Upper hall review
 
 Run `AURUM_STUDY=/tmp/aurum-vault AURUM_TILT=1 ./Aurum.x86_64 -batchmode -force-vulkan -aurumVault -logFile vault.log` in the extracted directory. Check the master gain, pulse count, single-feed and linked states, and inspect the tilt frames for clipping. Omit AURUM_TILT for stills only. The movement, listening and live window checks remain separate.
+
+## Sovereign descent
+
+Run `AURUM_STUDY=/tmp/sovereign ./Aurum.x86_64 -batchmode -force-vulkan -aurumDescent -logFile descent.log`. Append `-westFirst` to reverse station order. Set AURUM_RIDE=1 to record 465 frames at a simulated 30 Hz. Check the rail stop, picture dimensions and return state as well as the failure count.

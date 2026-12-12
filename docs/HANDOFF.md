@@ -2,7 +2,11 @@
 
 Start with the [implementation plan and working method](IMPLEMENTATION.md). First review the [recorded mix](../audio/chapter-route.ogg). Next, observe a first-time player using F and ask what BX-77 sent and why. Check both doorway edges by hand.
 
-## Current build · 7035d87
+## Current build · 1c626af
+
+[The Schiltron Sovereign](../golden_knight/review.html#sovereign) adds an optional return through the rain after activation. Follow the chevrons at the far end, F to descend, walk to the rail, F to inspect the illustration, F to close it and F at the car to return. Both station orders passed scripted round trips, including the extracted west-first run. Test discoverability, the camera when boarding from the side, and the quieter lift audio by ear. The lower gallery uses a still memory behind a 3D overlook. Its location and depth are staging choices.
+
+## Previous build · 7035d87
 
 Use the [upper hall preview](../golden_knight/review.html#vault). Hold RMB and move up to inspect the overhead rigging and the two indexed rings. The volume keys are minus, plus and M. Confirm the quieter default and saved volume by ear, check orbit return near a wall and observe whether the player follows the pulse unaided. Automated gain and route checks passed. Earlier audio recordings and frame intervals predate the new overhead geometry. Browser delivery on the lore site is deferred.
 

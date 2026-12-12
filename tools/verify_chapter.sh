@@ -18,6 +18,14 @@ for order in west east; do
   cp /tmp/aurum-audio-route.wav "$logs/$order.wav"
   cp /tmp/aurum-audio-route.json "$logs/$order.json"
   "$py" -I audio/test_prep.py --route "$logs/$order.wav"
+  # Keep the timed audio recording comparable. Test the longer path independently.
+  descent="$logs/$order/descent.log"
+  AURUM_STUDY="$logs/$order/overlook" timeout 120 "$player" -batchmode -force-vulkan \
+    -aurumDescent "${flags[@]}" -logFile "$descent" >/dev/null
+  grep -q "^RELAY_ORDER $order-" "$descent"
+  grep -q '^ASSERT memory True' "$descent"
+  grep -q '^ASSERT return link True' "$descent"
+  grep -q '^FOUNDRY_FAILURES 0' "$descent"
   export NOBUILD=1
 done
 

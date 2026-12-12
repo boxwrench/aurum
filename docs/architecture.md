@@ -94,3 +94,7 @@ See [decisions](decisions/README.md) for accepted decisions and the lightweight 
 | Editor/AudioImport.cs | Streams named beds and preloads timed one-shots | Preserve the name and folder conventions in the [library](../audio/README.md) |
 
 Storm owns the rain image. Soundscape owns audible rain. The display check samples the live open-rain source, while offline tests decode both assets for loop checks. The test recorder uses a dedicated listener object so a filter on an individual source cannot masquerade as the combined mix.
+
+## Sovereign descent
+
+SovereignYard builds separate material batches for the surface beacon, car, grille, shaft and overlook. Courtyard calls SovereignLift.Tick before locomotion. The motor is suspended during transit. The inactive court keeps its record bits. Storm stops reflections and rain below, and Soundscape fades the rain with depth. The supplied Sovereign illustration is a projection and a full-screen memory.

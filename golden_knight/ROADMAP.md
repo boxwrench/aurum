@@ -2,7 +2,11 @@
 
 **Current milestone — Aegis Goes Quiet.** Boxwrench recovers two records and opens a signal path to the past. Each chapter should let players discover a part of the lore through an action. This is a playable interpretation of chapter 04. The [story and style guide](../docs/boxwrench.md) distinguishes published events from our choices.
 
-## Current preview · 7035d87
+## Current preview · 1c626af
+
+[The Sovereign descent](review.html#sovereign) and [round-trip checks](validation/sovereign-checks.txt). The creator requested a post-link route to the chapter 02 image. The 256 m lift and an archive overlook now extend the slice. Observe whether players double back past spawn, notice the descending chevrons and recognize the view as a memory. Review this before adding another destination.
+
+## Upper hall preview · 7035d87
 
 [Upper gallery and quieter playback](review.html#vault) · [Validation log](validation/vault-checks.txt). Test whether the station pulse draws attention to the overhead dial during an uncoached run. Review the quieter mix and repeat live timings with the new geometry. The browser chapter concept for boxwrench.dev remains a future experiment.
 
@@ -24,7 +28,7 @@ Use `Aurum-b2056c1-Linux.tar.gz` to play or `Courtyard-b2056c1-source.zip` to ed
 
 ## Next milestone · A 10–15 minute vertical slice
 
-Keep chapter 04 in the Foundry and relay hall until a first-time player can investigate the silence, restore the path and explain the reply without coaching. This is a target duration. See the [experience brief and playtest sheet](../docs/player-experience.md).
+Keep chapter 04 focused on the Foundry, relay hall and Sovereign overlook until a first-time player can investigate the silence, restore the path and explain the reply without coaching. This is a target duration. See the [experience brief and playtest sheet](../docs/player-experience.md).
 
 | Order | Work | Evidence for review |
 | --- | --- | --- |

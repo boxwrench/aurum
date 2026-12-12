@@ -75,3 +75,7 @@ Use phosphor green for system prompts and transmissions. The terminal is BX-77�
 ### Creator feedback · 12 December 2026
 
 Keep the planted turn and the updated relay dais as the visual baseline. The creator likes the deliberate weight of the pivot and cited RoboCop’s walk as a movement reference. Carry that quality into straight-line walking, braking and reversals. Judge the transfer of weight against fixed floor seams and allow the cape to settle after the torso. Preserve BX-77’s own silhouette and timing. The next gait pass should compare against the [turn study](../golden_knight/validation/BX77-turn.mp4) and leave the [approved dais](../golden_knight/validation/phosphor-linked.jpg) intact.
+
+## Sovereign descent
+
+The creator supplied the chapter 02 artwork and requested the return through the rain. The lift and 256 m depth are playable staging. The view represents BX-77 remembering the Vanguard, preserving the present-day silence. The figures in the memory belong to the illustration.

@@ -33,3 +33,7 @@ Powered by Stability AI. See the [audio library and credits](../../audio/README.
 ### Master volume
 
 The game defaults to 50% of the former master gain (−6.02 dB). Press minus or plus (the equals key also works) for 5% steps. M toggles mute. Adjusting level clears mute. Both settings persist via PlayerPrefs. Automated checks use the default without changing player preferences. The offline review player starts at half volume. The original Ogg file retains its recorded level.
+
+## Sovereign descent
+
+After linking the relay, walk back through the rain to the chevrons beyond spawn. Press F to ride down. At the rail, F opens the Sovereign memory and F closes it. Return to the lift and press F to ascend.
