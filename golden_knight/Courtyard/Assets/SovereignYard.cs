@@ -22,6 +22,13 @@ public static partial class Yard {
     mesh.CombineMeshes(pair.Value.ToArray());
     part.AddComponent<MeshFilter>().sharedMesh=mesh;
     var r=part.AddComponent<MeshRenderer>();r.sharedMaterial=pair.Key;
+    if(p.y==-SovereignLift.Depth&&pair.Key.shader.name=="Foundry/Patina"){
+     var mat=new Material(pair.Key);
+     mat.shader=Resources.Load<Shader>("VaultMetal");
+     mat.SetTexture("_Grain",grain);
+     mat.SetVector("_Origin",p);
+     r.sharedMaterial=mat;
+    }
     r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
    }
    root.position=p;g.SetActive(false);return g;
@@ -135,8 +142,8 @@ public static partial class Yard {
      float z=k*2;
      Box(s*2.96f,.7f,z,.39f,1.4f,.35f,steel);
      Box(s*2.96f,1.4f,z,.47f,.11f,.4f,brass);
-     Box(s*2.74f,.74f,z,.14f,.42f,.16f,glow);
-     Box(s*2.17f,.02f,z,.11f,.036f,.41f,glow);
+     Box(s*2.74f,.74f,z,.14f,.42f,.16f,brass);
+     Box(s*2.17f,.02f,z,.06f,.036f,.28f,brass);
     }
     for(int j=0;j<3;j++){
      float x=s*(4.4f+4*j),z=-2-j*6;
@@ -160,7 +167,8 @@ public static partial class Yard {
    var eclipse=new Material(Resources.Load<Shader>("Archive"));
    eclipse.mainTexture=Texture2D.blackTexture;
    Box(0,1,-64,140,98,1,eclipse);
-   Vanguard();
+   Vanguard(lift);
+   Processional();
    // Crown the transmission with a heavy truss and side towers.
    foreach(int s in sides){
     float x=17.8f*s;
@@ -194,7 +202,7 @@ public static partial class Yard {
    picture.transform.localPosition=new Vector3(2.5f,10.1f,-58);
    picture.transform.localScale=new Vector3(76,76*941f/1672f,1);
    lift.memory=Resources.Load<Texture2D>("Sovereign");
-   picture.GetComponent<Renderer>().sharedMaterial=new Material(Resources.Load<Shader>("Archive")){mainTexture=Resources.Load<Texture2D>("Throne")};
+   lift.throne=picture.GetComponent<Renderer>().sharedMaterial=new Material(Resources.Load<Shader>("Archive")){mainTexture=Resources.Load<Texture2D>("Throne")};
 
   });
   root=saved;batches=old;

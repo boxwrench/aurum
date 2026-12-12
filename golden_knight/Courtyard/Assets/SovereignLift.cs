@@ -14,7 +14,7 @@ public sealed class SovereignLift : MonoBehaviour {
     public bool Travelling {get;private set;}
     public bool Below {get;private set;}
     public bool Reading {get;private set;}
-    public bool Locked=>Travelling||Reading;
+    public bool Locked=>Travelling||Reading||Calling;
     public bool AtLift=>Mathf.Abs(transform.position.x)<1.72f&&transform.position.z<Landing+(Below?2.2f:.55f)&&transform.position.z>Landing-2.7f;
     public bool AtRail=>Below&&transform.position.z<Landing-8.35f;
     public bool InShaft=>!court.activeSelf;
@@ -27,8 +27,69 @@ public sealed class SovereignLift : MonoBehaviour {
     AudioSource winch,latch;
     AudioClip gate;
     float time;
+    readonly Material[] galleries=new Material[6];
+    readonly float[] delays={0,.72f,1.52f,2.51f,3.79f,6.1f};
+    float elapsed;
+    public int Replies {get;private set;}
+    public bool Calling {get;private set;}
+    AudioSource echo;
+    public Material throne;
+    public bool Watching {get;private set;}
+    float scan;
+    bool reversed;
+    // Hold at the far edge before picking up the watcher in the foreground.
+    void Scan(float dt){
+        scan+=dt;
+        float u=Mathf.SmoothStep(-1,1,(scan-.33f)/1.65f);
+        u=Mathf.Lerp(u,-.28f,Mathf.SmoothStep(0,1,(scan-2.53f)/1.06f));
+        float intensity=Mathf.SmoothStep(0,1,scan/.38f);
+        if(scan>2.53f&&!reversed){
+            reversed=true;
+            echo.pitch=.52f;echo.panStereo=.22f;echo.Play();
+        }
+        if(scan>3.6f)intensity+=.66f*Mathf.Exp(-(scan-3.6f)*3);
+        throne.SetVector("_Scanner",new Vector4(u,intensity,0,0));
+        if(scan>=5.9f){Calling=false;Watching=true;}
+    }
+    public void FrameEye(Camera view){
+        if(!Calling||scan<=0)return;
+        float push=Mathf.SmoothStep(0,1,scan/1.62f)*(1-Mathf.SmoothStep(0,1,(scan-4.42f)/1.48f));
+        var t=view.transform;
+        Vector3 aim=lower.transform.TransformPoint(new Vector3(-11.54f,19.2f,-58));
+        t.position+=Vector3.up*(.54f*push);
+        t.rotation=Quaternion.Slerp(t.rotation,Quaternion.LookRotation(aim-t.position),push);
+        view.fieldOfView=Mathf.Lerp(55,23,push);
+    }
+    public Material Gallery(int i,float offset,float width){
+        var lamp=galleries[i]=new Material(Resources.Load<Shader>("Echo"));
+        lamp.SetFloat("_Start",offset);
+        lamp.SetFloat("_Width",width);
+        return lamp;
+    }
+    void Answer(float dt){
+        if(elapsed>=7.4f){Scan(dt);return;}
+        elapsed+=dt;
+        while(Replies<6&&elapsed>=delays[Replies]){
+            echo.panStereo=Replies%2==0?.48f:-.48f;
+            echo.pitch=1-.083f*Replies;
+            echo.Play();
+            Replies++;
+        }
+        for(int i=0;i<Replies;i++){
+            galleries[i].SetFloat("_Age",elapsed-delays[i]);
+        }
+        if(elapsed>=7.4f)player.Film.Begin("end");
+    }
+    void OnDestroy(){
+        if(throne)Destroy(throne);
+        foreach(var m in galleries)if(m)Destroy(m);
+    }
     const float Close=.82f,Travel=2.6f,Open=1.45f;
     void Start(){
+        echo=lower.AddComponent<AudioSource>();
+        echo.playOnAwake=false;
+        echo.clip=Resources.Load<AudioClip>("Audio/poll_ping");
+        AudioLevels.Tag(echo,Bus.Signal,.54f);
         Entry(0);Gate(0);
         player=GetComponent<Courtyard>();
         motor=GetComponent<CharacterController>();
@@ -51,7 +112,12 @@ public sealed class SovereignLift : MonoBehaviour {
         if(Travelling||!relay.Linked)return;
         if(Reading){Reading=false;return;}
         if(!player.CanBoard)return;
-        if(AtRail){Reading=true;return;}
+        if(AtRail){
+            if(Calling)return;
+            if(Replies==0)Calling=true;
+            else Reading=true;
+            return;
+        }
         if(!AtLift||(!Below&&(!EntranceOpen||disembarking)))return;
         start=transform.position;facing=transform.rotation;
         Travelling=true;time=0;
@@ -61,6 +127,7 @@ public sealed class SovereignLift : MonoBehaviour {
     }
     public void Tick(float dt){
         if(Input.GetKeyDown(KeyCode.F))Read();
+        if(Calling&&Below&&!Travelling)Answer(dt);
         if(landing.activeSelf!=(relay.Linked&&!InShaft))landing.SetActive(relay.Linked&&!InShaft);
         if(!AtLift)arrived=false;
         if(!Travelling&&!Below){
@@ -106,11 +173,13 @@ public sealed class SovereignLift : MonoBehaviour {
     public void Hud(){
         if(Reading){ShowMemory();return;}
         if(!player.Hints||!relay.Linked||Event.current.type!=EventType.Repaint)return;
+        if(Calling&&elapsed>=7.4f)return;
         if(Travelling){
             string label=Below?"ASCENT":"DESCENT";
             Phosphor.Status($"AEGIS // {label}   {Height*Depth:000} m",time>Close+Travel?"Interlock released":"Citadel shaft");
         }else if(Below){
-            Phosphor.Status("ARCHIVE 02 // VANGUARD",arrived?"Walk to the rail":AtLift?"[F] Return to Foundry":AtRail?"[F] See the memory":"Approach the rail");
+            Phosphor.Status("ARCHIVE 02 // VANGUARD",arrived?"Walk to the rail":AtLift?"[F] Return to Foundry":AtRail?(Calling?$"Listening   {Replies} / 6":Replies==0?"[F] Call the six Keeps":"[F] See the memory"):"Approach the rail");
+            if(AtRail&&Replies==6&&!Calling)Phosphor.Message("AEGIS  //  04","That last one wasn’t an echo.",2);
             if(AtLift)Phosphor.Message("AEGIS  //  MEMORY 02","THE SCHILTRON SOVEREIGN",2);
         }else if(transform.position.z<11){
             Phosphor.Status("PATH OPEN // LIFT ONLINE",disembarking?"Exit to the Foundry":aperture>0?"Walk into the lift":"Cross the rain court");

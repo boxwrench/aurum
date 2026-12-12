@@ -3,7 +3,7 @@ using UnityEngine;
 public static partial class Yard {
  // The painting stays rigid at infinity. These nearer silhouettes occlude it from
  // different viewpoints. Keep a clear cone between the rail and the Sovereign.
- static void Vanguard(){
+ static void Vanguard(SovereignLift lift){
   Material ink=new Material(Resources.Load<Shader>("Archive"));
   ink.mainTexture=Texture2D.blackTexture;
   ink.SetColor("_Tint",new Color(.018f,.024f,.031f));
@@ -54,8 +54,33 @@ public static partial class Yard {
     if(j%8==0)Rod(p-Vector3.up*16,p-Vector3.up*.65f,.39f,iron);
    }
   }
-  // Segmented hoses echo the throne ribs in the near architecture.
+  // Six galleries recede into the chamber. Each group shares one lit batch.
+  for(int tier=0;tier<6;tier++){
+   float z=-16-6*tier;
+   float y=new[]{.29f,1.27f,2.8f,4.8f,7.7f,11.7f}[tier];
+   float x0=tier%2==0?-1:1;
+   float width=6+tier*3.3f;
+   float offset=tier<2?2.1f:2.6f+tier;
+   Vector3 Bay(float u)=>new Vector3(x0*(offset+width*u),y+u*(1+tier*.22f),z-u*3);
+   var signal=lift.Gallery(tier,offset,width);
+   Girder(Bay(0),Bay(1),.77f,.32f,iron);
+   Girder(Bay(0)+Vector3.up*.28f,Bay(1)+Vector3.up*.28f,.084f,.067f,brass);
+   for(int j=0;j<=12;j++){
+    var p=Bay(j/12f);
+    Rod(p,p+Vector3.up*.55f,.046f,steel);
+    Rod(p+Vector3.up*.34f,p+Vector3.up*.61f,.083f+tier*.013f,signal);
+    if(j%4!=0)continue;
+    Rod(p-Vector3.up*19,p,.18f+tier*.046f,iron);
+    Rod(p-Vector3.up*.68f,p-Vector3.up*.16f,.31f+tier*.043f,brass);
+    if(j==0){
+     Rod(p,p+Vector3.up*1.47f,.26f,steel);
+     Rod(p+Vector3.up*.78f,p+Vector3.up*1.35f,.28f,signal);
+     Flare(p+Vector3.up*1.06f,2.2f,2.7f,true);
+    }
+   }
+  }
   foreach(int side in new[]{-1,1}){
+   // Segmented hoses echo the throne ribs.
    for(int lane=0;lane<3;lane++){
     Vector3 Joint(int i){
      float t=i*Mathf.PI/36;
@@ -91,6 +116,76 @@ public static partial class Yard {
    }
    Mist(6*side,-.92f,-13.2f,13,7,false);
    Mist(12*side,5,-23.8f,15,11,false);
+  }
+ }
+
+ static void Processional(){
+  var fire=new Material(glow);
+  fire.color=new Color(.85f,.45f,.15f);
+  fire.SetColor("_EmissionColor",new Color(1,.39f,.09f));
+  // Engraved station circle with a recessed fan of brass index marks.
+  Vector3 Dial(float a,float r)=>new Vector3(Mathf.Sin(a)*r,.018f,-8.25f+r*Mathf.Cos(a));
+  for(int i=0;i<64;i++){
+   float a=i*Mathf.PI/32,b=(i+1)*Mathf.PI/32;
+   foreach(float r in new[]{1.44f,1.86f,2.03f})
+    Rod(Dial(a,r),Dial(b,r),.019f,brass);
+   Rod(Dial(a,1.51f),Dial(a,i%4==0?1.83f:1.65f),.014f,i%8==0?fire:steel);
+  }
+  foreach(int s in new[]{-1,1}){
+   for(int i=0;i<13;i++){
+    float z=1.5f-i;
+    Box(s*1.13f,.006f,z,2.24f,.013f,.975f,steel);
+    Box(s*2.65f,.01f,z,.41f,.021f,.98f,black);
+    for(int j=0;j<10;j++)
+     Box(s*2.65f,.037f,z-.45f+j*.1f,.4f,.044f,.046f,steel);
+    foreach(float x in new[]{.11f,2.14f})
+     Rod(new Vector3(x*s,.01f,z+.37f),new Vector3(x*s,.028f,z+.37f),.034f,brass);
+   }
+   for(int i=0;i<3;i++){
+    float z=-2-4*i;
+    // Three nested arches end at the lantern piers. Their outer ribs
+    // continue below the bridge, leaving the central sightline clear.
+    for(int k=0;k<3;k++){
+     Vector3 Rib(float t)=>new Vector3(s*(3.49f+.27f*k)*Mathf.Cos(t),2.16f+(3.42f+.38f*k)*Mathf.Sin(t),z+.24f*k);
+     for(int j=-6;j<16;j++){
+      var a=Rib(j*Mathf.PI/32);var b=Rib((j+1)*Mathf.PI/32);
+      Rod(a,b,k==1?.096f:.19f,k==1?brass:iron);
+      Rod(a,Vector3.Lerp(a,b,.17f),k==1?.116f:.22f,j%4==0?brass:steel);
+      if(k==0&&j%2==0)Rod(a,Rib(j*Mathf.PI/32)+new Vector3(s*.46f,.25f,.46f),.07f,steel);
+     }
+    }
+    var center=new Vector3(s*2.95f,1.98f,z);
+    void Drum(float y,float h,float r,Material m){
+     Rod(center+Vector3.up*y,center+Vector3.up*(y+h),r,m);
+    }
+    Drum(-.6f,.25f,.27f,iron);
+    Drum(-.4f,.8f,.112f,fire);
+    foreach(int sign in new[]{-1,1}){
+     Drum(sign*.38f-.05f,.1f,.245f,brass);
+     Drum(sign*.29f-.025f,.05f,.195f,steel);
+    }
+    for(int j=0;j<8;j++){
+     float a=j*Mathf.PI/4;
+     var p=center+new Vector3(.174f*Mathf.Cos(a),0,.174f*Mathf.Sin(a));
+     Rod(p-Vector3.up*.38f,p+Vector3.up*.38f,.019f,black);
+    }
+    Rod(center+Vector3.up*.45f,center+new Vector3(.56f*s,1,0),.087f,brass);
+    Flare(center,2.3f,2.7f);
+   }
+   for(int k=0;k<5;k++){
+    float x=s*(.28f+k*.59f);
+    float y=2.16f+3.42f*Mathf.Sqrt(1-x*x/12.18f);
+    Rod(new Vector3(x,y,-10),new Vector3(x,y,4),.105f,k==0?brass:steel);
+   }
+   // Conduits descend past the open galleries.
+   for(int k=0;k<7;k++){
+    float x=s*(5.19f+.24f*k);
+    for(int j=0;j<14;j++){
+     Vector3 Line(float u)=>new Vector3(x,10-u*1.56f,-10.2f-k*.52f-2*Mathf.Sin(u*.42f));
+     Rod(Line(j),Line(j+1),.108f,iron);
+     Rod(Line(j),Line(j+.075f),.15f,j%3==0?brass:steel);
+    }
+   }
   }
  }
 }

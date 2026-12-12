@@ -255,6 +255,7 @@ public class FoundryBench : MonoBehaviour {
         if(!Application.isBatchMode)Screen.SetResolution(720,540,false);
         for(int i=0;i<12;i++)yield return End;
         if(!Application.isBatchMode)RouteCheck.Capture(null,"/tmp/aurum04-compact.png");
+        while(GetComponent<Courtyard>().Film.Playing)yield return null;
         yaw=180;
         yield return Move(Vector3.forward,213);
         Check("returned to Foundry",transform.position.z<14.9f&&transform.position.z>11);
@@ -323,6 +324,17 @@ public class FoundryBench : MonoBehaviour {
             }
         }
         Check("safe rail",lift.AtRail&&transform.position.z>SovereignLift.Landing-10.55f);
+        lift.Read();
+        Check("call started",lift.Calling&&!lift.Reading);
+        lift.Read();
+        for(int f=0;f<450&&lift.Calling;f++){
+            while(GetComponent<Courtyard>().Film.Playing)yield return null;
+            yield return End;
+            if(Environment.GetEnvironmentVariable("AURUM_RIDE")=="1")StudyFrame($"echo-{f:D3}.png");
+        }
+        Check("six returns",!lift.Calling&&lift.Watching&&lift.Replies==6&&!lift.Reading);
+        while(GetComponent<Courtyard>().Film.Playing)yield return null;
+        if(ChapterFilm.Test)Check("three films decoded",GetComponent<Courtyard>().Film.Seen==3&&GetComponent<Courtyard>().Film.Soundscapes==3);
         lift.Read();Check("memory",lift.Reading&&lift.memory&&lift.memory.width==1672&&lift.memory.height==941);
         yield return null;
         lift.Read();
@@ -568,6 +580,7 @@ public class FoundryBench : MonoBehaviour {
         if(!Pace)Time.captureFramerate=30;
         yield return null;
         cam=Camera.main;motor=GetComponent<CharacterController>();
+        while(GetComponent<Courtyard>().Film.Playing)yield return null;
         if(Descent)yield return DescentStudy();else if(Vault)yield return VaultStudy();else if(Relay)yield return RelayRoute();else if(March)yield return MarchStudy();else if(Column)yield return ColumnView();else if(Pace)yield return WindowPacing();else if(Active)yield return Profile();else if(Review)yield return ReviewDisplay();else yield return Exercise();
         Debug.Log("FOUNDRY_FAILURES "+failures);
         RouteCheck.Finish(failures==0?0:2);

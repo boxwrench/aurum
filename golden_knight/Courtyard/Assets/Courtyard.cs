@@ -39,6 +39,7 @@ public class Courtyard : MonoBehaviour {
  bool free=true;
  FoundryBench bench;
  RelayKey key;
+ public ChapterFilm Film {get;private set;}
  bool captured,focused,ignoreMouse;
  public bool HeldPose=>!free&&direction==0;
  public bool Connecting=>key!=null&&key.Playing;
@@ -87,6 +88,8 @@ public class Courtyard : MonoBehaviour {
   if(FoundryBench.Testing||RouteCheck.Active)Application.runInBackground=true;
   if(FoundryBench.Testing)bench=gameObject.AddComponent<FoundryBench>();
   key=new RelayKey(transform);
+  Film=gameObject.AddComponent<ChapterFilm>();
+  Film.Begin("open");
   focused=Application.isFocused;Capture(focused);
   if(RouteCheck.Active)gameObject.AddComponent<RouteCheck>();
  }
@@ -95,10 +98,11 @@ public class Courtyard : MonoBehaviour {
   AudioBoot.Controls();
   if(Input.GetKeyDown(KeyCode.H))Hints=!Hints;
   if(Input.GetKeyDown(KeyCode.Escape)){
-   if(lift.Reading)lift.Read();else Application.Quit();
+   if(Film.Playing)Film.Stop();else if(lift.Reading)lift.Read();else Application.Quit();
   }
   if(focused&&Input.GetKeyDown(KeyCode.Tab))Capture(!captured);
   else if(focused&&!captured&&Input.GetMouseButtonDown(0))Capture(true);
+  if(Film.Playing)return;
   lift.Tick(dt);
   if(RouteCheck.Active&&Time.time>2.98f)yaw=145;
   if(bench){yaw=bench.yaw;pitch=bench.pitch;}
@@ -107,6 +111,10 @@ public class Courtyard : MonoBehaviour {
    pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,-87,62);
   }
   ignoreMouse=false;
+  if(lift.Calling){
+   yaw=Mathf.MoveTowardsAngle(yaw,180,dt*135);
+   pitch=Mathf.MoveTowards(pitch,-6,dt*75);
+  }
   if(lift.Travelling){
    yaw=Mathf.MoveTowardsAngle(yaw,lift.FacingOut?0:180,dt*180);
    pitch=Mathf.MoveTowards(pitch,-6,dt*90);
@@ -166,11 +174,14 @@ public class Courtyard : MonoBehaviour {
   if(!lift.Below&&transform.position.z< -14.4f)d=Mathf.Min(d,1.75f);
   cameraReach=Mathf.Min(d,cameraReach+6f*Time.deltaTime);
   cam.transform.SetPositionAndRotation(pivot+back*Mathf.Min(cameraReach,Mathf.Lerp(3.9f,.45f,sky)),rot);
+  lift.FrameEye(cam);
   key.Pose(relay.HasKey,relay.Linked);
-  key.Direct(cam,bench?bench.skip:Input.GetKeyDown(KeyCode.Space));
+  bool skip=bench?bench.skip:Input.GetKeyDown(KeyCode.Space);
+  if(key.Direct(cam,skip)&&!skip)Film.Begin("send");
  }
  public bool Hints {get;set;}=true;
  void OnGUI(){
+  if(Film&&Film.Playing)return;
   if(lift)lift.Hud();
   AudioBoot.Indicator();
   if(Connecting||lift&&lift.Locked)return;

@@ -52,7 +52,7 @@ public sealed class RelaySignal : MonoBehaviour {
    if(!player.CanBoard){Say("Stow with E and let the turn finish.");return;}
    Linked=true;activation=Time.time;
    player.Connect();
-   Say("Earth, our line failed. I am sending the fault we missed.");
+   Say("The line is open. Sending the fault record to Earth.");
   }else{
    Records|=1<<near;
    Say(near==0?"I called every Keep on the line. Only my own signal returned."
@@ -61,15 +61,15 @@ public sealed class RelaySignal : MonoBehaviour {
  }
  void Start(){
   player=hero.GetComponent<Courtyard>();
-  if(!FoundryBench.Testing&&!RouteCheck.Active)
-   Say("At this hour, every Keep reported in. Today I counted only rain.");
+  if(!FoundryBench.Testing&&!RouteCheck.Active&&!player.Film.Playing)
+   Say("This morning I counted only rain.");
  }
  static void Energize(Material m,Color color,float amount){
   m.color=color*Mathf.Min(1,amount);
   m.SetColor("_EmissionColor",color*amount);
  }
  void Update(){
-  if(Input.GetKeyDown(KeyCode.F))Read();
+  if(!player.Film.Playing&&Input.GetKeyDown(KeyCode.F))Read();
   float distance=Vector2.Distance(new Vector2(hero.position.x,hero.position.z),new Vector2(0,28));
   Response=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(4,11,distance));
   float pulse=.84f+.16f*Mathf.Cos(Time.time*2.5f);
@@ -102,7 +102,7 @@ public sealed class RelaySignal : MonoBehaviour {
  }
  void OnDisable(){Shader.SetGlobalFloat("_AegisPower",0);}
  void OnGUI(){
-  if(!player||!player.Hints||(FoundryBench.Testing&&!FoundryBench.Relay)||RouteCheck.Active||Event.current.type!=EventType.Repaint)return;
+  if(!player||player.Film.Playing||!player.Hints||(FoundryBench.Testing&&!FoundryBench.Relay)||RouteCheck.Active||Event.current.type!=EventType.Repaint)return;
   if(player.Connecting){Phosphor.Status("SEAL // SYNCHRONIZING","[SPACE] Skip");return;}
   bool outside=hero.position.z<12;
   bool reply=Linked&&Time.time>=until&&Time.time<until+6;
