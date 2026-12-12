@@ -38,7 +38,9 @@ public sealed class RelaySignal : MonoBehaviour {
   if(near<0||Linked)return;
   if(near==2){
    if(Records!=3){Say("Two records feed this lock. I need both.");return;}
+   if(!player.KeyReady){Say("Both records are here. The lock still needs my relay key.");return;}
    Linked=true;activation=Time.time;
+   player.Connect();
    Say("Earth, our line failed. I am sending the fault we missed.");
   }else{
    Records|=1<<near;
@@ -89,6 +91,7 @@ public sealed class RelaySignal : MonoBehaviour {
  void OnDisable(){Shader.SetGlobalFloat("_AegisPower",0);}
  void OnGUI(){
   if(!player||!player.Hints||(FoundryBench.Testing&&!FoundryBench.Relay)||RouteCheck.Active||Event.current.type!=EventType.Repaint)return;
+  if(player.Connecting){Phosphor.Status("KEY // SYNCHRONIZING","[SPACE] Skip");return;}
   bool outside=hero.position.z<12;
   bool reply=Linked&&Time.time>=until&&Time.time<until+6;
   if(outside&&!reply&&Time.time>=until)return;
@@ -97,7 +100,7 @@ public sealed class RelaySignal : MonoBehaviour {
     outside?"Pass through the arch":Records==3?"Approach the central lock":Records==0?"Read both amber stations":
     "Read the amber station";
   if(near>=0&&!Linked)
-   task=near==2?(Records==3?"[F] Open temporal path":Records==0?"Find the amber stations.":"One amber station left."):
+   task=near==2?(Records==3?(player.KeyReady?"[F] Connect relay key":player.DrawActive?"Reading key...":"[E] Present relay key"):Records==0?"Find the amber stations.":"One amber station left."):
     ((Records&(1<<near))!=0?task:(near==0?"[F] Read west record":"[F] Read east record"));
   Phosphor.Status("AEGIS://04   SYS.REC   ["+(Records==3?2:Records==0?0:1)+"/2]",task);
   if(Time.time<until||reply)

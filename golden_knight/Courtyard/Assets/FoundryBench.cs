@@ -18,7 +18,7 @@ public class FoundryBench : MonoBehaviour {
     public static bool Testing=>Descent||Vault||Relay||March||Column||Pace||Active||Traverse||Review;
     public Vector3 input;
     public float yaw,pitch=7;
-    public bool use;
+    public bool use,skip;
     public bool fast=true;
     RenderTexture target;
     Camera cam;
@@ -172,6 +172,24 @@ public class FoundryBench : MonoBehaviour {
         for(int i=0;i<12;i++)yield return null;
         Check("waypoint "+target,Vector3.Distance(target,transform.position)<.55f);
     }
+    IEnumerator PresentKey(RelaySignal signal){
+        signal.Read();
+        Check("key required",!signal.Linked);
+        var hero=GetComponent<Courtyard>();
+        use=true;
+        yield return null;
+        use=false;
+        for(int i=0;i<120&&!hero.KeyReady;i++)yield return null;
+        Check("key presented",hero.KeyReady);
+        signal.Read();
+        Check("connection shot",hero.Connecting);
+        if(Descent&&Array.IndexOf(Environment.GetCommandLineArgs(),"-skipKey")>=0){
+            skip=true;
+            yield return End;
+            skip=false;
+            Check("skip keeps link",signal.Linked&&!hero.Connecting);
+        }
+    }
     IEnumerator RelayRoute(){
         var signal=FindFirstObjectByType<RelaySignal>();
         bool westFirst=Array.IndexOf(Environment.GetCommandLineArgs(),"-westFirst")>=0;
@@ -217,7 +235,7 @@ public class FoundryBench : MonoBehaviour {
         }
         yield return WalkTo(0,20.7f);
         yield return WalkTo(0,25);
-        signal.Read();
+        yield return PresentKey(signal);
         Check("path open",signal.Linked);
         yield return null;
         signal.Read();
@@ -257,35 +275,57 @@ public class FoundryBench : MonoBehaviour {
         yield return Move(Vector3.forward,220);
         yield return End;
         StudyFrame("descent-return.png");
-        yield return Move(Vector3.forward,114);
+        yield return Move(Vector3.forward,56);
         pitch=4;
         yield return End;
         StudyFrame("descent-beacon.png");
-        Check("back across rain",lift.AtLift);
-        lift.Read();
+        Check("back across rain",transform.position.z< -9&&!lift.Travelling);
+        input=Vector3.forward;
+        int captured=0;
+        bool film=Environment.GetEnvironmentVariable("AURUM_RIDE")=="1";
+        for(int j=0;j<160&&!lift.Travelling;j++){
+            yield return End;
+            if(film)StudyFrame($"entry-{captured++:D3}.png");
+            if(j==48)StudyFrame("descent-enter.png");
+        }
+        input=Vector3.zero;
+        Check("entered open lift",lift.EntranceOpen&&transform.position.z< -16.45f);
         Check("boarding",lift.Travelling);
         lift.Read();
         Check("ignore double call",lift.Travelling);
-        pitch=-6;
-        for(int frame=0;frame<465;frame++){
+        for(int frame=0;frame<160;frame++){
+            pitch=Mathf.MoveTowards(pitch,-6,3);
             yield return End;
-            if(Environment.GetEnvironmentVariable("AURUM_RIDE")=="1")StudyFrame($"ride-{frame:D3}.png");
-            if(frame==172||frame==394||frame==431)StudyFrame($"descent-{frame}.png");
-            if(frame==172)Check("mid shaft",lift.InShaft&&transform.position.y< -20&&!motor.enabled);
+            if(film)StudyFrame($"entry-{captured++:D3}.png");
+            if(frame==59||frame==110||frame==133)StudyFrame($"descent-{frame}.png");
+            if(frame==59)Check("mid shaft",lift.InShaft&&transform.position.y< -20&&!motor.enabled);
         }
         Check("arrive at archive",lift.Below&&!lift.Travelling&&motor.enabled);
         StudyFrame("descent-landing.png");
         yield return Move(Vector3.forward,176);
         yield return End;
         StudyFrame("descent-rail.png");
-        Check("safe rail",lift.AtRail&&transform.position.z> -23.2f);
+        if(Environment.GetEnvironmentVariable("AURUM_RIDE")=="1"){
+            for(int f=0;f<121;f++){
+                yield return End;
+                float dolly=Mathf.SmoothStep(-2,2,f/120f);
+                cam.transform.position+=Vector3.right*dolly;
+                cam.transform.LookAt(new Vector3(0,-SovereignLift.Depth+6,SovereignLift.Landing-45));
+                StudyFrame($"parallax-{f:D3}.png");
+            }
+        }
+        Check("safe rail",lift.AtRail&&transform.position.z>SovereignLift.Landing-10.55f);
         lift.Read();Check("memory",lift.Reading&&lift.memory&&lift.memory.width==1672&&lift.memory.height==941);
         yield return null;
         lift.Read();
         yield return Move(Vector3.back,212);
         Check("back at car",lift.AtLift);
         lift.Read();
-        for(int j=0;j<460;j++)yield return null;
+        for(int j=0;j<166;j++)yield return null;
+        yaw=0;
+        Check("lift reopened",lift.EntranceOpen);
+        yield return Move(Vector3.forward,134);
+        Check("can exit to rain",transform.position.z> -13&&!lift.Travelling);
         Check("return link",!lift.Below&&transform.position.y>-.1f&&lift.relay.Linked&&lift.relay.Records==3&&motor.enabled);
     }
     IEnumerator VaultStudy(){
@@ -336,8 +376,16 @@ public class FoundryBench : MonoBehaviour {
         }
         Teleport(0,25,0);
         yield return null;
-        relay.Read();
+        yield return PresentKey(relay);
         var start=relay.crowns[0].localEulerAngles.y;
+        for(int frame=0;frame<97;frame++){
+            yield return End;
+            if(frame==3||frame==48||frame==87)StudyFrame($"key-{frame}.png");
+            if(Environment.GetEnvironmentVariable("AURUM_KEY")=="1")StudyFrame($"keyshot-{frame:D3}.png");
+        }
+        Check("shot releases camera",!GetComponent<Courtyard>().Connecting);
+        for(int frame=0;frame<90;frame++)yield return End;
+        Check("key returned",GetComponent<Courtyard>().CanBoard);
         yield return View("linked",0,21.8f,0,-87);
         Check("ceiling running",relay.Linked&&Mathf.DeltaAngle(start,relay.crowns[0].localEulerAngles.y)>8);
         yield return View("rise",0,18.8f,0,-38);
@@ -480,7 +528,7 @@ public class FoundryBench : MonoBehaviour {
             yield return new WaitForSecondsRealtime(1.5f);
         }
         Teleport(0,25,0);
-        signal.Read();
+        yield return PresentKey(signal);
         Check("linked benchmark",signal.Linked);
         // Wait through the opening, reply and rotating sectors before timing.
         yield return new WaitForSecondsRealtime(12);

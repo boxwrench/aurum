@@ -38,6 +38,21 @@ public class Courtyard : MonoBehaviour {
  int direction;
  bool free=true;
  FoundryBench bench;
+ RelayKey key;
+ bool captured,focused,ignoreMouse;
+ public bool KeyReady=>!free&&direction==0;
+ public bool Connecting=>key!=null&&key.Playing;
+ public void Connect()=>key.StartShot();
+ void Capture(bool value){
+  if(FoundryBench.Testing||RouteCheck.Active||Application.isBatchMode)return;
+  captured=value;ignoreMouse=true;
+  Cursor.lockState=value?CursorLockMode.Locked:CursorLockMode.None;
+  Cursor.visible=!value;
+ }
+ void OnApplicationFocus(bool value){
+  focused=value;
+  if(!value)Capture(false);
+ }
  void Start(){
   knight=Instantiate(model,transform).transform;
   knight.localPosition=Vector3.zero;
@@ -68,6 +83,8 @@ public class Courtyard : MonoBehaviour {
   cam.gameObject.AddComponent<LorePalette>().Install(knight,weave);
   if(FoundryBench.Testing||RouteCheck.Active)Application.runInBackground=true;
   if(FoundryBench.Testing)bench=gameObject.AddComponent<FoundryBench>();
+  key=new RelayKey(transform,knight);
+  focused=Application.isFocused;Capture(focused);
   if(RouteCheck.Active)gameObject.AddComponent<RouteCheck>();
  }
  void Update(){
@@ -77,18 +94,21 @@ public class Courtyard : MonoBehaviour {
   if(Input.GetKeyDown(KeyCode.Escape)){
    if(lift.Reading)lift.Read();else Application.Quit();
   }
+  if(focused&&Input.GetKeyDown(KeyCode.Tab))Capture(!captured);
+  else if(focused&&!captured&&Input.GetMouseButtonDown(0))Capture(true);
   lift.Tick(dt);
   if(RouteCheck.Active&&Time.time>2.98f)yaw=145;
   if(bench){yaw=bench.yaw;pitch=bench.pitch;}
-  else if(!lift.Locked&&Input.GetMouseButton(1)){
+  else if(!lift.Locked&&!Connecting&&captured&&!ignoreMouse&&Cursor.lockState==CursorLockMode.Locked){
    yaw+=Input.GetAxisRaw("Mouse X")*2.6f;
    pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,-87,62);
   }
+  ignoreMouse=false;
   if(lift.Travelling){
-   yaw=Mathf.MoveTowardsAngle(yaw,180,dt*160);
+   yaw=Mathf.MoveTowardsAngle(yaw,lift.FacingOut?0:180,dt*180);
    pitch=Mathf.MoveTowards(pitch,-6,dt*90);
   }
-  if(!lift.Locked&&(bench?bench.use:Input.GetKeyDown(KeyCode.E))&&!pivotMotion.Busy&&direction==0&&speed<.05f){direction=free?1:-1;free=false;}
+  if(!Connecting&&!lift.Locked&&(bench?bench.use:Input.GetKeyDown(KeyCode.E))&&!pivotMotion.Busy&&direction==0&&speed<.05f){direction=free?1:-1;free=false;}
   if(direction!=0){
    clock=Mathf.Clamp(clock+dt*direction,0,draw.length);
    if(clock<=0||clock>=draw.length){direction=0;free=clock<=0;}
@@ -135,18 +155,21 @@ public class Courtyard : MonoBehaviour {
   var rot=Quaternion.Euler(pitch,yaw,0);
   var back=Quaternion.Euler(Mathf.Max(-8,pitch)*(1-sky),yaw,0)*Vector3.back;
   float d=3.9f;
-  if(!lift.Travelling&&Physics.SphereCast(pivot,.19f,back,out var hit,d,1<<8)) d=Mathf.Max(.3f,hit.distance-.07f);
+  if((!lift.Travelling||lift.FacingOut)&&Physics.SphereCast(pivot,.19f,back,out var hit,d,1<<8)) d=Mathf.Max(.3f,hit.distance-.07f);
   // Retract immediately for clearance. Ease back out after passing a jamb.
+  if(!lift.Below&&transform.position.z< -14.4f)d=Mathf.Min(d,1.75f);
   cameraReach=Mathf.Min(d,cameraReach+6f*Time.deltaTime);
   cam.transform.SetPositionAndRotation(pivot+back*Mathf.Min(cameraReach,Mathf.Lerp(3.9f,.45f,sky)),rot);
+  key.Pose(clock/draw.length,relay.Records,relay.Linked);
+  if(key.Direct(cam,bench?bench.skip:Input.GetKeyDown(KeyCode.Space)))direction=-1;
  }
  public bool Hints {get;set;}=true;
  void OnGUI(){
   if(lift)lift.Hud();
   AudioBoot.Indicator();
-  if(lift&&lift.Locked)return;
+  if(Connecting||lift&&lift.Locked)return;
   if(!Hints||RouteCheck.Active||(bench&&!FoundryBench.Review&&!FoundryBench.Pace))return;
-  Phosphor.Controls();
+  Phosphor.Controls(KeyReady,captured);
  }
- void OnDestroy(){if(graph.IsValid())graph.Destroy();}
+ void OnDestroy(){Capture(false);key?.Dispose();if(graph.IsValid())graph.Destroy();}
 }

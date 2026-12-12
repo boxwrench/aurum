@@ -15,7 +15,7 @@ Shader "Foundry/Downpour"{
  eye.x+=(v.texcoord.x-.5)*.012;
  eye.y+=v.texcoord.y*.31;
  eye.x+=v.texcoord.y*.043;
- o.pos=mul(UNITY_MATRIX_P,eye);o.strength=(.049+v.color.g*.14)*saturate(-eye.z*.6)*saturate((14.8-center.z-p.z)*2);return o;
+ o.pos=mul(UNITY_MATRIX_P,eye);o.strength=(.049+v.color.g*.14)*saturate(-eye.z*.6)*saturate((14.8-abs(center.z+p.z))*2);return o;
  }
  float4 frag(V i):SV_Target{return float4(.62,.76,.88,i.strength);}
  ENDCG

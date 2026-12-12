@@ -112,7 +112,10 @@ public static partial class Yard {
   var wet=new Material(Resources.Load<Shader>("Wet"));wet.SetTexture("_Grain",grain);floor.GetComponent<Renderer>().sharedMaterial=wet;
   var weather=cam.gameObject.AddComponent<Storm>();weather.hero=player;weather.floor=wet;
   foreach(int s in new[]{-1,1}){
-   Box(15*s,5,0,.5f,10,30,basalt,true);if(s<0)Box(0,5,-15,30,10,.5f,basalt,true);
+   Box(15*s,5,0,.5f,10,30,basalt,true);if(s<0){
+    foreach(int wing in new[]{-1,1})Box(8.5f*wing,5,-15,13,10,.5f,basalt,true);
+    Box(0,7,-15,4,6,.5f,basalt,true);
+   }
    else{
     foreach(int side in new[]{-1,1})Box(8.3f*side,5,15,13.4f,10,.5f,basalt,true);
     Box(0,7,15,3.2f,6,.5f,basalt,true);
@@ -153,7 +156,7 @@ public static partial class Yard {
     Flare(new Vector3(8*s,4.3f,z),3.7f,4,true);
    }
    for(int j=-2;j<=2;j++){
-    if(s>0&&j==0)continue;
+    if(j==0)continue;
     float x=5.4f*j;
     Box(x,7,s*14.52f,.83f,14,1,iron);
     for(int k=-1;k<=1;k++)Box(x+k*.22f,6,s*13.98f,.1f,12,.24f,steel);

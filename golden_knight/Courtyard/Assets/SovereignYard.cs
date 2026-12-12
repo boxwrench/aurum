@@ -27,19 +27,38 @@ public static partial class Yard {
    root.position=p;g.SetActive(false);return g;
   }
   var sides=new[]{-1,1};
-  lift.landing=Section("Return beacon",home,()=>{
+  lift.landing=Section("Return beacon",home+Vector3.forward*4.4f,()=>{
    Box(0,.012f,0,3.7f,.024f,3.3f,iron);
    for(int i=-6;i<=6;i++)Box(i*.27f,.029f,0,.022f,.01f,3.25f,steel);
    foreach(int s in sides){
     Box(1.8f*s,.04f,0,.076f,.035f,3.28f,glow);
     Box(1.91f*s,2,-1.37f,.32f,4,.52f,steel);
     Box(1.91f*s,2,-1.09f,.079f,3.95f,.08f,glow);
-    for(int k=0;k<3;k++)
-     Girder(new Vector3(0,1.5f+k*.6f,-.92f),new Vector3(s*.88f,1.97f+k*.6f,-.92f),.09f,.09f,glow);
+
     for(int j=0;j<6;j++)Box(s*1.57f,.016f,3.9f+j*3,.075f,.025f,.75f,glow);
    }
    Box(0,4,-1.35f,4.26f,.35f,.51f,brass);
   });
+  lift.threshold=Section("Lift portal",home,()=>{
+   Box(0,-.17f,0,5.6f,.34f,5.7f,iron,true);
+   Box(0,2.5f,-2.45f,6,5,.38f,black,true);
+   foreach(int s in sides)Box(s*2.56f,2.5f,0,.34f,5,5.45f,steel,true);
+   Box(0,4.54f,0,5.6f,.4f,5.7f,black,true);
+  });
+  lift.threshold.SetActive(true);
+  for(int i=0;i<2;i++){
+   int s=i*2-1;
+   var leaf=Section("Arrival shutter",home,()=>{
+    Box(0,2,0,2.02f,4,.23f,iron,true);
+    for(int k=-2;k<=2;k++)Box(.37f*k,2,.13f,.27f,3.89f,.075f,steel);
+    Box(-s*.93f,2,.21f,.068f,4,.085f,brass);
+    for(int k=0;k<3;k++)
+     Girder(new Vector3(-s*.92f,1.38f+k*.51f,.21f),new Vector3(s*.05f,1.85f+k*.51f,.21f),.064f,.09f,glow);
+   });
+   leaf.transform.SetParent(lift.threshold.transform,false);
+   leaf.SetActive(true);
+   lift.entrance[i]=leaf.transform;
+  }
   lift.car=Section("Counterweight",home,()=>{
    Box(0,-.13f,1.4f,6.3f,.26f,7.55f,iron);
    Box(0,5,1.4f,6.3f,.34f,7.55f,black);
@@ -67,6 +86,7 @@ public static partial class Yard {
    door.transform.SetParent(lift.car.transform,false);
    door.SetActive(true);lift.doors[i]=door.transform;
   }
+  lift.car.SetActive(true);
   lift.shaft=Section("Descent shaft",home,()=>{
    Box(0,-125,-7,20,280,.4f,black);
    for(int j=0;j<35;j++){
@@ -74,7 +94,7 @@ public static partial class Yard {
     Box(0,y,-4,13,.68f,.76f,iron);
     Box(0,y+.32f,-3.55f,12,.079f,.09f,brass);
     foreach(int s in sides){
-     Box(s*2.08f,y,-3.52f,1.42f,.25f,.11f,glow);
+     if(j%4==0)Box(s*2.08f,y,-3.52f,1.42f,.25f,.11f,glow);
      Girder(new Vector3(s*4,y,-5),new Vector3(0,y-4,-5),.21f,.35f,steel);
      if(j%4==0)Box(s*1.44f,y+2,-5,.13f,3.3f,.16f,glow);
     }
@@ -139,7 +159,8 @@ public static partial class Yard {
    Box(0,-20,-14,74,.5f,41,black);
    var eclipse=new Material(Resources.Load<Shader>("Archive"));
    eclipse.mainTexture=Texture2D.blackTexture;
-   Box(0,1,-29,70,54,1,eclipse);
+   Box(0,1,-64,140,98,1,eclipse);
+   Vanguard();
    // Crown the transmission with a heavy truss and side towers.
    foreach(int s in sides){
     float x=17.8f*s;
@@ -170,10 +191,10 @@ public static partial class Yard {
    Object.Destroy(picture.GetComponent<Collider>());
    picture.name="The Schiltron Sovereign";
    picture.transform.SetParent(root,false);
-   picture.transform.localPosition=new Vector3(0,5.7f,-27);
-   picture.transform.localScale=new Vector3(36,36*941f/1672f,1);
+   picture.transform.localPosition=new Vector3(1.4f,10.8f,-58);
+   picture.transform.localScale=new Vector3(88,88*941f/1672f,1);
    lift.memory=Resources.Load<Texture2D>("Sovereign");
-   picture.GetComponent<Renderer>().sharedMaterial=new Material(Resources.Load<Shader>("Archive")){mainTexture=lift.memory};
+   picture.GetComponent<Renderer>().sharedMaterial=new Material(Resources.Load<Shader>("Archive")){mainTexture=Resources.Load<Texture2D>("KeepMatte")};
 
   });
   root=saved;batches=old;

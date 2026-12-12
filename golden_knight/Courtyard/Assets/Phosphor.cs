@@ -67,12 +67,15 @@ static class Phosphor {
         Print(x+12*u,24*u,"> AUDIO  "+value,Size(14),green);
         GUI.color=saved;
     }
-    public static void Controls(){
+    public static void Controls(bool held,bool captured){
         if(Event.current.type!=EventType.Repaint)return;
         Color saved=GUI.color;
         float u=Scale,y=Screen.height-49*u;
         Panel(new Rect(18*u,y,821*u,32*u));
-        Print(30*u,y+5*u,"> WASD move  SHIFT run  RMB orbit  F read  E draw  L look  -/+ vol  M mute  H hide  ESC quit",Size(14),dim);
+        string controls=!captured?"> Cursor free   CLICK or TAB to resume mouse look":
+            held?"> RELAY KEY   F connect at dais    E stow to walk    TAB cursor    ESC quit":
+            "> WASD move  SHIFT run  TAB cursor  F use  E key  L look  -/+ vol  M mute  H hide  ESC quit";
+        Print(30*u,y+5*u,controls,Size(14),dim);
         GUI.color=saved;
     }
 }
