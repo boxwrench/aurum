@@ -4,12 +4,17 @@ using UnityEngine;
 // BX-77's Hex-Lock reactor and the relay answering it, on the beat the relay glow shows.
 // RelaySignal brightens with cos(2.5 t), so its peaks fall every 2π/2.5 s of game time. Each pulse is
 // scheduled on the audio clock just before its peak; the relay's answer lands half a period later.
+// Distance sets how loud the relay is. The story beats follow RelaySignal's public state: a record bit
+// turning on voices that station once (repeat reads change nothing, so they stay silent), Linked turning on
+// voices the opening, and the reply sounds when its text appears, 5.5 s later.
 public sealed class RelayVoice : MonoBehaviour {
     public Transform hero;
     public double LastPeakError,MaxPeakError; // seconds between a scheduled pulse and the DSP time of its visual peak
     public int Pulses,Booms;
     public float RelayGain=.08f,TerminalPeak;
-    const double Rate=2.5,Lookahead=.3;
+    public int ReadSounds,OpenSounds,ReplySounds; // story beats voiced so far
+    public float OpenedAt=-1,RepliedAt=-1;        // game time each was voiced
+    const double Rate=2.5,Lookahead=.12; // > one frame + one mix buffer; shorter means less clock drift
     static readonly double Period=2*Math.PI/Rate;
     static readonly Vector3 HexLock=new Vector3(0,2.8f,28.62f),Terminal=new Vector3(0,1.2f,26.2f);
     readonly AudioSource[] reactor=new AudioSource[2],relay=new AudioSource[2];
@@ -19,6 +24,14 @@ public sealed class RelayVoice : MonoBehaviour {
     double scheduledPeak=-1,scheduledDsp;
     bool measured,awake,boomPending;
     double offset=double.NegativeInfinity,offsetAt;
+    const float ReplyDelay=5.5f,ReplyLength=6f; // RelaySignal shows the reply 5.5 s after opening, for 6 s
+    AudioClip clack,grind,data;
+    AudioSource lockGrind,reply;
+    readonly AudioSource[] station=new AudioSource[2];
+    readonly float[] stationEnds=new float[2];
+    int seenRecords;
+    bool seenLinked;
+    float replyAt=-1;
 
     // AudioSettings.dspTime only advances once per mix buffer (20 ms here), so a single reading can be a
     // whole buffer stale. dspTime - realtime never exceeds its true value; the running maximum, leaking
@@ -48,12 +61,60 @@ public sealed class RelayVoice : MonoBehaviour {
         boom=Source("Relay boom","relay_boom",place,HexLock,.85f,5,80);
         terminal=Source("Terminal","terminal",place,Terminal,1,1,10);
         terminal.loop=true;terminal.volume=0;terminal.Play();
+        clack=Resources.Load<AudioClip>("Audio/draw/draw");
+        grind=Resources.Load<AudioClip>("Audio/draw/stow");
+        data=terminal.clip;
+        for(int i=0;i<2;i++){
+            station[i]=Source("Station "+i,"terminal",place,RelaySignal.Node(i)+Vector3.up*1.1f,1,1,12);
+            station[i].loop=true;
+        }
+        lockGrind=Source("Lock grind","draw/stow",place,HexLock,.9f,3,40);
+        lockGrind.pitch=.7f; // the sectors are heavy; the switch grind an octave-ish down
+        reply=Source("Reply","terminal",place,Terminal,.25f,2,30);
+    }
+    void Story(){
+        int fresh=signal.Records&~seenRecords;
+        seenRecords|=signal.Records;
+        for(int i=0;i<2;i++){
+            if((fresh&(1<<i))==0)continue;
+            ReadSounds++;
+            station[i].PlayOneShot(clack,1);
+            station[i].volume=.7f;station[i].time=UnityEngine.Random.Range(0,data.length*.8f);station[i].Play();
+            stationEnds[i]=Time.time+1.6f;
+        }
+        for(int i=0;i<2;i++)
+            if(station[i].isPlaying&&stationEnds[i]>0){
+                float left=stationEnds[i]-Time.time;
+                station[i].volume=.7f*Mathf.Clamp01(left/.3f);
+                if(left<=0){station[i].Stop();stationEnds[i]=0;}
+            }
+        if(signal.Linked&&!seenLinked){
+            seenLinked=true;OpenSounds++;OpenedAt=Time.time;
+            boom.PlayOneShot(boom.clip,1);
+            lockGrind.Play();
+            replyAt=Time.time+ReplyDelay;
+        }
+        if(replyAt>0&&Time.time>=replyAt){
+            ReplySounds++;RepliedAt=Time.time;replyAt=-1;
+            reply.volume=.9f;reply.time=0;reply.Play();
+            boom.PlayOneShot(boom.clip,.5f);
+        }
+        if(RepliedAt>0&&reply.isPlaying){
+            float left=RepliedAt+ReplyLength-Time.time;
+            reply.volume=.9f*Mathf.Clamp01(left);
+            if(left<=0)reply.Stop();
+        }
     }
     void Update(){
         if(!signal)signal=FindFirstObjectByType<RelaySignal>();
         float response=signal?signal.Response:0;
         float dt=Time.deltaTime;
-        RelayGain+=(.08f+.92f*response-RelayGain)*(1-Mathf.Exp(-dt/.5f));
+        bool linked=signal&&signal.Linked;
+        // Once the path is open the relay never falls fully quiet again; at the opening it surges and settles.
+        float floor=linked?.22f:.08f;
+        float surge=linked&&OpenedAt>=0?.5f*Mathf.Exp(-2*(Time.time-OpenedAt)):0;
+        RelayGain+=(Mathf.Min(1,floor+(1-floor)*response+surge)-RelayGain)*(1-Mathf.Exp(-dt/.5f));
+        if(signal)Story();
         foreach(var s in relay)s.volume=RelayGain;
         // The relay wakes once as BX-77 approaches; it can wake again after he has left it at rest.
         if(!awake&&response>.05f){awake=true;boomPending=true;}

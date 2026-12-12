@@ -13,6 +13,11 @@ public sealed class AudioCheck : MonoBehaviour {
     // route stretches, judged from the hero's z
     bool leftSpawn,reachedDais,returned;
     float spawnGain=-1,daisGain,endGain;
+    // story beats as RelaySignal shows them, to compare with what was voiced
+    RelaySignal signal;
+    int lastRecords,recordEvents;
+    float linkedSeen=-1;
+    int readsAtLink=-1,opensBeforeLink;
     RelayVoice voice;
     Footfalls feet;
     float leftSpawnAt=-1,thresholdAt=-1;
@@ -50,6 +55,12 @@ public sealed class AudioCheck : MonoBehaviour {
         if(z>25.3f){reachedDais=true;if(voice)daisGain=Mathf.Max(daisGain,voice.RelayGain);}
         if(reachedDais&&z<11)returned=true;
         if(voice)endGain=voice.RelayGain;
+        if(!signal)signal=FindFirstObjectByType<RelaySignal>();
+        if(signal&&voice){
+            if(signal.Records!=lastRecords){recordEvents+=System.Convert.ToString(signal.Records&~lastRecords,2).Replace("0","").Length;lastRecords=signal.Records;}
+            if(!signal.Linked)opensBeforeLink=voice.OpenSounds;
+            if(signal.Linked&&linkedSeen<0){linkedSeen=Time.time;readsAtLink=voice.ReadSounds;}
+        }
     }
     void Watch(string message,string stack,LogType type){
         if(reported||!message.StartsWith("FOUNDRY_FAILURES"))return;
@@ -58,9 +69,16 @@ public sealed class AudioCheck : MonoBehaviour {
         Check("reactor on beat",voice&&voice.Pulses>=5&&voice.MaxPeakError<.010);
         Check("relay faint at spawn",spawnGain>.02f&&spawnGain<.15f);
         Check("relay full at dais",reachedDais&&daisGain>.9f);
-        Check("relay quiet after return",returned&&endGain>.02f&&endGain<.15f);
+        bool linked=signal&&signal.Linked;
+        // Before the path opens the relay falls back to a whisper outside; after, the open link stays faintly audible.
+        Check("relay recedes after return",returned&&endGain>.02f&&endGain<(linked?.3f:.15f));
+        Check("open link heard outside",!linked||endGain>=.15f);
+        Check("each record voiced once",voice&&recordEvents==2&&voice.ReadSounds==2&&readsAtLink==2);
+        Check("lock silent until open",voice&&opensBeforeLink==0);
+        Check("opening voiced once",voice&&linked&&voice.OpenSounds==1&&Mathf.Abs(voice.OpenedAt-linkedSeen)<=.05f);
+        Check("reply on cue",voice&&voice.ReplySounds==1&&Mathf.Abs(voice.RepliedAt-voice.OpenedAt-5.5f)<=.05f);
         CheckSteps();
-        if(voice)lines.Add($"RELAYVOICE pulses={voice.Pulses} maxPeakError={voice.MaxPeakError*1000:F2}ms booms={voice.Booms} terminalPeak={voice.TerminalPeak:F2}");
+        if(voice)lines.Add($"RELAYVOICE pulses={voice.Pulses} maxPeakError={voice.MaxPeakError*1000:F2}ms booms={voice.Booms} terminalPeak={voice.TerminalPeak:F2} reads={voice.ReadSounds}/{recordEvents} opens={voice.OpenSounds} replyDelay={voice.RepliedAt-voice.OpenedAt:F2}s endGain={endGain:F2}");
         Report();
     }
     void Report(){

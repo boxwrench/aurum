@@ -20,6 +20,7 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
 | 2 Bootstrap, beds, zones, emitters, reverb | **done** | `audio/check.sh` → `SOUNDSCAPE emitters steam=10 lamp=10 pipes=3`, `FOUNDRY_FAILURES 0`. |
 | 3 Reactor and relay in step | **done** | `audio/check.sh` → 5 relay asserts True, `RELAYVOICE pulses=9 maxPeakError≈0.32ms booms=2 terminalPeak=0.80` over 4 runs, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. |
 | 4 Footfalls, armour, draw | **done** | `audio/check.sh`: idle → `idle silent True`. Route → `FOOTFALLS steps=61 walking=17 interval=0.33-0.33s alternate=16/16 turn=5`, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. |
+| 4b Story beats on the narrative build (added) | **done** | Merged `feature/window-pacing` at a9525c5. `audio/check.sh` → `reads=2/2 opens=1 replyDelay=5.50s endGain=0.22 maxPeakError=1.04ms`, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. |
 | 5 Audio check and route recording | todo | |
 | 6 Docs, primer, credits | todo | |
 
@@ -42,6 +43,14 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
 - T4: contact detection uses a slowly rising floor per boot (the minimum height above the actor root, leaking up 2 cm/s), not a 10-frame idle calibration. The route gives no idle frames to calibrate from. A step fires when a boot that rose 3 cm above its floor comes back within 1.2 cm.
 - T4: a turn step is any contact within 0.6 s of the root turning faster than 60°/s while planar speed is below 0.05. Courtyard's pivot state is private.
 - T4 (environment): a windowed player stops updating when it loses focus. This froze a run while the user played another build. With `-aurumAudio`, AudioBoot sets `Application.runInBackground`. The idle run uses `-batchmode`. The route cannot, because FoundryBench's captures read the screen back buffer and crash in batch mode, so it uses a 640×360 window. Setting `QualitySettings.vSyncCount` in batch mode also crashes, so AudioCheck skips it there.
+- T4b (added at the user's request "implement the sounds", following roadmap priority 3 and `docs/IMPLEMENTATION.md` §3): merged `feature/window-pacing` (records, lock, reply). RelayVoice follows RelaySignal's public state only:
+  - distance → relay gain, with the floor raised from 0.08 to 0.22 once `Linked`, plus a surge at the opening that decays at 2/s;
+  - each new `Records` bit → the switch clack (`draw/draw`) and a 1.6 s data burst at that station, so repeated F presses add no new bit and make no sound;
+  - `Linked` turning on → the relay boom and the grind (`draw/stow`) at 0.7 pitch;
+  - the reply → a terminal transmission 5.5 s after the opening, for 6 s, matching when RelaySignal shows the reply text.
+  The lock's "needs both records" rejection has no public signal, so it stays silent. Beats are seen one frame after `Read()` at most (≤ 33 ms).
+- T4b: the scheduling lookahead dropped from 0.3 s to 0.12 s. The longer narrative route has frame hitches (the mid-route resize), and the bench's frame-counted clock drifted 8.5 ms over 0.3 s. Error is now 1.04 ms.
+- T4b: "relay quiet after return" became "relay recedes after return" (< 0.15 unlinked, < 0.3 linked) plus "open link heard outside" (≥ 0.15 when linked).
 - T2: AudioBoot adds only `Soundscape` for now. Tasks 3–5 each add their own `AddComponent` line to `AudioBoot.Runner.Start`.
 
 ## Global Constraints
