@@ -1,0 +1,22 @@
+Foundry audio · sources and licences
+
+Clips generated with Stable Audio 3 Small-SFX (stable_audio_3_small_sfx.safetensors, run through ComfyUI,
+8 steps, cfg 1, lcm/simple). Prompts are in audio/spike/sa3_run.py (round 1) and audio/spike/round2.json
+and round3.json. File names carry the prompt name and seed.
+
+This Stability AI Model is licensed under the Stability AI Community License, Copyright © Stability AI Ltd. All Rights Reserved
+Powered by Stability AI
+
+Outputs are owned by the user as far as the law allows. Commercial use is free below US $1M annual revenue
+and requires registration with Stability AI (https://stability.ai/community-license). Outputs may not be used
+to train another foundation generative model. Changes made here: leading silence trimmed, peak or loudness
+normalised, beds crossfade-looped, march and pipe takes sliced into single events (audio/prep.py).
+
+  footfalls   footfall_metal_s{77,1977,7,707,7077,77077}, footfall_echo_s{same}, slices of march_s7 and march_s77
+  armour      armour_dense_s{77,1977,7,707,7077,77077}, armour_creak_s{same}
+  draw/stow   draw_switch_s77077 / draw_grind_s1977
+  relay boom  relay_answer_s77
+  rain        rain_open_s707 (open), rain_steel_s77 (sheltered)
+  ambience    keep_ambience_s1977, steam_vent_s1977, pipe_ticks_s1977 (sliced)
+
+Hand synthesis (audio/electrical.py, no third-party material): reactor, relay_body, lamp, terminal.

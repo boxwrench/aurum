@@ -10,6 +10,27 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-12-foundry-audio-design.md`
 
+## Progress (kept current so anyone can take over)
+
+Resume rule: a task marked **done** has its commit on `feature/audio-environment`. Start at the first task not marked done; read its steps and the rulings below. Commands assume the worktree root `/ai/wrong-stack/.worktrees/audio`, `PY=/ai/environments/comfyui-rocm714/bin/python`, `UNITY=$HOME/Unity/Hub/Editor/6000.0.85f2/Editor/Unity`, `PROJECT=$PWD/golden_knight/Courtyard`.
+
+| Task | Status | Evidence |
+| --- | --- | --- |
+| 1 Asset preparation | **done** | `$PY -I audio/test_prep.py golden_knight/Courtyard/Assets/Resources/Audio` → PASS. 21 footfalls (12 picks and 9 march slices), 12 armour clips, 3 pipe ticks, 11 MB. Unity build succeeds with import rules applied. |
+| 2 Bootstrap, beds, zones, emitters, reverb | todo | |
+| 3 Reactor and relay in step | todo | |
+| 4 Footfalls, armour, draw | todo | |
+| 5 Audio check and route recording | todo | |
+| 6 Docs, primer, credits | todo | |
+
+**Rulings** (decisions made during execution that differ from or settle the plan):
+- T1: the test decodes each clip at its own channel count. Decoding as stereo upmixed mono files 3 dB low and made peak and loudness checks wrong. The test was wrong, not the assets.
+- T1: the loop-seam rule compares the wrap step with the larger of the mean step and the local steps at both edges. Whole-cycle hum wraps at its steepest point, which an average-only rule flags falsely.
+- T1: footfalls and armour are always WAV, even past 3 s, because Vorbis moved a peak by 0.3 dB. Beds and long clips stay Vorbis.
+- T1: pipe ticks are sliced with min gap 0.25 s and min clearance 0.3 s, against 0.5 and 0.6 for march steps, because ticks are short and dense.
+- T1: the importer sets load type by name, not duration (duration is unknown in `OnPreprocessAudio`). Beds stream. Everything else, including the reactor and relay, decompresses on load so `PlayScheduled` is sample-accurate.
+- T1: prep deletes only audio files on re-run and keeps `.meta` files, so Unity GUIDs stay stable.
+
 ## Global Constraints
 
 - Do not edit `Courtyard.cs`, `Storm.cs`, `FoundryBench.cs`, `RelaySignal.cs`, `RelayHall.cs`, `Yard.cs` or `PivotMotion.cs`. Read only their public state and named scene objects (`Steam`, `Amber`, `Boot.L`, `Boot.R`).
@@ -46,15 +67,15 @@
   - `rain_open`, `rain_sheltered`, `keep`, `steam`, `lamp`, `terminal`
   - `pipes/pipe_00` … : individual ticks sliced from `pipe_ticks_s1977`
 
-- [ ] **Step 1: Write `audio/test_prep.py`.** It asserts against the generated folder:
+- [x] **Step 1: Write `audio/test_prep.py`.** It asserts against the generated folder:
   - Every interface name above exists.
   - `foot/*` and `armour/*` peak within -3.0 ± 0.2 dBFS.
   - `rain_open`, `rain_sheltered`, `keep` and `steam` RMS are within 1 dB of each other.
   - For `reactor`, `relay_body`, `lamp`, `terminal`, `rain_*`, `keep` and `steam`, the wrap discontinuity `|x[0] - x[-1]|` is ≤ 3× the mean absolute sample step.
   - `reactor` and `relay_body` are exactly `round(P * 48000)` samples long.
   - There are at least 14 footfall clips.
-- [ ] **Step 2: Run** `/ai/environments/comfyui-rocm714/bin/python -I audio/test_prep.py golden_knight/Courtyard/Assets/Resources/Audio`. Expected: FAIL, missing files.
-- [ ] **Step 3: Implement `audio/prep.py <source_dir> <out_dir>`.** It does the following:
+- [x] **Step 2: Run** `/ai/environments/comfyui-rocm714/bin/python -I audio/test_prep.py golden_knight/Courtyard/Assets/Resources/Audio`. Expected: FAIL, missing files.
+- [x] **Step 3: Implement `audio/prep.py <source_dir> <out_dir>`.** It does the following:
   - Trims leading silence below -50 dBFS.
   - Normalises: one-shots by peak, beds by RMS.
   - Crossfade-loops beds over 2 s.
@@ -62,9 +83,9 @@
   - Slices single ticks from `pipe_ticks_s1977` the same way.
   - Renders the electrical loops via `electrical.py`.
   - Writes one-shots under 3 s as 48 kHz 16-bit WAV, and loops and beds as OGG Vorbis q6 via ffmpeg.
-- [ ] **Step 4: Implement `AudioImport : AssetPostprocessor`.** In `OnPreprocessAudio`, files under `Resources/Audio/` load as `DecompressOnLoad` if under 5 s, otherwise `Streaming`. Mono is forced for 3D sources (`foot`, `armour`, `draw`, `steam`, `lamp`, `pipes`, `relay_*`, `terminal`, `reactor`).
-- [ ] **Step 5: Run the test.** Expected: PASS. Also confirm that `du -sh Assets/Resources/Audio` is ≤ 25 MB.
-- [ ] **Step 6: Write `audio/NOTICE`** with the notice text and the source, model and seed of each clip, then commit with the message "Prepare Foundry audio assets from the approved picks".
+- [x] **Step 4: Implement `AudioImport : AssetPostprocessor`.** In `OnPreprocessAudio`, files under `Resources/Audio/` load as `DecompressOnLoad` if under 5 s, otherwise `Streaming`. Mono is forced for 3D sources (`foot`, `armour`, `draw`, `steam`, `lamp`, `pipes`, `relay_*`, `terminal`, `reactor`).
+- [x] **Step 5: Run the test.** Expected: PASS. Also confirm that `du -sh Assets/Resources/Audio` is ≤ 25 MB.
+- [x] **Step 6: Write `audio/NOTICE`** with the notice text and the source, model and seed of each clip, then commit with the message "Prepare Foundry audio assets from the approved picks".
 
 ### Task 2: Bootstrap, beds, zones, emitters and reverb
 
