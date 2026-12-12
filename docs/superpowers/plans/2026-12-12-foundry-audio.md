@@ -19,7 +19,7 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
 | 1 Asset preparation | **done** | `$PY -I audio/test_prep.py golden_knight/Courtyard/Assets/Resources/Audio` → PASS. 21 footfalls (12 picks and 9 march slices), 12 armour clips, 3 pipe ticks, 11 MB. Unity build succeeds with import rules applied. |
 | 2 Bootstrap, beds, zones, emitters, reverb | **done** | `audio/check.sh` → `SOUNDSCAPE emitters steam=10 lamp=10 pipes=3`, `FOUNDRY_FAILURES 0`. |
 | 3 Reactor and relay in step | **done** | `audio/check.sh` → 5 relay asserts True, `RELAYVOICE pulses=9 maxPeakError≈0.32ms booms=2 terminalPeak=0.80` over 4 runs, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. |
-| 4 Footfalls, armour, draw | todo | |
+| 4 Footfalls, armour, draw | **done** | `audio/check.sh`: idle → `idle silent True`. Route → `FOOTFALLS steps=61 walking=17 interval=0.33-0.33s alternate=16/16 turn=5`, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. |
 | 5 Audio check and route recording | todo | |
 | 6 Docs, primer, credits | todo | |
 
@@ -38,6 +38,10 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
 - T3 (bug found and fixed): the first DSP clock estimate read `AudioSettings.dspTime` once per frame. That value only advances once per 20 ms mix buffer, so one run in two missed the beat by a whole buffer (20.00 ms). `DspNow()` now keeps a slowly leaking maximum of `dspTime − realtime`, which is accurate to under a millisecond. Peak error went from up to 20 ms to 0.31–0.34 ms over four runs.
 - T3: "relay faint at spawn" and "relay quiet after return" also require gain > 0.02, so a silent voice cannot pass them.
 - T3: RelayVoice is a component on the hero (reactor sources are its children). Relay, boom and terminal sources sit under a "Relay voice" object at fixed hall positions. The wake boom lands on the next relay answer, not immediately. It re-arms once Response drops below 0.01.
+- T4: the plan's idle test (2 s standing at spawn) cannot happen inside the relay route, which only stands for 8 frames. `audio/check.sh` also runs the player with `-aurumAudio` alone. AudioCheck then watches BX-77 stand for 3 s, asserts no footsteps and quits.
+- T4: contact detection uses a slowly rising floor per boot (the minimum height above the actor root, leaking up 2 cm/s), not a 10-frame idle calibration. The route gives no idle frames to calibrate from. A step fires when a boot that rose 3 cm above its floor comes back within 1.2 cm.
+- T4: a turn step is any contact within 0.6 s of the root turning faster than 60°/s while planar speed is below 0.05. Courtyard's pivot state is private.
+- T4 (environment): a windowed player stops updating when it loses focus. This froze a run while the user played another build. With `-aurumAudio`, AudioBoot sets `Application.runInBackground`. The idle run uses `-batchmode`. The route cannot, because FoundryBench's captures read the screen back buffer and crash in batch mode, so it uses a 640×360 window. Setting `QualitySettings.vSyncCount` in batch mode also crashes, so AudioCheck skips it there.
 - T2: AudioBoot adds only `Soundscape` for now. Tasks 3–5 each add their own `AddComponent` line to `AudioBoot.Runner.Start`.
 
 ## Global Constraints
@@ -149,20 +153,20 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
 - Consumes the bones `Boot.L` and `Boot.R` under the Courtyard actor, the actor's `CharacterController.velocity`, and the clips `foot/*`, `armour/*` and `draw/*`.
 - Produces `public sealed class Footfalls : MonoBehaviour`, with `public int Steps`, `public int LeftSteps`, `public int TurnSteps`, `public System.Collections.Generic.List<float> StepTimes` and `public event System.Action<int> Stepped` (side: 0 = left, 1 = right).
 
-- [ ] **Step 1: Implement contact detection** per boot:
+- [x] **Step 1: Implement contact detection** per boot:
   - The rest height `h0` is the boot height above the actor root, captured over the first 10 idle frames.
   - A contact fires when the height falls below `h0 + 0.012` after having exceeded `h0 + 0.03`.
   - Each contact plays a random `foot/*` clip that isn't the previous pick. The source is 3D at the boot. Volume is `lerp(0.75, 1, speed / runSpeed)`. Pitch is 1 ± 0.03, plus 0.03 when running.
   - An armour clip plays when `Steps % 3 == 2`, when speed drops below 0.05 after moving, and on turn starts (rotation rate > 60°/s with planar speed < 0.05). `TurnSteps` counts contacts made while turning in place.
   - Draw: `Courtyard` exposes no event, so the "draw" clip plays on the same input condition: E pressed, or `FoundryBench.use` set in tests, while speed < 0.05. The "stow" clip plays on the next such press.
-- [ ] **Step 2: Log the assertions** (in AudioCheck):
+- [x] **Step 2: Log the assertions** (in AudioCheck):
   - `ASSERT idle silent`: zero steps over 2 s standing at spawn.
   - `ASSERT steps while walking`: ≥ 6 steps during the 185-frame forward move.
   - `ASSERT step interval`: every interval between consecutive walking steps is within 0.3–1.3 s.
   - `ASSERT feet alternate`: ≥ 80 % of consecutive steps change side.
   - `ASSERT turn steps`: the 180° turn before the return produces ≥ 1 turn step.
-- [ ] **Step 3: Build and run** `-aurumRelay -aurumAudio`. Expected: all pass.
-- [ ] **Step 4: Commit** with the message "Play weighted footfalls from boot contacts with armour and draw layers".
+- [x] **Step 3: Build and run** `-aurumRelay -aurumAudio`. Expected: all pass.
+- [x] **Step 4: Commit** with the message "Play weighted footfalls from boot contacts with armour and draw layers".
 
 ### Task 5: Audio check and route recording
 

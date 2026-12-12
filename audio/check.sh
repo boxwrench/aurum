@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Build the Courtyard player and run the relay route with the audio check.
+# Build the Courtyard player and run the idle and relay-route audio checks.
+# The idle check runs in batch mode. The route needs a window, because FoundryBench reads the screen for
+# its captures, so it opens a small one; -aurumAudio keeps the player running when it is not focused.
 # usage: audio/check.sh [extra player args]   (set NOBUILD=1 to reuse the last build)
 # Prints the ASSERT lines and both failure counts; the full log is in $LOGS.
 set -u
@@ -14,7 +16,12 @@ if [ -z "${NOBUILD:-}" ]; then
   # A Unity build reports success even when a shader fails; surface compile errors anyway.
   grep -E "error CS|Shader error" "$LOGS/build.log" | head -5
 fi
-"$PROJECT/Build/Aurum.x86_64" -force-vulkan -screen-fullscreen 0 -screen-width 960 -screen-height 540 \
+# 1. BX-77 stands at spawn: no footsteps may sound.
+"$PROJECT/Build/Aurum.x86_64" -batchmode -force-vulkan -screen-width 960 -screen-height 540 \
+  -aurumAudio "$@" -logFile "$LOGS/idle.log" >/dev/null 2>&1
+sed 's/^/idle: /' <(grep -E "^(ASSERT|AUDIO_FAILURES)" "$LOGS/idle.log")
+# 2. The relay route, out to the dais and back.
+"$PROJECT/Build/Aurum.x86_64" -force-vulkan -screen-fullscreen 0 -screen-width 640 -screen-height 360 \
   -aurumRelay -aurumAudio "$@" -logFile "$LOGS/route.log" >/dev/null 2>&1
 grep -E "^(ASSERT|SOUNDSCAPE|RELAYVOICE|FOOTFALLS|AUDIO_FAILURES|FOUNDRY_FAILURES)" "$LOGS/route.log"
-grep -q "FOUNDRY_FAILURES 0" "$LOGS/route.log" && grep -q "AUDIO_FAILURES 0" "$LOGS/route.log"
+grep -q "AUDIO_FAILURES 0" "$LOGS/idle.log" && grep -q "FOUNDRY_FAILURES 0" "$LOGS/route.log" && grep -q "AUDIO_FAILURES 0" "$LOGS/route.log"

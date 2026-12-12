@@ -7,6 +7,8 @@ public static class AudioBoot {
     public static readonly bool Check=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-aurumAudio")>=0;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin(){
+        // Test runs keep going behind other windows; a player that loses focus otherwise stops updating.
+        if(Check)Application.runInBackground=true;
         var runner=new GameObject("Audio boot").AddComponent<Runner>();
         Object.DontDestroyOnLoad(runner.gameObject);
     }
@@ -25,6 +27,7 @@ public static class AudioBoot {
             var scape=Camera.main.gameObject.AddComponent<Soundscape>();
             scape.hero=hero.transform;
             hero.gameObject.AddComponent<RelayVoice>().hero=hero.transform;
+            hero.gameObject.AddComponent<Footfalls>();
             if(Check)Camera.main.gameObject.AddComponent<AudioCheck>().hero=hero.transform;
             Destroy(gameObject);
         }
