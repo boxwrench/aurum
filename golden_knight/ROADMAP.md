@@ -2,6 +2,10 @@
 
 **Current milestone — Aegis Goes Quiet.** Boxwrench recovers two records and opens a signal path to the past. Each chapter should let players discover a part of the lore through an action. This is a playable interpretation of chapter 04. The [story and style guide](../docs/boxwrench.md) distinguishes published events from our choices.
 
+## Movement preview bc38a4b
+
+[Matched clips](review.html#movement) and [checks](validation/motion-bc38a4b.txt) cover braking, reversals, stationary visor tracking and orbit clearance. First-play review, listening and live window timing remain open for this preview.
+
 ## Candidate b2056c1
 
 Use `Aurum-b2056c1-Linux.tar.gz` to play or `Courtyard-b2056c1-source.zip` to edit. Local archives are optional in Git checkouts. See [build and test instructions](../docs/development.md) and [runtime ownership](../docs/architecture.md).

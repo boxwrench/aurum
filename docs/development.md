@@ -122,3 +122,8 @@ Expect AUDIO_FAILURES 0 in idle and route logs plus FOUNDRY_FAILURES 0 in the ro
 Run `PY=/ai/environments/comfyui-rocm714/bin/python tools/verify_chapter.sh` on Nautilus or point PY at a Python environment with the audio dependencies. Use a visible desktop. The script builds once and sequentially checks both station orders, recorded mixes, traversal, and live timings. Each run prints a private temporary directory containing the logs, paired WAV and JSON files, and timing screenshots. Inspect the reported GPU and long frames even on success. Avoid concurrent captures because the player reuses names in /tmp.
 
 For a single reverse-order audio run use `audio/check.sh -westFirst`. The scripted interactions bypass keyboard input. Also play with F, H and L before signing off.
+
+
+### Matched movement study
+
+Run `AURUM_STUDY=$(mktemp -d) ./Aurum.x86_64 -batchmode -force-vulkan -aurumMarch -logFile motion.log` from an extracted preview. Set AURUM_STUDY to a known empty directory to keep the PNG sequences together. Offscreen captures use 800 × 600 at a simulated 30 Hz. Compare matching frame numbers and camera angles. REVERSE measures root travel from input reversal, MARCH samples contact slip and PIVOT measures boot support. Use `-aurumTraverse` for five orbit sweeps. The batch relay route skips screenshots and resizing. Keep using a visible player for display checks.

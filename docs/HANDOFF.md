@@ -2,6 +2,10 @@
 
 Start with the [implementation plan and working method](IMPLEMENTATION.md). First review the [recorded mix](../audio/chapter-route.ogg). Next, observe a first-time player using F and ask what BX-77 sent and why. Check both doorway edges by hand.
 
+## Motion preview · bc38a4b
+
+Open [the movement comparison](../golden_knight/review.html#movement). Extract `Aurum-bc38a4b-Linux.tar.gz` and run the player inside. Check whether braking before the planted half turn feels responsive, whether the cape settles naturally, and whether orbit recovery through the arch feels smooth. Test a pause beside an unread console. Both station orders and the extracted west-first route passed offscreen. Audio and live timing evidence below still belongs to b2056c1. Obtain first-play observations before revising onboarding.
+
 ## Current state
 
 The current playable study is **Aegis Goes Quiet**, a chapter 04 interpretation. Walk from the Foundry through the arch, recover both records in either order in the relay hall, then activate the dais and wait for the reply. The link remains open until restart. Walk back through the same arch to return. The approved dais design is in the playable build and the local review page.
@@ -26,7 +30,7 @@ The combined worktree is `/ai/wrong-stack/.worktrees/audio`, branch `feature/aud
 
 ## Next steps
 
-Work toward the [10–15 minute vertical slice](player-experience.md) in the existing two spaces. Capture a first-play baseline before changing the introduction. The first implementation pass covers movement and camera, followed by onboarding. Defer another room until the chapter review. The diagnostic scanner and checkpoints remain proposals.
+Work toward the [10–15 minute vertical slice](player-experience.md) in the existing two spaces. Capture a first-play baseline before changing the introduction. The first movement and camera pass awaits hands-on review. Onboarding follows. Defer another room until the chapter review. The diagnostic scanner and checkpoints remain proposals.
 
 1. Read the local review page and play the extracted build end to end. Manually check west-first and east-first activation, the threshold from both directions, both jamb camera orbits, foot placement, cape intersections, and the Lore/Rain comparison in the hall.
 2. Review whether the reply and record prompts communicate the chapter clearly. Treat story details as a playable interpretation. Keep the published lore separate.

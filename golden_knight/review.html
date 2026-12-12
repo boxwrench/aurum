@@ -39,8 +39,20 @@ button{background:#0e1e17;border-color:#396546}
 #compare:after{content:"";position:absolute;inset:0 auto 0 var(--split);width:1px;background:#bfffd2}
 #split{width:100%;margin:14px 0;accent-color:var(--gold);cursor:ew-resize}
 table{width:100%;border-collapse:collapse;text-align:right;font-size:clamp(11px,1.12vw,15px)}th:first-child{text-align:left}td,th{padding:7px 2px;border-bottom:1px solid var(--line)}caption{text-align:left;color:var(--gold);padding:8px 0}</style>
-<header><b>Aurum / BX-77</b><nav><a href="#listen">Listen</a><a href="#room">Room</a><a href="#optics">Compare</a><a href="#motion">Motion</a><a href="#look">Materials</a><a href="#play">Play</a><a href="#pace">Timing</a></nav></header>
+<header><b>Aurum / BX-77</b><nav><a href="#movement">Preview</a><a href="#listen">Listen</a><a href="#room">Room</a><a href="#optics">Compare</a><a href="#motion">Motion</a><a href="#look">Materials</a><a href="#play">Play</a><a href="#pace">Timing</a></nav></header>
 <main>
+<section id="movement">
+<small>Motion preview · bc38a4b · 30 fps</small>
+<h2>Brake, plant, turn</h2>
+<p>Left · previous motion &nbsp; / &nbsp; Right · new motion. Watch the floor seam as BX-77 reverses. At a run he now brakes 23.2 cm forward, up from 20.4 cm, while lateral drift falls from 9.4 cm to below measurement precision.</p>
+<figure><video controls muted loop playsinline preload="metadata" style="aspect-ratio:8/3" src="validation/BX77-reverse-1-ab.mp4"></video><figcaption>Running reversal · <a href="validation/BX77-reverse-1-ab.mp4">Open video</a></figcaption></figure>
+<figure><video controls muted loop playsinline preload="metadata" style="aspect-ratio:8/3" src="validation/BX77-reverse-0-ab.mp4"></video><figcaption>Walking reversal · <a href="validation/BX77-reverse-0-ab.mp4">Open video</a></figcaption></figure>
+<figure><video controls muted loop playsinline preload="metadata" style="aspect-ratio:8/3" src="validation/BX77-march-ab.mp4"></video><figcaption>Start, stop and planted turn · <a href="validation/BX77-march-ab.mp4">Open video</a></figcaption></figure>
+<figure><video controls muted loop playsinline preload="metadata" style="aspect-ratio:4/3;max-width:600px" src="validation/BX77-glance.mp4"></video><figcaption>New · Visor tracks an unread console · <a href="validation/BX77-glance.mp4">Open video</a></figcaption></figure>
+<p>Extract the preview and run <code>Aurum-bc38a4b/Aurum.x86_64</code>. Hold Shift + W, switch directly to S, then orbit through the doorway with the right mouse button. Stop near an unread console with it slightly off center.</p>
+<nav><a class="download" href="Aurum-bc38a4b-Linux.tar.gz" download>Play preview ↓</a><a href="Courtyard-bc38a4b-source.zip" download>Unity source ↓</a><a href="validation/motion-bc38a4b.txt">Test results</a><a href="validation/bc38a4b.sha256">Hashes</a></nav>
+<p>Audio, chapter captures and frame timings below are from the earlier b2056c1 build.</p>
+</section>
 <section id="listen">
 <small>BX-77 &nbsp; / &nbsp; FIELD RECORDING &nbsp; / &nbsp; MIX 02 · WEST FIRST</small>
 <h2>Listen to Aegis</h2>
