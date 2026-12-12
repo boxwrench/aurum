@@ -23,4 +23,10 @@ The first recorder sat beside an AudioSource and captured only a muted rain trac
 
 [Play the captured route](../../audio/chapter-route.ogg). Compare the first steady steps with the turn, listen for a discontinuity at shelter, then hear whether the opening leaves space for the reply. Repeat at low playback volume. The checks can detect silence, clock drift and overload. The balance still needs a listener.
 
+## Decide in pure code, then listen
+
+Two bugs shaped the second pass. First, a restored game would replay the opening impact, because "the records changed" looked the same as "the records loaded". Second, a tap and a hold of the same key had to mean different things. Both decisions now live in small pure functions: `CueLatch.Observe` and `ScanInput.Next`. A self-test runs them on every check without a scene, so they need no recording and no listening. Unity code then only feeds them state and plays what they return. The rule: put the decision where a test can reach it. Keep the sound where a listener can judge it.
+
+Clocks still matter. The roll call first waited with `WaitForSeconds` and ran 0.2 s long, because each wait ends on a frame. It now schedules all six pings on the audio clock. A scheduled voice can be moved until it starts, so the relay pulse re-aims its next voice every frame. A frame hitch before the peak no longer knocks it off the glow.
+
 The listener sits behind Boxwrench. A release cue mixed at the lock can sound too quiet from the camera. The opening has its own source so changing its audible range leaves the repeating pulse alone. Compare the recorded opening with the walk in both station orders.

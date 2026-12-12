@@ -57,6 +57,8 @@
   - The lock ring stands on the lock's face at (0, 2.8, 27), radius 1.1 m, with one notch per feed on that feed's side. On the floor at 25.38 the dais hid it.
   - Captures are taken 6 frames after `Set(true)`, so the screen treatment has faded in.
 - T3: the docs' "last powered junction" is shown as the ✕ at the station, where power stops in the current hall. Rerouting stays in the handoff.
+- T4 (recording): the new route is in `audio/slice-route.ogg` and `.json` (76.3 s, route check PASS). `chapter-route.ogg` was not overwritten: the runtime owner's review page (uncommitted on their side) hard-codes its 67.2 s length and jump times, and the docs hold final media checks for the owner. Swap the file when the owner updates the page.
+- T4 (handoff): `docs/handoff-scan.md` also notes the two things that changed in the runtime docs during this plan: `RelaySignal.circuits` (replaces DiagnosticScan's copied path once committed) and the altar step (`HasKey`), a possible third scan state. It also offers narration ducking, from the docs' masking concern.
 
 ---
 

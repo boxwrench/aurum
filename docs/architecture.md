@@ -93,6 +93,11 @@ See [decisions](decisions/README.md) for accepted decisions and the lightweight 
 | Soundscape.cs | Two streamed rain sources, Keep bed, placed steam and lamps, random pipe ticks and two reverb zones | Open at z = 15 m and sheltered by z = 19.7 m |
 | Footfalls.cs | Samples boots after the pivot overlay, plays armour and observes accepted draw state | No idle contacts or sounds from rejected input |
 | RelayVoice.cs | Schedules pulses and reads Response, Records and Linked | Two unique reads, one opening, reply after 5.5 seconds |
+| AudioLevels.cs | Four buses; `Tag` adds a LeveledSource that applies `Base × level` each frame | Every AudioSource tagged; scripts never write `volume` |
+| CueLatch.cs | Adopts the first records and link state silently, then reports fresh reads and the opening | A restored game starts quiet |
+| Poll.cs | The opening roll call: six pings on the audio clock, then a rain swell | New game only; 4.4 s; skipped with progress |
+| Neglect.cs | The failing far-left lamp, its halo and crackles; the stalling motor | One crackle per dip |
+| DiagnosticScan.cs, Resources/DiagnosticFlow.shader and DiagnosticScreen.shader | V tap/hold view of feeds, breaks and the lock ring, with Scan-bus sound; reads Records only | Breaks and live feeds follow Records while visible; [handoff](handoff-scan.md) |
 | AudioCheck.cs and AudioRecorder.cs | Isolated test listener, idle and route assertions, WAV and timeline marks | Require audio callbacks and non-silent intervals |
 | Editor/AudioImport.cs | Streams named beds and preloads timed one-shots | Preserve the name and folder conventions in the [library](../audio/README.md) |
 

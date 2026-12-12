@@ -1,8 +1,8 @@
 # Foundry sound library
 
-[Listen to the relay route](chapter-route.ogg) · [Recording marks, seconds](chapter-route.json) · [How it was made](../docs/primer/audio.md) · [Credits and source names](NOTICE)
+[Listen to the relay route](chapter-route.ogg) · [Recording marks, seconds](chapter-route.json) · [Slice route with diagnostic vision](slice-route.ogg) ([marks](slice-route.json)) · [How it was made](../docs/primer/audio.md) · [Credits and source names](NOTICE)
 
-The player loads prepared audio from [Resources/Audio](../golden_knight/Courtyard/Assets/Resources/Audio). A normal Unity build needs neither Python nor ComfyUI. The [source folder](source/) holds 34 selected takes. The generated audition pages and rejected takes are outside the source tree.
+The player loads prepared audio from [Resources/Audio](../golden_knight/Courtyard/Assets/Resources/Audio). A normal Unity build needs neither Python nor ComfyUI. The [source folder](source/) holds 35 selected takes. The generated audition pages and rejected takes are outside the source tree.
 
 ## Keepers
 
@@ -15,6 +15,9 @@ The player loads prepared audio from [Resources/Audio](../golden_knight/Courtyar
 | Rain | Open and steel takes | Two loops blended over the arch |
 | Relay | Selected answer plus synthesized body | Opening impact and recurring response |
 | Electrical | [Hand synthesis](electrical.py) | Reactor, relay body, lamp hum and terminal data |
+| Neglect | One stalled-motor take plus synthesis | Motor stall, lamp crackle |
+| Roll call | Synthesis | Six pings, each followed by line hiss |
+| Diagnostic vision | Synthesis | Rising open, falling close, a flow tone locked to 2 s, a fault stutter |
 
 ## Reproduce the library
 
@@ -48,6 +51,22 @@ Powered by Stability AI. See [NOTICE](NOTICE) for the model attribution, seed in
 
 The full recording starts at spawn. The legacy mark `leftSpawn` denotes leaving the arch approach near z = 8.3. Compare with the [earlier short run](route-recording.ogg). The current mix leaves headroom for overlapping cues and gives the lock release a separate source from the scheduled booms.
 
+
+## Level buses
+
+Every source is tagged with one of four buses: **Steps** (boots and armour), **World** (rain, beds, steam, pipes, lamp, motor), **Signal** (reactor, relay, station reads, the roll call, narration) and **Scan** (diagnostic vision). `AudioLevels.Tag` adds a `LeveledSource` that sets `volume = Base × bus level` each frame. Scripts write `Base`, never `volume`. The audio check fails on an untagged source. Levels persist as `Aurum.Level.<Bus>`; there is no settings screen yet ([handoff](../docs/handoff-scan.md)).
+
+## Story cues survive a restore
+
+`CueLatch` adopts the first state it sees without a sound, then voices only later changes. A checkpoint that restores two records and the link starts quiet. The roll call plays once, 1.5 s into a new game, and only when nothing has been recovered: six pings on the audio clock, each answered by line hiss, then the rain swells.
+
+## Neglect
+
+The far-left amber lamp fails in bursts of two to five dips. Its halo goes out during each dip, and every dip has its own crackle. A motor high on the east wall tries and stalls every 25–45 s. Both are World sources and run whatever the story state.
+
+## Diagnostic vision
+
+V toggles it on a tap and shows it while held. The open and close sounds are 2D. A flow tone rides each live feed toward the lock. A dead feed stutters every 1.5–3 s at its ✕. Everything is on the Scan bus and silent while the view is closed. In the [slice recording](slice-route.ogg) the view opens at `threshold`, and again at the first read. It stays open through the second read.
 
 ### Master volume
 
