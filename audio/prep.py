@@ -102,7 +102,7 @@ def write(out_dir, name, x, wav=False):
     else:
         tmp = path + ".tmp.wav"
         wavfile.write(tmp, SR, (x * 32767).astype(np.int16))
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-c:a", "libvorbis", "-q:a", "6", path + ".ogg"], check=True)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-c:a", "libvorbis", "-q:a", "6", "-serial_offset", "77", "-fflags", "+bitexact", path + ".ogg"], check=True)
         os.remove(tmp)
 
 

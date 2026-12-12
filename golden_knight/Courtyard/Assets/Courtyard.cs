@@ -23,7 +23,8 @@ public class Courtyard : MonoBehaviour {
  public AnimationClip idle, walk, run, draw;
  CharacterController motor;
  Transform knight,helm;
- const float March=.86f, Charge=1.92f;
+ public const float March=.86f, Charge=1.92f;
+ public bool DrawActive=>!free&&direction>=0;
  PivotMotion pivotMotion;
  float lead;
  Camera cam;

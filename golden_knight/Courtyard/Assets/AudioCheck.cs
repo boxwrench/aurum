@@ -25,7 +25,7 @@ public sealed class AudioCheck : MonoBehaviour {
     double dspStart,gameStart;
     float spawnShelter=-1,hallShelter=-1;
     readonly System.Text.StringBuilder marks=new System.Text.StringBuilder();
-    void Mark(string name){if(recorder)marks.Append($"\"{name}\":{recorder.Seconds:F3},");}
+    void Mark(string name){if(recorder)marks.Append(System.FormattableString.Invariant($"\"{name}\":{recorder.Seconds:F3},"));}
     RelayVoice voice;
     Footfalls feet;
     float leftSpawnAt=-1,thresholdAt=-1;
@@ -41,7 +41,7 @@ public sealed class AudioCheck : MonoBehaviour {
         if(!Application.isBatchMode)QualitySettings.vSyncCount=0; // no swap chain in batch mode; setting it crashes
         Application.targetFrameRate=30;
         // OnAudioFilterRead on an object that also holds an AudioSource filters that source, not the listener,
-        // and Storm keeps its (muted) rain source on the camera. Listen from a child that holds nothing else.
+        // so isolate the test listener on a child without sources.
         var ears=FindFirstObjectByType<AudioListener>();
         var child=new GameObject("Test ears");child.transform.SetParent(ears.transform,false);
         ears.enabled=false;
@@ -141,7 +141,7 @@ public sealed class AudioCheck : MonoBehaviour {
         Check("step interval",pairs>0&&shortest>=.3f&&longest<=1.3f);
         Check("feet alternate",pairs>0&&alternate>=.8f*pairs);
         Check("turn steps",feet.TurnSteps>=1);
-        if(pairs>0)marks.Append($"\"stepInterval\":{(shortest+longest)/2:F3},");
+        if(pairs>0)marks.Append(System.FormattableString.Invariant($"\"stepInterval\":{(shortest+longest)/2:F3},"));
         lines.Add($"FOOTFALLS steps={feet.Steps} walking={walk.Count} interval={shortest:F2}-{longest:F2}s alternate={alternate}/{pairs} turn={feet.TurnSteps}");
     }
 }

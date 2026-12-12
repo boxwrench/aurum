@@ -7,7 +7,8 @@ public sealed class Soundscape : MonoBehaviour {
     public Transform hero;
     public float ShelterWeight{get;private set;}
     const float ArchStart=15f,HallThreshold=19.7f,RainLevel=.55f; // beds sit under the footfalls
-    AudioSource keep,rainOpen,rainSheltered,oldRain;
+    AudioSource keep,rainOpen,rainSheltered;
+    public AudioSource OpenRain=>rainOpen;
     AudioClip[] pipes;
     float nextTick;
 
@@ -63,8 +64,6 @@ public sealed class Soundscape : MonoBehaviour {
         Debug.Log($"SOUNDSCAPE emitters steam={steam.Count} lamp={lamps.Count} pipes={pipes.Length}");
     }
     void Update(){
-        if(!oldRain)foreach(var s in GetComponents<AudioSource>())
-            if(s.clip&&s.clip.name=="Rain on steel"){oldRain=s;s.volume=0;}
         float z=hero?hero.position.z:0;
         ShelterWeight=Mathf.SmoothStep(0,1,Mathf.InverseLerp(ArchStart,HallThreshold,z));
         rainOpen.volume=RainLevel*(1-ShelterWeight);

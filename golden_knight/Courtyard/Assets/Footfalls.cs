@@ -4,18 +4,19 @@ using UnityEngine;
 // The weight of every step. A footfall sounds on the frame a boot comes back down: its height above
 // the actor root drops to its floor after lifting clear. The same rule catches walking, running and the
 // planted steps of a turn in place, and stays silent while BX-77 stands still. Armour shifts every third
-// step, when he stops and when he starts to turn; the blade's draw and stow follow the same input Courtyard uses.
+// step, when he stops and when he starts to turn; the blade's draw and stow follow the accepted Courtyard state.
+[DefaultExecutionOrder(100)]
 public sealed class Footfalls : MonoBehaviour {
     public int Steps,LeftSteps,TurnSteps;
     public readonly List<float> StepTimes=new List<float>(),StepSpeeds=new List<float>();
     public readonly List<int> StepSides=new List<int>(); // 0 = left, 1 = right
     public event System.Action<int> Stepped;
-    const float Lift=.03f,Land=.012f,FloorLeak=.02f,RunSpeed=4f;
+    const float Lift=.03f,Land=.012f,FloorLeak=.02f;
     readonly Transform[] boots=new Transform[2];
     readonly float[] floor=new float[2];
     readonly bool[] lifted=new bool[2];
     CharacterController motor;
-    FoundryBench bench;
+    Courtyard player;
     AudioClip[] foot,armour;
     AudioClip draw,stow;
     readonly AudioSource[] pool=new AudioSource[6];
@@ -29,7 +30,7 @@ public sealed class Footfalls : MonoBehaviour {
             if(t.name=="Boot.R")boots[1]=t;
         }
         motor=GetComponent<CharacterController>();
-        bench=GetComponent<FoundryBench>();
+        player=GetComponent<Courtyard>();
         foot=Resources.LoadAll<AudioClip>("Audio/foot");
         armour=Resources.LoadAll<AudioClip>("Audio/armour");
         draw=Resources.Load<AudioClip>("Audio/draw/draw");
@@ -57,7 +58,7 @@ public sealed class Footfalls : MonoBehaviour {
     void Shift(Vector3 at,float volume){
         if(armour.Length>0)Play(armour[Pick(armour,ref lastArmour)],at,volume,Random.Range(.97f,1.03f));
     }
-    void Update(){
+    void LateUpdate(){
         float dt=Mathf.Max(Time.deltaTime,1e-4f);
         float speed=motor?Vector3.ProjectOnPlane(motor.velocity,Vector3.up).magnitude:0;
         float yaw=transform.eulerAngles.y;
@@ -70,8 +71,7 @@ public sealed class Footfalls : MonoBehaviour {
         }
         if(speed>.3f)moving=true;
         else if(moving&&speed<.05f){moving=false;Shift(chest,.9f);}
-        bool use=bench?bench.use:Input.GetKeyDown(KeyCode.E);
-        if(use&&speed<.05f){Play(drawn?stow:draw,chest,1,1);drawn=!drawn;}
+        if(player&&drawn!=player.DrawActive){drawn=player.DrawActive;Play(drawn?draw:stow,chest,1,1);}
 
         for(int i=0;i<2;i++){
             if(!boots[i])continue;
@@ -86,10 +86,10 @@ public sealed class Footfalls : MonoBehaviour {
     void Step(int side,float speed){
         bool turning=Time.time<turnUntil;
         Steps++;if(side==0)LeftSteps++;if(turning)TurnSteps++;
-        StepTimes.Add(Time.time);StepSpeeds.Add(speed);StepSides.Add(side);
-        float pace=Mathf.Clamp01(speed/RunSpeed);
+        if(AudioBoot.Check){StepTimes.Add(Time.time);StepSpeeds.Add(speed);StepSides.Add(side);}
+        float pace=Mathf.Clamp01(speed/Courtyard.Charge);
         float volume=turning?.8f:Mathf.Lerp(.75f,1,pace);
-        float pitch=Random.Range(.97f,1.03f)+(speed>2.5f?.03f:0);
+        float pitch=Random.Range(.97f,1.03f)+(speed>Courtyard.March+.1f?.03f:0);
         Play(foot[Pick(foot,ref lastFoot)],boots[side].position,volume,pitch);
         if(Steps%3==2)Shift(transform.position+Vector3.up*1.3f,.55f*volume);
         Stepped?.Invoke(side);

@@ -127,17 +127,20 @@ public class FoundryBench : MonoBehaviour {
     }
     IEnumerator ReviewDisplay(){
         var hero=GetComponent<Courtyard>();
-        var clip=cam.GetComponent<AudioSource>().clip;
-        var pcm=new float[clip.samples*clip.channels];
-        Check("read rain samples",clip.GetData(pcm,0));
-        double squares=0,steps=0;float peak=0;
-        for(int j=0;j<pcm.Length;j++){
-            squares+=pcm[j]*pcm[j];peak=Mathf.Max(peak,Mathf.Abs(pcm[j]));
-            if(j>=2)steps+=Mathf.Abs(pcm[j]-pcm[j-2]);
+        // Streaming Vorbis cannot use GetData. The offline asset check covers its loop seam.
+        var clip=Resources.Load<AudioClip>("Audio/rain_open");
+        var samples=new float[1024];
+        float peak=0;
+        for(int i=0;i<120&&peak<=.001f;i++){
+            yield return null;
+            var scape=cam.GetComponent<Soundscape>();
+            var rain=scape?scape.OpenRain:null;
+            if(!rain||!clip||rain.clip!=clip||!rain.isPlaying||!rain.loop||rain.volume<=0)continue;
+            rain.GetOutputData(samples,0);
+            foreach(float value in samples)peak=Mathf.Max(peak,Mathf.Abs(value));
         }
-        float seam=Mathf.Max(Mathf.Abs(pcm[0]-pcm[pcm.Length-2]),Mathf.Abs(pcm[1]-pcm[pcm.Length-1]));
-        Debug.Log($"RAIN_AUDIO peak={peak:F4} rms={Math.Sqrt(squares/pcm.Length):F4} boundary={seam:F4} meanStep={steps/(pcm.Length-2):F4}");
-        Check("audio signal",peak<1&&peak>.001f&&seam<6*steps/(pcm.Length-2));
+        Debug.Log($"RAIN_AUDIO rain_open peak={peak:F4}");
+        Check("live open rain",peak<1&&peak>.001f);
         foreach(int width in new[]{960,720}){
             Screen.SetResolution(width,540,false);
             for(int i=0;i<8;i++)yield return End;
