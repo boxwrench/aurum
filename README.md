@@ -1,6 +1,6 @@
 # Aurum · Foundry courtyard
 
-A third-person playable story about BX-77 recovering the last signal from Aegis. Boxwrench, the playable knight, has four animation clips and a 39-bone rig. Walk straight through the lit arch to enter the Aegis relay hall. Press F near each amber station in either order, then press F at the center of the dais. Stay for the reply. Progress lasts until you restart. After linking, return past spawn to the illuminated lift. Press F to descend, then F at the overlook to inspect the memory. Close with F and return by the same lift. All spaces share one scene.
+A third-person playable story about BX-77 recovering the last signal from Aegis. Boxwrench, the playable knight, has four animation clips and a 39-bone rig. Walk straight through the lit arch to enter the Aegis relay hall. Press F near each amber station in either order, then stop at the dais, present the relay key with E and connect with F. Space skips the shot. Stay for the reply. Progress lasts until you restart. After linking, return past spawn to the illuminated lift. Walk into the car to descend, then press F at the overlook to inspect the memory. Close with F and return by the same lift. All spaces share one scene.
 
 [Chapter 04 experience goals and playtest guide](docs/player-experience.md) · [Roadmap](golden_knight/ROADMAP.md)
 
@@ -23,11 +23,11 @@ python3 tools/check_aurum.py
 
 For an existing clone, run `git lfs pull` before opening Unity. GitHub Actions checks the LFS objects and source handoff on pushes to main and on pull requests.
 
-- **Play on Linux x86-64.** Extract the complete `golden_knight/Aurum-1c626af-Linux.tar.gz` release and run `./Aurum-1c626af/Aurum.x86_64` from the extraction directory. If the archive is absent, [build the player](docs/development.md).
+- **Play on Linux x86-64.** Extract the complete `golden_knight/Aurum-91a883a-Linux.tar.gz` release and run `./Aurum-91a883a/Aurum.x86_64` from the extraction directory. If the archive is absent, [build the player](docs/development.md).
 - **Edit the game.** Open [Courtyard](golden_knight/Courtyard/README.md) with Unity **6000.0.85f2**. Load `Assets/Foundry.unity` and press Play. The knight and buildings appear at runtime.
 - **Edit Boxwrench.** Start with [V7 in Blender](golden_knight/v7/README.md). Keep V6 available for the import comparison.
 
-Move with WASD, run with Left Shift and hold the right mouse button to orbit. Press E while still to play or reverse Draw. L compares Lore v3 and Rain. H toggles hints. Escape quits the player.
+Move with WASD, run with Left Shift and move the mouse to look. Tab releases or recaptures the cursor. Click to resume. E presents or stows the relay key while still. L compares Lore v3 and Rain. H toggles hints. Escape quits the player.
 
 ## Project map
 

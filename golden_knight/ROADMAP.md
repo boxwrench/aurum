@@ -2,7 +2,11 @@
 
 **Current milestone — Aegis Goes Quiet.** Boxwrench recovers two records and opens a signal path to the past. Each chapter should let players discover a part of the lore through an action. This is a playable interpretation of chapter 04. The [story and style guide](../docs/boxwrench.md) distinguishes published events from our choices.
 
-## Current preview · 1c626af
+## Current preview · 91a883a
+
+[Key, express lift and parallax](review.html#keep) · [Route evidence](validation/keep-checks.txt). Review the E then F prompt, cut and skip, automatic boarding, and the new matte from both sides of the railing. Compare the in-engine shots with local H3 tests before deciding whether to use rendered inserts.
+
+## Earlier preview · 1c626af
 
 [The Sovereign descent](review.html#sovereign) and [round-trip checks](validation/sovereign-checks.txt). The creator requested a post-link route to the chapter 02 image. The 256 m lift and an archive overlook now extend the slice. Observe whether players double back past spawn, notice the descending chevrons and recognize the view as a memory. Review this before adding another destination.
 

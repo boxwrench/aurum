@@ -2,11 +2,11 @@
 
 Open with Unity 6000.0.85f2. Load Assets/Foundry.unity and press Play. The scene spawns Boxwrench and architecture at runtime. The project uses the built-in renderer and classic input. The local Linux player is in Build when built from source.
 
-WASD moves relative to the camera. Hold Left Shift to run and right mouse to orbit. While still, E plays Draw and a second press reverses it. Movement pauses until the prop is returned. L switches between Lore v3 and Rain. H toggles the controls. Escape exits the standalone player.
+WASD moves relative to the camera. Hold Left Shift to run. Mouse look starts automatically. Tab releases or recaptures the cursor. Click to resume. E presents or stows the relay key while still. Movement pauses until the prop is returned. L switches between Lore v3 and Rain. H toggles the controls. Escape exits the standalone player.
 
 AurumSetup.Create creates the scene and checks V6 and V7 imports. It replaces the demo scene and build scene list. LocalBuild.Test runs the editor smoke test when invoked with -aurumSmoke in batch mode without -quit. LocalBuild.Linux builds the standalone player. Passing -aurumSmoke to the player drives a short automatic route and exits. Omit this flag for interactive use.
 
-The automated route tests forward movement, animation and camera proximity. It does not verify manual controls, all animation transitions, collision at every obstacle, or target hardware performance. The courtyard uses procedural meshes, a low-resolution planar reflection, procedural rain and steam, and streamed open and sheltered rain. Walk through the center of the lit arch to enter the relay hall. Press F near each amber station in either order, then press F at the center of the dais. Stay for the reply. Progress lasts until you restart. Walk back through the same opening to return. Run the windowed player with `-aurumRelay` to verify both directions.
+The automated route tests forward movement, animation and camera proximity. It does not verify manual controls, all animation transitions, collision at every obstacle, or target hardware performance. The courtyard uses procedural meshes, a low-resolution planar reflection, procedural rain and steam, and streamed open and sheltered rain. Walk through the center of the lit arch to enter the relay hall. Press F near each amber station in either order, then stop at the center of the dais, press E to present the key and F to connect. Space skips the shot. Stay for the reply. Progress lasts until you restart. Walk back through the same opening to return. Run the windowed player with `-aurumRelay` to verify both directions.
 
 ## Related documentation
 
@@ -36,4 +36,4 @@ The game defaults to 50% of the former master gain (−6.02 dB). Press minus or 
 
 ## Sovereign descent
 
-After linking the relay, walk back through the rain to the chevrons beyond spawn. Press F to ride down. At the rail, F opens the Sovereign memory and F closes it. Return to the lift and press F to ascend.
+After linking the relay, walk back through the rain to the chevrons beyond spawn. Walk through the doors and into the car to ride down. At the rail, F opens the Sovereign memory and F closes it. Return to the lift and press F to ascend.

@@ -135,4 +135,4 @@ Run `AURUM_STUDY=/tmp/aurum-vault AURUM_TILT=1 ./Aurum.x86_64 -batchmode -force-
 
 ## Sovereign descent
 
-Run `AURUM_STUDY=/tmp/sovereign ./Aurum.x86_64 -batchmode -force-vulkan -aurumDescent -logFile descent.log`. Append `-westFirst` to reverse station order. Set AURUM_RIDE=1 to record 465 frames at a simulated 30 Hz. Check the rail stop, picture dimensions and return state as well as the failure count.
+Run `AURUM_STUDY=/tmp/sovereign ./Aurum.x86_64 -batchmode -force-vulkan -aurumDescent -logFile descent.log`. Append `-westFirst` to reverse station order. Set AURUM_RIDE=1 to record boarding, the ride and a lateral camera study at a simulated 30 Hz. Add -skipKey to verify the skip path. Set AURUM_KEY=1 with -aurumVault for the key shot. Check the rail stop, picture dimensions and return state as well as the failure count.

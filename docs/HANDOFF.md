@@ -2,7 +2,13 @@
 
 Start with the [implementation plan and working method](IMPLEMENTATION.md). First review the [recorded mix](../audio/chapter-route.ogg). Next, observe a first-time player using F and ask what BX-77 sent and why. Check both doorway edges by hand.
 
-## Current build · 1c626af
+## Current build · 91a883a
+
+[Latest review and H3 first frames](../golden_knight/review.html#keep). Mouse look is captured by default. Tab releases or recaptures, left click recaptures. Read both records with F. Stop at the dais, E to present the key, F to connect and Space to skip the shot. E also stows a key presented elsewhere. Walk through the automatic doors after returning through the rain. At the rail F opens the original memory. F closes it. Walk back and press F to ascend.
+
+East-first passed the cutscene and west-first skipped it in the extracted build. Check actual mouse capture after switching windows, stopping at the dais, off-axis boarding, the speed of the drop, and the new depth layers by hand. The H3 pack has shot notes. No local video generation has run. Audio timing and performance results below predate this candidate.
+
+## Earlier build · 1c626af
 
 [The Schiltron Sovereign](../golden_knight/review.html#sovereign) adds an optional return through the rain after activation. Follow the chevrons at the far end, F to descend, walk to the rail, F to inspect the illustration, F to close it and F at the car to return. Both station orders passed scripted round trips, including the extracted west-first run. Test discoverability, the camera when boarding from the side, and the quieter lift audio by ear. The lower gallery uses a still memory behind a 3D overlook. Its location and depth are staging choices.
 

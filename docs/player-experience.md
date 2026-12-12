@@ -2,7 +2,7 @@
 
 **Target** — A 10–15 minute first playthrough in the Foundry, relay hall and optional archive overlook. The player should feel the weight of a machine built to maintain a civilization and discover what it means when nobody answers. Earn the time through observation, decisions and consequences. Let experienced players move faster.
 
-**Playable today** — Build 1c626af adds a return past spawn and a two-way lift to a memory of the Schiltron Sovereign. It supports both station orders, a two-record lock, a reply from Earth and a link that stays open until restart. The following design expands that route. The scanner, engineering puzzle, introduction and save system are proposals. Dialogue and diagnostics are game interpretations. See the [story guide](boxwrench.md) for published lore.
+**Playable today** — Build 91a883a requires a presented relay key after the two recoveries. It includes a return past spawn and a two-way lift to a memory of the Schiltron Sovereign. It supports both station orders, a two-record lock, a reply from Earth and a link that stays open until restart. The following design expands that route. The scanner, engineering puzzle, introduction and save system are proposals. Dialogue and diagnostics are game interpretations. See the [story guide](boxwrench.md) for published lore.
 
 ## Five principles for design reviews
 
