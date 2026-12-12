@@ -7,6 +7,7 @@ The `aurum` repository contains one playable Unity project starring Boxwrench. E
 ```text
 golden_knight/                 Blender character source, generated exports, Unity project
   v6/, v7/                     versioned Blender source/build scripts and FBX/GLB handoffs
+  environment/                 Blender environment generators
   Courtyard/                   Unity scene, runtime scripts, resources, editor/build helpers
 avatar/                        image/model iterations, reference material, sprite-stack workflow
 tools/                         Blender and mesh/image helper scripts
@@ -52,9 +53,13 @@ All paths below start at [Courtyard/Assets](../golden_knight/Courtyard/Assets/).
 | `Editor/AurumSetup.cs` | Generic import settings, clip references and scene generation | Preserve the saved scene and build list before regeneration. Update the validator and both consumers when names change. |
 | `Courtyard.cs` | Character setup, material mapping, input, in-place clip mixing and movement | Keep movement speeds aligned with the gait. The camera follows in LateUpdate and checks layer 8 for obstructions. |
 | `Yard.cs` | Architecture, collision, lights and material batches | Camera blockers belong to layer 8. Combined visual meshes and colliders are separate. Check both when moving a pillar. |
+| `PivotMotion.cs` | Stationary turns and cape follow-through | Review boot contact on level ground with `-aurumMarch`. |
+| `RelayHall.cs` | Second room constructed by Yard before mesh batching | Keep the doorway centered on x = 0 at z = 15. Match the floor at y = 0. The rain boundary is in Downpour.shader. |
+| `RelaySignal.cs` | Proximity response on one dedicated emissive material | The relay at (0, 28) in the ground plane fades between 4 and 11 metres. This state resets on departure. |
+| `FoundryBench.cs` | Automated traversal, display, timing and motion tests | Run `-aurumRelay` after geometry changes. |
 | `Storm.cs` | Rain, synthesized audio and a 480 × 270 reflection camera | Runs after the follow camera. The mirror excludes layer 9 to avoid reflecting the floor and rain. |
 | `LorePalette.cs` | Switches character and set materials, wet floor, ink and glow at runtime | Preserve the Rain fallback and compare the two modes at the same camera position. |
-| `Resources/*.shader` | Wet floor, patina, vapor and rain | Keep resource names synchronized with runtime lookups. Patina uses fixed lamp positions. |
+| `Resources/*.shader` | Wet floor, patina, vapor and rain | Keep resource names synchronized with runtime lookups. Keep the hall lamp positions in Patina and LoreCel aligned with RelayHall. |
 | `Editor/LocalBuild.cs` and `RouteCheck.cs` | Editor entry points, Linux packaging and automated movement assertions | Update the scripted route and final position checks when changing spawn, layout or camera. |
 
 The [development guide](development.md) covers the build and smoke tests. The [roadmap](../golden_knight/ROADMAP.md) separates completed checks from proposed work.

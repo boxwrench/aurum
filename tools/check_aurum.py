@@ -32,6 +32,7 @@ def check():
             yield f"Missing or different: {source} and Assets/Knight/{dest}"
 
     for path in ["Foundry.unity", "Courtyard.cs", "Yard.cs", "Storm.cs",
+                 "RelayHall.cs", "RelaySignal.cs", "PivotMotion.cs", "Resources/FlutedColumn.fbx",
                  "LorePalette.cs", "Resources/LoreCel.shader", "Resources/LorePlates.shader",
                  "Resources/LoreGlow.shader", "RouteCheck.cs", "FoundryBench.cs", "Editor/AurumSetup.cs", "Editor/LocalBuild.cs",
                  "Resources/Wet.shader", "Resources/Vapor.shader",

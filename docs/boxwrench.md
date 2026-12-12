@@ -32,7 +32,7 @@ The creator’s brief is **imposing, inevitable, deliberate**. BX-77 has already
 - Keep the crest, high gorget, riveted shoulders and hexagonal reactor housing readable in silhouette and three-quarter light. The red point sits inside a dark horizontal recess.
 - Brass marks command armor. Chrome catches narrow highlights. Preserve dark articulation at the joints and a heavy woven cape. Reserve saturated crimson for the scanner and the signal.
 - Use warm service lamps to reveal structure through cold rain. Keep the brightest reflection away from the scanner. Inspect the outline at gameplay distance while moving.
-- **Proposed chapter 04 study.** Treat the Foundry as an approach inside damaged Aegis. Leave most machinery dark. At the arch, one relay could answer a pulse from the chest. The current arch is a route endpoint. The placement and interaction remain proposals.
+- **Playable chapter 04 study.** Beyond the Foundry arch, a single crimson signal brightens as BX-77 approaches the dais. The [room layout](../golden_knight/validation/relay.jpg) and proximity response are game interpretations. A synchronized pulse from the chest remains a proposal.
 
 ## Production tracker
 
@@ -42,7 +42,7 @@ The creator’s brief is **imposing, inevitable, deliberate**. BX-77 has already
 | Materials | Lore v3 is the prior baseline. The shader-lookdev revision adds depth and normal outlines, stepped metal shading and revised floor treatment. | Compare the same pose at both resolutions. Check thin gold edges for shimmer. |
 | Architecture | [Blender generator](../golden_knight/environment/column.py) supplies one 15 m fluted column at (6, 0, −6) with a floor pivot and the existing capsule. | Compare with the procedural column before wider use. |
 | Sound | [First playable checks](../golden_knight/validation/README.md) cover the rain signal. | Listen across a loop seam and assess perceived scale. |
-| Story | Published chapters above. | Confirm the Foundry’s place in the story before adding a relay event. |
+| Story | Published chapters above. | Review the location against chapter 04 before treating the room as canon. |
 
 When a direction changes, update the relevant row with the date, source or capture, decision and remaining question. Keep a change to the game separate from a change to published lore.
 

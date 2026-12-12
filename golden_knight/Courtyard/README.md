@@ -6,7 +6,7 @@ WASD moves relative to the camera. Hold Left Shift to run and right mouse to orb
 
 AurumSetup.Create creates the scene and checks V6 and V7 imports. It replaces the demo scene and build scene list. LocalBuild.Test runs the editor smoke test when invoked with -aurumSmoke in batch mode without -quit. LocalBuild.Linux builds the standalone player. Passing -aurumSmoke to the player drives a short automatic route and exits. Omit this flag for interactive use.
 
-The automated route tests forward movement, animation and camera proximity. It does not verify manual controls, all animation transitions, collision at every obstacle, or target hardware performance. The courtyard uses procedural meshes, a low-resolution planar reflection, procedural rain and steam, and a synthesized rain loop. The arch marks the end of the route.
+The automated route tests forward movement, animation and camera proximity. It does not verify manual controls, all animation transitions, collision at every obstacle, or target hardware performance. The courtyard uses procedural meshes, a low-resolution planar reflection, procedural rain and steam, and a synthesized rain loop. Walk through the center of the lit arch to enter the relay hall. The signal brightens automatically near the dais. Walk back through the same opening to return. Run the windowed player with `-aurumRelay` to verify both directions.
 
 ## Related documentation
 

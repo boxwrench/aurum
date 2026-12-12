@@ -54,7 +54,7 @@ Use a graphical session for the standalone test. The player overwrites four capt
   grep -F 'PLAY_CHECK True' "$LOGS/player.log"
 ```
 
-Launch `"$PROJECT/Build/Aurum.x86_64"` without flags to play. Check [the controls](../golden_knight/Courtyard/README.md), turn close to a pillar, approach the gate, toggle hints, stop and reverse Draw. Confirm the camera clears walls, the cape stays readable, reflections follow the camera and the sound loops cleanly. The automated route does not cover these checks. Software rendering is useful for visual inspection. Measure target performance on the intended GPU.
+Launch `"$PROJECT/Build/Aurum.x86_64"` without flags to play. Check [the controls](../golden_knight/Courtyard/README.md), turn close to a pillar, cross the arch, approach the relay, return, toggle hints, stop and reverse Draw. Confirm the camera clears walls, the cape stays readable, reflections follow the camera and the sound loops cleanly. The automated route does not cover these checks. Software rendering is useful for visual inspection. Measure target performance on the intended GPU.
 
 ## Publish a local candidate
 
@@ -90,3 +90,14 @@ grep -E 'PACE_|ASSERT|FOUNDRY_FAILURES' pace.log
 ```
 
 Verify the actual resolution, GPU and vsync setting in PACE_DEVICE. Leave the window visible. Automated modes continue when focus changes. At each station the test skips 30 frames and times 180 consecutive end-of-frame intervals with the normal HUD and simulation clock. Screenshots follow sampling. The final check runs toward the gate. Require three PACE_MS lines and FOUNDRY_FAILURES 0. Compare p95 and intervals longer than 25 ms at 60 Hz. These are application timings, not physical monitor scans.
+
+## Verify the relay hall
+
+From an extracted Linux player directory, run the graphical test separately from other capture jobs.
+
+```sh
+./Aurum.x86_64 -force-vulkan -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -aurumRelay -logFile relay.log
+grep -E 'ASSERT|FOUNDRY_FAILURES' relay.log
+```
+
+Expect seven passing assertions and `FOUNDRY_FAILURES 0`. The test starts near the arch and writes `/tmp/relay-approach.png`, `/tmp/relay-hall.png` and `/tmp/relay-core.png`. Compare with the [recorded route](../golden_knight/validation/relay.jpg). Repeat manually from spawn, orbit at both jambs, toggle the palette with L, and return through the arch. Check that the support columns do not hide the character and rain streaks stop inside.

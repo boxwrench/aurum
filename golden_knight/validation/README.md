@@ -1,5 +1,13 @@
 # Foundry validation · 12 December 2026
 
+## Relay candidate 9e75b17
+
+The [approach, hall and dais](relay.jpg) were captured with Lore enabled in a 1280 × 720 Vulkan window on the R9700. [Recorded assertions](relay.txt) cover the relay round trip and courtyard regression checks. All seven relay checks passed. The extracted player passed the windowed smoke check. The source ZIP passed its integrity check. Verify [both archives](9e75b17.sha256) from golden_knight with `sha256sum -c validation/9e75b17.sha256`.
+
+The room is new. The timings below are historical courtyard measurements. Repeat the [manual and automated checks](../../docs/development.md) before accepting indoor performance or sound.
+
+## Earlier courtyard baseline
+
 **Candidate c64d8ae** passed the automated movement and camera route in the extracted Linux build. The rain sound passed a signal check. Windowed Vulkan passed after the host upgrade repair. Manual play and listening remain open.
 
 ## Release provenance
