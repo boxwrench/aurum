@@ -59,6 +59,10 @@ public sealed class AudioCheck : MonoBehaviour {
         latch=new CueLatch();
         Check("cue latch partial restore",latch.Observe(1,false)==(0,false)&&latch.Observe(3,false)==(2,false)
             &&latch.Observe(3,true)==(0,true)&&latch.Observe(3,true)==(0,false));
+        bool tapLatch,holdLatch,keepLatch;
+        Check("scan input tap toggles",ScanInput.Next(false,true,false,.1f,out _)&&ScanInput.Next(false,false,true,.2f,out tapLatch)&&tapLatch);
+        Check("scan input hold is momentary",ScanInput.Next(false,true,false,.5f,out _)&&!ScanInput.Next(false,false,true,.5f,out holdLatch)&&!holdLatch);
+        Check("scan input hold while latched",ScanInput.Next(true,true,false,.5f,out _)&&ScanInput.Next(true,false,true,.5f,out keepLatch)&&keepLatch);
         Check("poll skipped with progress",!Poll.ShouldPoll(1,false)&&!Poll.ShouldPoll(0,true)&&Poll.ShouldPoll(0,false));
     }
     // Sources the runtime owner creates (SovereignLift's latch on the hero and winch on the counterweight).
@@ -116,13 +120,14 @@ public sealed class AudioCheck : MonoBehaviour {
         if(!feet)feet=FindFirstObjectByType<Footfalls>();
         if(!leftSpawn&&Mathf.Abs(z-8)<.35f&&scape)spawnShelter=scape.ShelterWeight;
         if(!leftSpawn&&z>8.3f&&spawnGain>=0){leftSpawn=true;leftSpawnAt=Time.time;Mark("leftSpawn");}
-        if(leftSpawn&&thresholdAt<0&&z>19.6f){thresholdAt=Time.time;Mark("threshold");}
+        if(leftSpawn&&thresholdAt<0&&z>19.6f){thresholdAt=Time.time;Mark("threshold");StartCoroutine(ScanAt(0));}
         if(z>24&&scape)hallShelter=Mathf.Max(hallShelter,scape.ShelterWeight);
         if(z>25.3f){reachedDais=true;if(voice)daisGain=Mathf.Max(daisGain,voice.RelayGain);}
         if(reachedDais&&z<11)returned=true;
         if(voice)endGain=voice.RelayGain;
         if(!signal)signal=FindFirstObjectByType<RelaySignal>();
         if(signal&&voice){
+            if(signal.Records!=lastRecords&&recordEvents<2)StartCoroutine(ScanAt(recordEvents+1));
             if(signal.Records!=lastRecords){recordEvents+=System.Convert.ToString(signal.Records&~lastRecords,2).Replace("0","").Length;lastRecords=signal.Records;}
             if(!signal.Linked)opensBeforeLink=voice.OpenSounds;
             if(signal.Linked&&linkedSeen<0){linkedSeen=Time.time;readsAtLink=voice.ReadSounds;Mark("linked");StartCoroutine(LevelTest());}
@@ -151,6 +156,7 @@ public sealed class AudioCheck : MonoBehaviour {
         Check("reply on cue",voice&&voice.ReplySounds==1&&Mathf.Abs(voice.RepliedAt-voice.OpenedAt-5.5f)<=.05f);
         CheckSteps();
         CheckNeglect();
+        CheckScanSounds();
         CheckMix();
         if(voice)lines.Add($"RELAYVOICE pulses={voice.Pulses} maxPeakError={voice.MaxPeakError*1000:F2}ms medianPeakError={median*1000:F2}ms steadyMax={steadyMax*1000:F2}ms steady={steady}/{(voice?voice.PeakErrors.Count:0)} booms={voice.Booms} terminalPeak={voice.TerminalPeak:F2} reads={voice.ReadSounds}/{recordEvents} opens={voice.OpenSounds} replyDelay={voice.RepliedAt-voice.OpenedAt:F2}s endGain={endGain:F2}");
         Report();
@@ -175,6 +181,35 @@ public sealed class AudioCheck : MonoBehaviour {
         if(written)System.IO.File.WriteAllText(System.IO.Path.ChangeExtension(Recording,".json"),"{"+marks.ToString().TrimEnd(',')+"}");
         Check("route recorded",written);
         lines.Add($"MIX rate={AudioSettings.outputSampleRate} callbacks={(recorder?recorder.Callbacks:0)} peak={(recorder?recorder.Peak:0):F3} dsp/game={dsp/System.Math.Max(game,1e-6):F3} seconds={(recorder?recorder.Seconds:0):F1} shelter={spawnShelter:F2}/{hallShelter:F2} quietestSecond={quietest:F1}dB");
+    }
+    // Diagnostic vision at three points: no records, one, then both read while the scan stays up.
+    DiagnosticScan scan;
+    IEnumerator ScanAt(int records){
+        if(!scan)scan=FindFirstObjectByType<DiagnosticScan>();
+        if(!scan){Check("diagnostic scan present",false);yield break;}
+        if(records<2)scan.Set(true);
+        yield return null;yield return new WaitForEndOfFrame();
+        if(records==0)Check("scan shows two breaks",scan.Visible&&scan.Breaks==2&&scan.LiveFeeds==0);
+        if(records==1)Check("scan shows one break",scan.Visible&&scan.Breaks==1&&scan.LiveFeeds==1);
+        if(records==2)Check("scan updates while visible",scan.Visible&&scan.Breaks==0&&scan.LiveFeeds==2);
+        for(int i=0;i<6;i++)yield return null; // let the screen treatment fade in
+        yield return new WaitForEndOfFrame();
+        RouteCheck.Capture(null,$"/tmp/aurum-scan-{records}.png");
+        if(records==2){
+            bool saved=DiagnosticScan.ReducedMotion;
+            DiagnosticScan.ReducedMotion=true;
+            yield return null;yield return new WaitForEndOfFrame();
+            Check("reduced motion stills chevrons",scan.ChevronMotion==0);
+            DiagnosticScan.ReducedMotion=saved;
+        }
+        if(records==1)yield break; // stays up through the second read
+        for(int i=0;i<15;i++)yield return null;
+        scan.Set(false);
+    }
+    void CheckScanSounds(){
+        if(!scan)scan=FindFirstObjectByType<DiagnosticScan>();
+        Check("scan sounds once per toggle",scan&&scan.OnSounds==2&&scan.OffSounds==2);
+        if(scan)lines.Add($"SCAN on={scan.OnSounds} off={scan.OffSounds} breaks={scan.Breaks} live={scan.LiveFeeds}");
     }
     // The failing lamp and the stalled motor in the courtyard.
     void CheckNeglect(){

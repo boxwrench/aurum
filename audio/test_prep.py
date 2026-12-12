@@ -9,10 +9,10 @@ import numpy as np
 
 SR = 48000
 PULSE = 2 * np.pi / 2.5
-REQUIRED = ["draw/draw", "draw/stow", "poll_ping", "poll_listen", "lamp_crackle", "motor_stall", "reactor", "relay_body", "relay_boom", "rain_open", "rain_sheltered",
+REQUIRED = ["draw/draw", "draw/stow", "scan_on", "scan_off", "scan_flow", "scan_break", "poll_ping", "poll_listen", "lamp_crackle", "motor_stall", "reactor", "relay_body", "relay_boom", "rain_open", "rain_sheltered",
             "keep", "steam", "lamp", "terminal"]
 BEDS = ["rain_open", "rain_sheltered", "keep", "steam"]
-LOOPS = ["reactor", "relay_body", "lamp", "terminal", "rain_open", "rain_sheltered", "keep", "steam"]
+LOOPS = ["scan_flow", "reactor", "relay_body", "lamp", "terminal", "rain_open", "rain_sheltered", "keep", "steam"]
 
 
 def load(path):

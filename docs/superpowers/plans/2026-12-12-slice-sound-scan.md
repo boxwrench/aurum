@@ -49,6 +49,14 @@
   - Fix: RelayVoice re-aims every scheduled-but-unstarted voice each frame with `SetScheduledStartTime`, from a fresh prediction of the peak's DSP time. It stops 25 ms before a voice starts. This also tightens sync in normal play.
   - The check now asks for a median error under 5 ms over all pulses, and a worst error under 10 ms over "steady" pulses (no frame over 40 ms after the voice's last re-aim). At least 60 % of pulses must be steady. A long frame inside that final window cannot be corrected, so those pulses are counted rather than judged.
   - Result over 5 runs: median 0.06–0.07 ms, steady worst 0.5–5.3 ms, steady 29/29.
+- T3 (names): the class is `DiagnosticScan`, the shaders are `Aurum/DiagnosticFlow` and `Hidden/Aurum/DiagnosticScreen`. The plan said `Scanner`, `ScanFlow` and `ScanScreen`. The updated docs use "scanner" for BX-77's crimson optic and for the runtime's red sweep over the Sovereign monument (`_Scanner` in SovereignLift), so this feature is "diagnostic vision" in code. Sound files and the bus keep `scan_*` and `Bus.Scan`.
+- T3 (interface): the signature is `ScanInput.Next(bool latched,bool held,bool up,float heldFor,out bool latchedOut)`. The plan's `visible` and `down` parameters decided nothing and were dropped. The caller resets `heldFor` on key-down.
+- T3 (look, from the captures): flat 0.12 m traces at 0.02 m could not be seen at the bench camera's grazing angle.
+  - Feeds are now 0.22 m wide, plus an upright band 0.18 m tall. They are laid every 0.5 m, 3 cm above the floor found by a downward ray, and never below 4.5 cm, so they clear the hall's conduit strip.
+  - The ✕ glyph sits 2 m above the station node (0.8 m was inside the station).
+  - The lock ring stands on the lock's face at (0, 2.8, 27), radius 1.1 m, with one notch per feed on that feed's side. On the floor at 25.38 the dais hid it.
+  - Captures are taken 6 frames after `Set(true)`, so the screen treatment has faded in.
+- T3: the docs' "last powered junction" is shown as the ✕ at the station, where power stops in the current hall. Rerouting stays in the handoff.
 
 ---
 

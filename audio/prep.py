@@ -146,6 +146,10 @@ def main(src, out):
     write(out, "poll_ping", peak_to(el.poll_ping(), -6.0))
     write(out, "poll_listen", peak_to(el.poll_listen(), -20.0))
     write(out, "lamp_crackle", peak_to(el.lamp_crackle(), -6.0))
+    write(out, "scan_on", peak_to(el.scan_on(), -8.0))
+    write(out, "scan_off", peak_to(el.scan_off(), -8.0))
+    write(out, "scan_flow", peak_to(el.scan_flow(), -12.0), wav=True)
+    write(out, "scan_break", peak_to(el.scan_break(), -8.0))
 
 
 if __name__ == "__main__":

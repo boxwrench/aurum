@@ -63,6 +63,7 @@ public static class AudioBoot {
             hero.gameObject.AddComponent<Footfalls>();
             Camera.main.gameObject.AddComponent<Poll>();
             new GameObject("Neglect").AddComponent<Neglect>();
+            Camera.main.gameObject.AddComponent<DiagnosticScan>();
             if(Check)Camera.main.gameObject.AddComponent<AudioCheck>().hero=hero.transform;
             Destroy(gameObject);
         }

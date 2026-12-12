@@ -128,3 +128,36 @@ def lamp_crackle(sec=0.25):
     buzz = sum(a * np.sin(2 * np.pi * 100 * k * tt) for k, a in [(1, .5), (2, .35), (3, .25), (5, .12)])
     crackle = (rng.random(len(tt)) < 0.02) * rng.standard_normal(len(tt))
     return buzz * swell * 0.4 + filt(crackle, "highpass", 1500) * swell
+
+
+def sweep(f0, f1, sec):
+    tt = t(sec)
+    freq = f0 * (f1 / f0) ** (tt / sec)
+    phase = 2 * np.pi * np.cumsum(freq) / SR
+    env = np.sin(np.pi * np.clip(tt / sec, 0, 1)) ** 1.5
+    return (np.sin(phase) + 0.3 * np.sin(2 * phase)) * env
+
+
+def scan_on():
+    """Diagnostic vision opens: a soft rising sweep with a faint grain."""
+    return sweep(320, 1450, 0.6) + filt(rng.standard_normal(int(0.6 * SR)), "bandpass", [2000, 6000], 2) * 0.03
+
+
+def scan_off():
+    """Diagnostic vision closes: the sweep falling away."""
+    return sweep(1300, 280, 0.45)
+
+
+def scan_flow(period=2.0):
+    """The tone that travels with power along a live feed: two quiet partials, breathing twice per period."""
+    tt = t(period)
+    tone = np.sin(2 * np.pi * lock(523, period) * tt) + 0.5 * np.sin(2 * np.pi * lock(784, period) * tt)
+    return tone * (0.75 + 0.25 * np.cos(2 * np.pi * 2 / period * tt))
+
+
+def scan_break(sec=0.3):
+    """A dead feed's fault: a short digital stutter, distinct from the lamp's arc."""
+    tt = t(sec)
+    gate = (np.floor(tt * 40) % 3 != 1).astype(float) * np.exp(-tt / 0.12)
+    buzz = np.sign(np.sin(2 * np.pi * 220 * tt)) * 0.3
+    return filt(buzz + rng.standard_normal(len(tt)) * 0.4, "bandpass", [1200, 5000], 2) * gate
