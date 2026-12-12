@@ -65,9 +65,9 @@ public sealed class AudioCheck : MonoBehaviour {
         if(!hero)return;
         if(!voice)voice=FindFirstObjectByType<RelayVoice>();
         float z=hero.position.z;
-        if(!leftSpawn&&Mathf.Abs(z-8)<.05f&&voice)spawnGain=voice.RelayGain;
+        if(!leftSpawn&&Mathf.Abs(z-8)<.35f&&voice)spawnGain=voice.RelayGain;
         if(!feet)feet=FindFirstObjectByType<Footfalls>();
-        if(!leftSpawn&&Mathf.Abs(z-8)<.05f&&scape)spawnShelter=scape.ShelterWeight;
+        if(!leftSpawn&&Mathf.Abs(z-8)<.35f&&scape)spawnShelter=scape.ShelterWeight;
         if(!leftSpawn&&z>8.3f&&spawnGain>=0){leftSpawn=true;leftSpawnAt=Time.time;Mark("leftSpawn");}
         if(leftSpawn&&thresholdAt<0&&z>19.6f){thresholdAt=Time.time;Mark("threshold");}
         if(z>24&&scape)hallShelter=Mathf.Max(hallShelter,scape.ShelterWeight);

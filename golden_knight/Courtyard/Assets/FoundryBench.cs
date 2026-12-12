@@ -56,7 +56,8 @@ public class FoundryBench : MonoBehaviour {
         Teleport(0,-12,180);
         yield return Move(Vector3.forward,70);
         Check("outer wall",transform.position.z< -13&&transform.position.z> -14.5f);
-        foreach(var position in new[]{new Vector3(6.8f,0,-3),new Vector3(1.45f,0,0),new Vector3(0,0,-13.5f)}){
+        foreach(var position in new[]{new Vector3(6.8f,0,-3),new Vector3(1.45f,0,0),new Vector3(0,0,-13.5f),
+                new Vector3(-.94f,0,13.5f),new Vector3(.94f,0,13.5f)}){
             Teleport(position.x,position.z,0);
             float min=4,max=0;int blocked=0;
             for(int i=0;i<72;i++){
@@ -167,7 +168,11 @@ public class FoundryBench : MonoBehaviour {
     }
     IEnumerator RelayRoute(){
         var signal=FindFirstObjectByType<RelaySignal>();
-        Teleport(0,8,0);
+        bool westFirst=Array.IndexOf(Environment.GetCommandLineArgs(),"-westFirst")>=0;
+        Debug.Log("RELAY_ORDER "+(westFirst?"west-east":"east-west"));
+        Check("fresh scene",signal&&signal.Records==0&&!signal.Linked&&transform.position.z< -9);
+        yield return Move(Vector3.forward,282);
+        Check("spawn to approach",Mathf.Abs(transform.position.z-8)<.35f);
         for(int i=0;i<8;i++)yield return End;
         Check("dormant relay",signal&&signal.Response<.01f);
         RouteCheck.Capture(null,"/tmp/aurum04-approach.png");
@@ -185,17 +190,32 @@ public class FoundryBench : MonoBehaviour {
         signal.Read();
         Check("lock needs both records",!signal.Linked);
         yield return WalkTo(0,20.7f);
-        for(int i=1;i>=0;i--){
+        int expected=0;
+        foreach(int i in westFirst?new[]{0,1}:new[]{1,0}){
             yield return WalkTo(RelaySignal.Node(i).x*.8f,20.7f);
-            signal.Read();signal.Read();
-            Check("record "+i,signal.Records==(i==1?2:3));
+            signal.Read();
+            expected|=1<<i;
+            Check("record "+i,signal.Records==expected);
+            yield return null;
+            signal.Read();
+            Check("repeat "+i,signal.Records==expected&&!signal.Linked);
             for(int j=0;j<45;j++)yield return End;
             RouteCheck.Capture(null,"/tmp/aurum04-node"+i+".png");
+            if(expected!=3){
+                yield return WalkTo(0,20.7f);
+                yield return WalkTo(0,25);
+                signal.Read();
+                Check("one record rejected",!signal.Linked&&signal.Records==expected);
+                yield return WalkTo(0,20.7f);
+            }
         }
         yield return WalkTo(0,20.7f);
         yield return WalkTo(0,25);
         signal.Read();
         Check("path open",signal.Linked);
+        yield return null;
+        signal.Read();
+        Check("repeat activation",signal.Linked&&signal.Records==3);
         for(int i=0;i<75;i++)yield return End;
         RouteCheck.Capture(null,"/tmp/aurum04-linked.png");
         for(int i=0;i<133;i++)yield return End;
@@ -262,7 +282,7 @@ public class FoundryBench : MonoBehaviour {
             yield break;
         }
         Debug.Log($"PACE_DEVICE {SystemInfo.graphicsDeviceName} {Screen.width}x{Screen.height} vsync={QualitySettings.vSyncCount}");
-        foreach(float z in new[]{-10f,0f,8f}){
+        IEnumerator Sample(string name,float z){
             Teleport(0,z,0);
             for(int i=0;i<30;i++)yield return End;
             var frames=new double[180];
@@ -274,14 +294,34 @@ public class FoundryBench : MonoBehaviour {
                 previous=now;
             }
             Array.Sort(frames);
-            Debug.Log(FormattableString.Invariant($"PACE_MS z={z} median={.5*(frames[89]+frames[90]):F3} p95={frames[170]:F3} max={frames[179]:F3} over25={frames.Count(t=>t>25)}"));
-            RouteCheck.Capture(null,$"/tmp/aurum-pace-{z}.png");
+            Debug.Log(FormattableString.Invariant($"PACE_MS view={name} z={z} median={.5*(frames[89]+frames[90]):F3} p95={frames[170]:F3} max={frames[179]:F3} over25={frames.Count(t=>t>25)}"));
+            RouteCheck.Capture(null,$"/tmp/aurum-pace-{Screen.height}-{name}.png");
         }
+        yield return Sample("spawn",-10);
+        yield return Sample("columns",0);
+        yield return Sample("arch",8);
         input=Vector3.forward;
         float deadline=Time.unscaledTime+4;
         while(transform.position.z<9 && Time.unscaledTime<deadline)yield return null;
         input=Vector3.zero;
         Check("real time gate approach",transform.position.z>=9);
+        yield return new WaitForSecondsRealtime(1);
+        var signal=FindFirstObjectByType<RelaySignal>();
+        Check("unlinked baseline",signal&&signal.Records==0&&!signal.Linked);
+        yield return Sample("hall",19.7f);
+        yield return Sample("dais",25);
+        foreach(int i in new[]{0,1}){
+            Teleport(RelaySignal.Node(i).x,20.7f,0);
+            signal.Read();
+            yield return new WaitForSecondsRealtime(1.5f);
+        }
+        Teleport(0,25,0);
+        signal.Read();
+        Check("linked benchmark",signal.Linked);
+        // Wait through the opening, reply and rotating sectors before timing.
+        yield return new WaitForSecondsRealtime(12);
+        yield return Sample("dais-linked",25);
+        yield return Sample("hall-linked",19.7f);
     }
     IEnumerator Start(){
         if(!Pace)Time.captureFramerate=30;

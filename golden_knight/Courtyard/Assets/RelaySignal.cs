@@ -26,9 +26,9 @@ public sealed class RelaySignal : MonoBehaviour {
   int near=Nearby();
   if(near<0||Linked)return;
   if(near==2){
-   if(Records!=3){Say("Two feeds reach this lock. I need the record from both.");return;}
+   if(Records!=3){Say("Two records feed this lock. I need both.");return;}
    Linked=true;activation=Time.time;
-   Say("I cannot send them the Citadel. I can send them what we learned.");
+   Say("Earth, our line failed. I am sending the fault we missed.");
   }else{
    Records|=1<<near;
    Say(near==0?"I called every Keep on the line. Only my own signal returned."
@@ -69,9 +69,9 @@ public sealed class RelaySignal : MonoBehaviour {
   int near=Nearby();
   string task=Linked?"PATH OPEN  /  EARTH.21C":
     outside?"Pass through the arch":Records==3?"Approach the central lock":Records==0?"Read both amber stations":
-    Records==1?"Read the eastern station":"Read the western station";
+    "Read the amber station";
   if(near>=0&&!Linked)
-   task=near==2?(Records==3?"[F] Open temporal path":"Lock sealed. Read records."):
+   task=near==2?(Records==3?"[F] Open temporal path":Records==0?"Find the amber stations.":"One amber station left."):
     ((Records&(1<<near))!=0?task:(near==0?"[F] Read west record":"[F] Read east record"));
   Phosphor.Status("AEGIS://04   SYS.REC   ["+(Records==3?2:Records==0?0:1)+"/2]",task);
   if(Time.time<until||reply)

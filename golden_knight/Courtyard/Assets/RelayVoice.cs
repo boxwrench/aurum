@@ -26,7 +26,7 @@ public sealed class RelayVoice : MonoBehaviour {
     double offset=double.NegativeInfinity,offsetAt;
     const float ReplyDelay=5.5f,ReplyLength=6f; // RelaySignal shows the reply 5.5 s after opening, for 6 s
     AudioClip clack,grind,data;
-    AudioSource lockGrind,reply;
+    AudioSource opening,lockGrind,reply;
     readonly AudioSource[] station=new AudioSource[2];
     readonly float[] stationEnds=new float[2];
     int seenRecords;
@@ -68,7 +68,10 @@ public sealed class RelayVoice : MonoBehaviour {
             station[i]=Source("Station "+i,"terminal",place,RelaySignal.Node(i)+Vector3.up*1.1f,1,1,12);
             station[i].loop=true;
         }
-        lockGrind=Source("Lock grind","draw/stow",place,HexLock,.9f,3,40);
+        // The listener trails the avatar by 3.9 m. Keep the opening at full level
+        // from the console, independently of booms already queued on the DSP clock.
+        opening=Source("Lock release","relay_boom",place,HexLock,.85f,7.5f,80);
+        lockGrind=Source("Lock grind","draw/stow",place,HexLock,.9f,6.5f,40);
         lockGrind.pitch=.7f; // the sectors are heavy; the switch grind an octave-ish down
         reply=Source("Reply","terminal",place,Terminal,.25f,2,30);
     }
@@ -90,8 +93,8 @@ public sealed class RelayVoice : MonoBehaviour {
             }
         if(signal.Linked&&!seenLinked){
             seenLinked=true;OpenSounds++;OpenedAt=Time.time;
-            boom.PlayOneShot(boom.clip,1);
-            lockGrind.Play();
+            opening.PlayOneShot(opening.clip,1.45f);
+            lockGrind.PlayOneShot(lockGrind.clip,1.3f);
             replyAt=Time.time+ReplyDelay;
         }
         if(replyAt>0&&Time.time>=replyAt){

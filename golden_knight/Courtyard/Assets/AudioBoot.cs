@@ -7,6 +7,7 @@ public static class AudioBoot {
     public static readonly bool Check=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-aurumAudio")>=0;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin(){
+        AudioListener.volume=.65f; // Leave headroom for overlapping steps, station reads and lock impacts.
         // Test runs keep going behind other windows; a player that loses focus otherwise stops updating.
         if(Check)Application.runInBackground=true;
         var runner=new GameObject("Audio boot").AddComponent<Runner>();
