@@ -49,7 +49,47 @@ public sealed class AudioCheck : MonoBehaviour {
         recorder=child.AddComponent<AudioRecorder>();
         scape=FindFirstObjectByType<Soundscape>();
         dspStart=AudioSettings.dspTime;gameStart=Time.timeAsDouble;
+        SelfTest();
         if(!FoundryBench.Testing)StartCoroutine(Idle());
+    }
+    // Decision logic that needs no scene: restored progress must stay silent.
+    void SelfTest(){
+        var latch=new CueLatch();
+        Check("cue latch adopts restore",latch.Observe(3,true)==(0,false)&&latch.Observe(3,true)==(0,false));
+        latch=new CueLatch();
+        Check("cue latch partial restore",latch.Observe(1,false)==(0,false)&&latch.Observe(3,false)==(2,false)
+            &&latch.Observe(3,true)==(0,true)&&latch.Observe(3,true)==(0,false));
+    }
+    // Sources the runtime owner creates (SovereignLift's latch on the hero and winch on the counterweight).
+    // They join a bus when the runtime calls AudioLevels.Tag; see docs/handoff-scan.md. A new untagged source fails.
+    static readonly string[] RuntimeSources={"Aurum","Counterweight"};
+    // A bus at zero silences exactly its own sources, loops and one-shots alike, and tests never save levels.
+    IEnumerator LevelTest(){
+        yield return new WaitForSeconds(1);
+        int saved=PlayerPrefs.GetInt("Aurum.Level.Signal",-1);
+        var all=FindObjectsByType<LeveledSource>(FindObjectsSortMode.None);
+        // Volumes are applied in LateUpdate; compare after it has run.
+        AudioLevels.Set(Bus.Signal,0);
+        yield return null;yield return new WaitForEndOfFrame();
+        bool signalSilent=true,signalCount=false;float world=0;
+        foreach(var l in all){
+            if(!l)continue;
+            var src=l.GetComponent<AudioSource>();
+            if(l.bus==Bus.Signal){signalCount=true;signalSilent&=src.volume==0;}
+            if(l.bus==Bus.World)world+=src.volume;
+        }
+        AudioLevels.Set(Bus.Signal,1);
+        yield return null;yield return new WaitForEndOfFrame();
+        bool restored=true;
+        foreach(var l in all)if(l&&l.bus==Bus.Signal)restored&=Mathf.Approximately(l.GetComponent<AudioSource>().volume,l.Base);
+        Check("levels silence bus",signalCount&&signalSilent&&world>0&&restored);
+        if(!(signalCount&&signalSilent&&world>0&&restored))lines.Add($"LEVELS signal={signalCount} silent={signalSilent} world={world:F2} restored={restored}");
+        Check("levels not persisted in tests",PlayerPrefs.GetInt("Aurum.Level.Signal",-1)==saved);
+        var untagged=new List<string>();
+        foreach(var src in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+            if(!src.GetComponent<LeveledSource>()&&src.name!="Test ears"&&src.gameObject!=Camera.main.gameObject&&System.Array.IndexOf(RuntimeSources,src.name)<0)untagged.Add(src.name);
+        Check("every source has a bus",untagged.Count==0);
+        if(untagged.Count>0)lines.Add("UNTAGGED "+string.Join(", ",untagged));
     }
     IEnumerator Idle(){
         yield return new WaitForSeconds(1);
@@ -78,7 +118,7 @@ public sealed class AudioCheck : MonoBehaviour {
         if(signal&&voice){
             if(signal.Records!=lastRecords){recordEvents+=System.Convert.ToString(signal.Records&~lastRecords,2).Replace("0","").Length;lastRecords=signal.Records;}
             if(!signal.Linked)opensBeforeLink=voice.OpenSounds;
-            if(signal.Linked&&linkedSeen<0){linkedSeen=Time.time;readsAtLink=voice.ReadSounds;Mark("linked");}
+            if(signal.Linked&&linkedSeen<0){linkedSeen=Time.time;readsAtLink=voice.ReadSounds;Mark("linked");StartCoroutine(LevelTest());}
         }
     }
     void Watch(string message,string stack,LogType type){

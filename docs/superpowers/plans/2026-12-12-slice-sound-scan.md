@@ -32,12 +32,16 @@
 
 | Task | Status | Evidence |
 | --- | --- | --- |
-| 1 Levels and cue latch | todo | |
+| 1 Levels and cue latch | **done** | `audio/check.sh`: `cue latch adopts restore`, `cue latch partial restore`, `levels silence bus`, `levels not persisted in tests`, `every source has a bus` all True. `AUDIO_FAILURES 0` (idle and route), `FOUNDRY_FAILURES 0`. |
 | 2 Poll and neglected machinery | todo | |
 | 3 Diagnostic vision prototype | todo | |
 | 4 Docs, handoff, recording | todo | |
 
-**Rulings:** none yet.
+**Rulings:**
+- T1: no `LeveledSource.OneShot`. `PlayOneShot` output is already scaled by the source volume, which `LeveledSource` sets to `Base × Level` every LateUpdate, so one-shots follow the bus live, even mid-sound.
+- T1: runtime-owned sources stay untagged. SovereignLift (runtime WIP) creates sources on `Aurum` and `Counterweight`. Wrapping them from outside would overwrite the runtime's own volume writes. AudioCheck allows those two names and fails on any other untagged source, listing it as `UNTAGGED`. The handoff note asks the runtime to call `AudioLevels.Tag(source, Bus.World, volume)`.
+- T1: the level test compares volumes after `WaitForEndOfFrame`, because volumes are applied in LateUpdate. A coroutine resuming after `yield return null` saw last frame's volume against this frame's Base.
+- T1 (observed): the route now runs 77 s with the runtime's new content, and the worst pulse error is 7.2 ms (limit 10). This is the bench's frame-counted clock under hitches (see the audio plan's T5 note). Watch it.
 
 ---
 
@@ -54,21 +58,21 @@
   - `public sealed class LeveledSource:MonoBehaviour{ public Bus bus; public float Base; public void OneShot(AudioClip c,float scale); }`. `LateUpdate` sets `volume=Base*Level(bus)`, and `OneShot` scales by `Level(bus)`.
   - `public sealed class CueLatch{ public bool Seen; public int Records; public bool Linked; public (int freshRecords,bool opened) Observe(int records,bool linked); }`. The first call adopts state and returns `(0,false)`. Later calls return the newly set bits and whether `Linked` went false → true.
 
-- [ ] **Step 1: Write the failing assertions in AudioCheck** as a self-test that runs at `Start` in both the idle run and the route run:
+- [x] **Step 1: Write the failing assertions in AudioCheck** as a self-test that runs at `Start` in both the idle run and the route run:
   - `cue latch adopts restore`: `new CueLatch().Observe(3,true)` returns `(0,false)`.
   - `cue latch partial restore`: Observe(1,false) → (0,false), then Observe(3,false) → (2,false), then Observe(3,true) → (0,true), then Observe(3,true) → (0,false).
   - `levels silence bus`: on the route, 1 s after the opening, `Set(Signal,0)`. On the next frame every `LeveledSource` with bus Signal has `volume==0`, and the World sources' summed volume is > 0. Then `Set(Signal,1)`, and on the next frame every Signal source has `volume==Base`.
   - `every source has a bus`: every `AudioSource` in the scene has a `LeveledSource`, except objects named `Test ears` and those on the `Main Camera` object (runtime-owned).
   - `levels not persisted in tests`: `PlayerPrefs.GetInt("Aurum.Level.Signal",-1)` is the same before and after the Set calls.
-- [ ] **Step 2: Run** `audio/check.sh`. Expected: build fails with `error CS0246` (CueLatch, AudioLevels missing). This counts as RED here: the types do not exist.
-- [ ] **Step 3: Implement** `AudioLevels`, `LeveledSource` and `CueLatch`. Route every source through them:
+- [x] **Step 2: Run** `audio/check.sh`. Expected: build fails with `error CS0246` (CueLatch, AudioLevels missing). This counts as RED here: the types do not exist.
+- [x] **Step 3: Implement** `AudioLevels`, `LeveledSource` and `CueLatch`. Route every source through them:
   - Soundscape beds, rain, emitters and pipes → World.
   - Footfalls pool → Steps.
   - RelayVoice reactor, relay, boom, stations, opening, grind, reply and terminal → Signal.
 
   Scripts that set `volume` each frame set `Base` instead. One-shots use `LeveledSource.OneShot`. RelayVoice.Story uses a `CueLatch`, so the first sight of RelaySignal is silent.
-- [ ] **Step 4: Run** `audio/check.sh`. Expected: all five new asserts True, plus `AUDIO_FAILURES 0` (idle and route) and `FOUNDRY_FAILURES 0`.
-- [ ] **Step 5: Update the Progress table and rulings in this plan, then commit** with the message "Route audio through four level buses and keep story cues silent on restore".
+- [x] **Step 4: Run** `audio/check.sh`. Expected: all five new asserts True, plus `AUDIO_FAILURES 0` (idle and route) and `FOUNDRY_FAILURES 0`.
+- [x] **Step 5: Update the Progress table and rulings in this plan, then commit** with the message "Route audio through four level buses and keep story cues silent on restore".
 
 ### Task 2: Opening poll and neglected machinery
 

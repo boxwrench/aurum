@@ -41,6 +41,7 @@ public sealed class Footfalls : MonoBehaviour {
             s.transform.SetParent(transform,false);
             s.playOnAwake=false;s.spatialBlend=1;s.rolloffMode=AudioRolloffMode.Logarithmic;
             s.minDistance=4;s.maxDistance=40;s.dopplerLevel=0; // mass carries: full weight out to the camera
+            AudioLevels.Tag(s,Bus.Steps,1);
             pool[i]=s;
         }
         lastYaw=transform.eulerAngles.y;

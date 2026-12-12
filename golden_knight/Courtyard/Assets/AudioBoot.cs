@@ -10,7 +10,7 @@ public static class AudioBoot {
     static int level;
     static bool muted;
     static float visibleUntil;
-    static bool Automated=>Check||FoundryBench.Testing||RouteCheck.Active;
+    public static bool Automated=>Check||FoundryBench.Testing||RouteCheck.Active;
     static void Apply()=>AudioListener.volume=muted?0:Ceiling*level/100f;
     public static void Adjust(int steps,bool toggle){
         level=Mathf.Clamp(level+steps*5,0,100);
@@ -39,6 +39,7 @@ public static class AudioBoot {
         muted=!Automated&&PlayerPrefs.GetInt(MuteKey,0)!=0;
         visibleUntil=0;
         Apply();
+        AudioLevels.Load();
         // Test runs keep going behind other windows; a player that loses focus otherwise stops updating.
         if(Check)Application.runInBackground=true;
         var runner=new GameObject("Audio boot").AddComponent<Runner>();

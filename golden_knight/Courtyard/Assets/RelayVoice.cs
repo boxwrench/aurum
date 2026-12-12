@@ -29,8 +29,9 @@ public sealed class RelayVoice : MonoBehaviour {
     AudioSource opening,lockGrind,reply;
     readonly AudioSource[] station=new AudioSource[2];
     readonly float[] stationEnds=new float[2];
-    int seenRecords;
-    bool seenLinked;
+    readonly CueLatch latch=new CueLatch();
+    LeveledSource terminalLevel,replyLevel;
+    readonly LeveledSource[] relayLevel=new LeveledSource[2],stationLevel=new LeveledSource[2];
     float replyAt=-1;
 
     // AudioSettings.dspTime only advances once per mix buffer (20 ms here), so a single reading can be a
@@ -49,24 +50,28 @@ public sealed class RelayVoice : MonoBehaviour {
         if(!s.clip)Debug.LogError("Missing audio clip Audio/"+clip);
         s.playOnAwake=false;s.spatialBlend=blend;s.rolloffMode=AudioRolloffMode.Logarithmic;
         s.minDistance=min;s.maxDistance=max;s.dopplerLevel=0;
+        AudioLevels.Tag(s,Bus.Signal,1);
         return s;
     }
     void Start(){
         var place=new GameObject("Relay voice").transform;
         for(int i=0;i<2;i++){
             reactor[i]=Source("Reactor "+i,"reactor",hero,hero.position+Vector3.up*1.4f,.3f,2,30);
-            reactor[i].volume=.35f; // felt under the footfalls, not over them
+            reactor[i].GetComponent<LeveledSource>().Base=.35f; // felt under the footfalls, not over them
             relay[i]=Source("Relay "+i,"relay_body",place,HexLock,.85f,4,60);
+            relayLevel[i]=relay[i].GetComponent<LeveledSource>();
         }
         boom=Source("Relay boom","relay_boom",place,HexLock,.85f,5,80);
         terminal=Source("Terminal","terminal",place,Terminal,1,1,10);
-        terminal.loop=true;terminal.volume=0;terminal.Play();
+        terminalLevel=terminal.GetComponent<LeveledSource>();
+        terminal.loop=true;terminalLevel.Base=0;terminal.Play();
         clack=Resources.Load<AudioClip>("Audio/draw/draw");
         grind=Resources.Load<AudioClip>("Audio/draw/stow");
         data=terminal.clip;
         for(int i=0;i<2;i++){
             station[i]=Source("Station "+i,"terminal",place,RelaySignal.Node(i)+Vector3.up*1.1f,1,1,12);
             station[i].loop=true;
+            stationLevel[i]=station[i].GetComponent<LeveledSource>();
         }
         // The listener trails the avatar by 3.9 m. Keep the opening at full level
         // from the console, independently of booms already queued on the DSP clock.
@@ -74,37 +79,37 @@ public sealed class RelayVoice : MonoBehaviour {
         lockGrind=Source("Lock grind","draw/stow",place,HexLock,.9f,6.5f,40);
         lockGrind.pitch=.7f; // the sectors are heavy; the switch grind an octave-ish down
         reply=Source("Reply","terminal",place,Terminal,.25f,2,30);
+        replyLevel=reply.GetComponent<LeveledSource>();
     }
     void Story(){
-        int fresh=signal.Records&~seenRecords;
-        seenRecords|=signal.Records;
+        var (fresh,opened)=latch.Observe(signal.Records,signal.Linked);
         for(int i=0;i<2;i++){
             if((fresh&(1<<i))==0)continue;
             ReadSounds++;
             station[i].PlayOneShot(clack,1);
-            station[i].volume=.7f;station[i].time=UnityEngine.Random.Range(0,data.length*.8f);station[i].Play();
+            stationLevel[i].Base=.7f;station[i].time=UnityEngine.Random.Range(0,data.length*.8f);station[i].Play();
             stationEnds[i]=Time.time+1.6f;
         }
         for(int i=0;i<2;i++)
             if(station[i].isPlaying&&stationEnds[i]>0){
                 float left=stationEnds[i]-Time.time;
-                station[i].volume=.7f*Mathf.Clamp01(left/.3f);
+                stationLevel[i].Base=.7f*Mathf.Clamp01(left/.3f);
                 if(left<=0){station[i].Stop();stationEnds[i]=0;}
             }
-        if(signal.Linked&&!seenLinked){
-            seenLinked=true;OpenSounds++;OpenedAt=Time.time;
+        if(opened){
+            OpenSounds++;OpenedAt=Time.time;
             opening.PlayOneShot(opening.clip,1.45f);
             lockGrind.PlayOneShot(lockGrind.clip,1.3f);
             replyAt=Time.time+ReplyDelay;
         }
         if(replyAt>0&&Time.time>=replyAt){
             ReplySounds++;RepliedAt=Time.time;replyAt=-1;
-            reply.volume=.9f;reply.time=0;reply.Play();
+            replyLevel.Base=.9f;reply.time=0;reply.Play();
             boom.PlayOneShot(boom.clip,.5f);
         }
         if(RepliedAt>0&&reply.isPlaying){
             float left=RepliedAt+ReplyLength-Time.time;
-            reply.volume=.9f*Mathf.Clamp01(left);
+            replyLevel.Base=.9f*Mathf.Clamp01(left);
             if(left<=0)reply.Stop();
         }
     }
@@ -118,13 +123,13 @@ public sealed class RelayVoice : MonoBehaviour {
         float surge=linked&&OpenedAt>=0?.5f*Mathf.Exp(-2*(Time.time-OpenedAt)):0;
         RelayGain+=(Mathf.Min(1,floor+(1-floor)*response+surge)-RelayGain)*(1-Mathf.Exp(-dt/.5f));
         if(signal)Story();
-        foreach(var s in relay)s.volume=RelayGain;
+        foreach(var l in relayLevel)l.Base=RelayGain;
         // The relay wakes once as BX-77 approaches; it can wake again after he has left it at rest.
         if(!awake&&response>.05f){awake=true;boomPending=true;}
         if(awake&&response<.01f)awake=false;
         float termTarget=response>.9f?.8f:0;
-        terminal.volume=Mathf.MoveTowards(terminal.volume,termTarget,dt*.8f/1.5f);
-        TerminalPeak=Mathf.Max(TerminalPeak,terminal.volume);
+        terminalLevel.Base=Mathf.MoveTowards(terminalLevel.Base,termTarget,dt*.8f/1.5f);
+        TerminalPeak=Mathf.Max(TerminalPeak,terminalLevel.Base);
 
         double dspNow=DspNow();
         double now=Time.timeAsDouble,peak=Math.Ceiling(now/Period)*Period;
