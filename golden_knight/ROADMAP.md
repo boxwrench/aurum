@@ -10,9 +10,9 @@
 | [Player and camera](Courtyard/README.md) | Unity Play Mode movement check and Linux automated route passed. | The route tests forward motion, foot displacement, height and camera position. |
 | [Foundry rain pass](Rain.png) | [Gate](RainGate.png) and [orbit](RainOrbit.png) captures show wet plates, procedural architecture and weather. | Captured on software rendering. See the Lore v3 measurements below. |
 
-Local release files are `Aurum-c64d8ae-Linux.tar.gz` and `Courtyard-c64d8ae-source.zip`. The older `Aurum-Linux.tar.gz` contains the blockout. Source checkouts can omit these archives.
+Local release files are `Aurum-0b30e79-Linux.tar.gz` and `Courtyard-0b30e79-source.zip`. The older `Aurum-Linux.tar.gz` contains the blockout. Source checkouts can omit these archives.
 
-[Candidate validation](validation/README.md) covers the automated route, R9700 offscreen timings, four camera angles, audio signal and clean build. Remaining checks include hands-on movement, listening, and windowed Radeon frame times at all three stations.
+[Candidate validation](validation/README.md) covers the automated route, R9700 offscreen timings, four camera angles, audio signal and clean build. Windowed 1080p and 1440p frame intervals are recorded for all three stations. Hands-on movement and listening remain open.
 
 ## Next milestone · Validate the first playable
 

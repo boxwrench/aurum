@@ -19,7 +19,7 @@ python3 tools/check_aurum.py
 
 For an existing clone, run `git lfs pull` before opening Unity. GitHub Actions checks the LFS objects and source handoff on pushes to main and on pull requests.
 
-- **Play on Linux x86-64.** Extract the complete `golden_knight/Aurum-c64d8ae-Linux.tar.gz` release and run `./Aurum-c64d8ae/Aurum.x86_64` from the extraction directory. If the archive is absent, [build the player](docs/development.md).
+- **Play on Linux x86-64.** Extract the complete `golden_knight/Aurum-0b30e79-Linux.tar.gz` release and run `./Aurum-0b30e79/Aurum.x86_64` from the extraction directory. If the archive is absent, [build the player](docs/development.md).
 - **Edit the game.** Open [Courtyard](golden_knight/Courtyard/README.md) with Unity **6000.0.85f2**. Load `Assets/Foundry.unity` and press Play. The knight and buildings appear at runtime.
 - **Edit Boxwrench.** Start with [V7 in Blender](golden_knight/v7/README.md). Keep V6 available for the import comparison.
 

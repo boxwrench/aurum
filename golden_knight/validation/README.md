@@ -1,6 +1,6 @@
 # Foundry validation · 12 December 2026
 
-**Candidate c64d8ae** passed the automated movement and camera route in the extracted Linux build. The rain sound passed a signal check. Manual play, listening and hardware window presentation remain open.
+**Candidate c64d8ae** passed the automated movement and camera route in the extracted Linux build. The rain sound passed a signal check. Windowed Vulkan passed after the host upgrade repair. Manual play and listening remain open.
 
 ## Release provenance
 
@@ -29,6 +29,25 @@ The extended route reached the gate, reversed to spawn, hit and rounded a column
 
 Removing planar reflections reduced median cost by 0.109–0.157 ms and lost the reflected arches and lamp streaks. Rain and steam differences were smaller and varied in sign. Keep all three effects for now. Repeat on a presentation-capable desktop before selecting quality tiers.
 
-The desktop available for this test lacks DRI3. Windowed checks used llvmpipe. The Radeon offscreen run used distribution libdrm libraries only for the player process. No host libraries or system settings changed.
+The desktop available for the original test lacks DRI3. Windowed checks used llvmpipe. The Radeon offscreen run used distribution libdrm libraries only for the player process. No host libraries or system settings changed.
 
 The extracted build passed the offscreen Vulkan smoke check. A separate windowed OpenGL retry on llvmpipe timed out after 75 seconds before logging the first pose. Repeat the windowed smoke check after restoring desktop acceleration.
+
+## After the reboot
+
+On kernel 7.0.0-48 with Ubuntu libdrm 2.4.134, the extracted candidate opened a 1280 × 720 Vulkan swapchain on the R9700 without a process override. Focus the game window during automation. The smoke route passed after focus and all 12 benchmark image checks passed.
+
+The windowed benchmark still renders to a 2560 × 1440 texture. Full effects took 1.444 / 2.360 ms at spawn, 1.429 / 2.297 ms at center and 1.338 / 1.415 ms at the gate (median / p95). These samples measure render work with readback. Displayed frame pacing remains unmeasured.
+
+## Candidate 0b30e79 · live window
+
+Same Unity version, R9700 Vulkan, 60 Hz with vsync enabled. The extracted player passed the smoke route. The automated traversal and audio signal checks passed. The [four angles at both aspect ratios](radeon.jpg) show a clear silhouette against the dark rear wall and a visible HUD in the front and rear views. Manual controls and listening still need review.
+
+[Station captures](window.jpg) and [test output](window.txt) cover 180 end-of-frame intervals per station after 30 warmups. Values are median / p95 in milliseconds.
+
+| Window | Spawn | Center | Gate |
+| --- | ---: | ---: | ---: |
+| 1920 × 1080 | 16.661 / 16.795 | 16.676 / 16.818 | 16.673 / 16.816 |
+| 2560 × 1440 | 16.658 / 16.797 | 16.662 / 16.796 | 16.663 / 16.806 |
+
+No sample exceeded 25 ms. The slowest was 23.905 ms at center. These short, stationary samples include vsync waiting and cannot detect every compositor drop or traversal hitch. Both real-time gate approaches passed. Check the [archive hashes](0b30e79.sha256) from golden_knight with `sha256sum -c validation/0b30e79.sha256`.

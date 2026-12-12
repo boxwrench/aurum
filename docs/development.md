@@ -79,3 +79,14 @@ Run these separately from the extracted player directory. Each writes a log. The
 ```
 
 Check the renderer in the log before reporting hardware results. For the [December measurements](../golden_knight/validation/README.md), the test host required a process-local prefix on the benchmark command, `LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libdrm.so.2:/usr/lib/x86_64-linux-gnu/libdrm_amdgpu.so.1`. Leave it off on a working host. Repeat the route in a live window for presentation timing and listen through a rain loop boundary.
+
+## Live window timing
+
+Run the extracted player with a visible window on the test monitor.
+
+```sh
+./Aurum.x86_64 -force-vulkan -screen-fullscreen 0 -screen-width 2560 -screen-height 1440 -aurumPace -logFile pace.log
+grep -E 'PACE_|ASSERT|FOUNDRY_FAILURES' pace.log
+```
+
+Verify the actual resolution, GPU and vsync setting in PACE_DEVICE. Leave the window visible. Automated modes continue when focus changes. At each station the test skips 30 frames and times 180 consecutive end-of-frame intervals with the normal HUD and simulation clock. Screenshots follow sampling. The final check runs toward the gate. Require three PACE_MS lines and FOUNDRY_FAILURES 0. Compare p95 and intervals longer than 25 ms at 60 Hz. These are application timings, not physical monitor scans.
