@@ -7,7 +7,7 @@ Shader "Foundry/LoreCel"{
   _Metal("Metal",Float)=0
   _Cloth("Weave",Float)=0
  }
- SubShader{Pass{Cull Off
+ SubShader{Tags{"RenderType"="Opaque"} Pass{Cull Off
  CGPROGRAM
  #pragma vertex vert
  #pragma fragment frag
@@ -29,12 +29,19 @@ Shader "Foundry/LoreCel"{
   float3 key=normalize(float3(.12,1,.19));
   float lum=saturate(dot(n,key))*.82;
   float3 pigment=_Color.rgb;
+  float facet=1;
   if(_Architecture>.5){
    float3 d=float3(abs(i.p.x)-3.55,i.p.y-2.26,i.p.z+1.15);
    float3 e=float3(abs(i.p.x)-6,i.p.y-2.26,i.p.z+7.1);
    float3 f=float3(abs(i.p.x)-2.6,i.p.y-2.55,i.p.z-10);
    float lamps=.35/(.65+min(dot(d,d),min(dot(e,e),dot(f,f))));
-   lum=lum*.43+lamps+.11*saturate(dot(n,normalize(float3(-1,0,-.4))));
+   // Bands come only from smooth fields (lamp pools), so ribbed facets cannot tear them.
+   // Facet direction shades continuously after banding.
+   lum=.13+lamps;
+   // Punch: three flat tones per facet (each rib is one normal, so steps stay clean).
+   float side=saturate(dot(n,normalize(float3(.55,.3,-.78))))+.1*saturate(dot(n,key));
+   facet=lerp(.14,.52,band(side,.28));
+   facet=lerp(facet,1.2,band(side,.7));
    pigment+=lamps*float3(.32,.1,.012);
   }else{
    // Soft overhead pool follows the moving knight. The bands stay sharp in motion.
@@ -44,7 +51,7 @@ Shader "Foundry/LoreCel"{
   }
   float3 light=lerp(float3(.022,.026,.034),float3(.28,.32,.39),band(lum,.10));
   light=lerp(light,float3(.90,.95,1),band(lum,.401));
-  float3 col=pigment*light;
+  float3 col=pigment*light*facet;
   if(_Architecture<.5){
    float spec=pow(saturate(dot(r,key)),8);
    spec=max(spec,pow(saturate(dot(r,normalize(float3(-.9,.42,-.36)))),15));

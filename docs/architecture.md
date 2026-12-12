@@ -10,6 +10,7 @@ golden_knight/                 Blender character source, generated exports, Unit
   Courtyard/                   Unity scene, runtime scripts, resources, editor/build helpers
 avatar/                        image/model iterations, reference material, sprite-stack workflow
 tools/                         Blender and mesh/image helper scripts
+lookdev/                       shader and lighting studies, Blender targets and Unity captures
 native/, node_modules/         local CLI tools and installed JS packages
 lore/                          visual reference sheets
 docs/                          repository architecture and decisions
@@ -53,8 +54,8 @@ All paths below start at [Courtyard/Assets](../golden_knight/Courtyard/Assets/).
 | `Courtyard.cs` | Character setup, material mapping, input, in-place clip mixing and movement | Keep movement speeds aligned with the gait. The camera follows in LateUpdate and checks layer 8 for obstructions. |
 | `Yard.cs` | Architecture, collision, lights and material batches | Camera blockers belong to layer 8. Combined visual meshes and colliders are separate. Check both when moving a pillar. |
 | `Storm.cs` | Rain, synthesized audio and a 480 × 270 reflection camera | Runs after the follow camera. The mirror excludes layer 9 to avoid reflecting the floor and rain. |
-| `LorePalette.cs` | Switches character and set materials, wet floor, ink and glow at runtime | Preserve the Rain fallback and compare the two modes at the same camera position. |
-| `Resources/*.shader` | Wet floor, patina, vapor and rain | Keep resource names synchronized with runtime lookups. Patina uses fixed lamp positions. |
+| `LorePalette.cs` | Switches character and set materials, wet floor, ink and glow at runtime. Enables the camera depth-normals texture for ink. | Preserve the Rain fallback and compare the two modes at the same camera position. |
+| `Resources/*.shader` | Wet floor, patina, vapor, rain and the Lore cel, plates and glow passes | Keep resource names synchronized with runtime lookups. Patina and LoreCel use fixed lamp positions. Opaque shaders need `RenderType=Opaque` to receive ink. See [look development](../lookdev/README.md). |
 | `Editor/LocalBuild.cs` and `RouteCheck.cs` | Editor entry points, Linux packaging and automated movement assertions | Update the scripted route and final position checks when changing spawn, layout or camera. |
 
 The [development guide](development.md) covers the build and smoke tests. The [roadmap](../golden_knight/ROADMAP.md) separates completed checks from proposed work.

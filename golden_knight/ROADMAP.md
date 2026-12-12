@@ -34,4 +34,6 @@ Defer additional districts, new characters and broader gameplay systems until th
 
 ## Lore palette v3
 
-The [default preset](Lore.png) adapts the V6 look study to the V7 player. [Gate](LoreGate.png) and [front view](LoreOrbit.png) were captured in the Linux build. The smoke check switched to Rain and back and passed movement and orbit checks. Press L for an interactive comparison. These captures still use software rendering. The local packages are `Aurum-Lore-v3-Linux.tar.gz` and `Courtyard-Lore-v3-source.zip`.
+The [default preset](Lore.png) adapts the V6 look study to the V7 player. [Gate](LoreGate.png) and [front view](LoreOrbit.png) were captured in the Linux build. The smoke check switched to Rain and back and passed movement and orbit checks. Press L for an interactive comparison. These captures still use software rendering.
+
+The [ink and punch pass](../lookdev/README.md#december-2026-pass--ink-and-punch) adds depth-normal contour lines and stepped, tear-free shading on the masonry. R9700 bench captures show the change at all three stations for about 0.22 ms per frame. Live windowed play is still unchecked. The local packages are `Aurum-Lore-v3-Linux.tar.gz` and `Courtyard-Lore-v3-source.zip`.

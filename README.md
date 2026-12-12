@@ -34,6 +34,7 @@ Move with WASD, run with Left Shift and hold the right mouse button to orbit. Pr
 | Where do changes belong? | [Contributing](CONTRIBUTING.md) |
 | What is verified and what comes next? | [Roadmap](golden_knight/ROADMAP.md) |
 | Why did we choose this structure? | [Decision records](docs/decisions/) |
+| How is the look developed? | [Look development](lookdev/README.md) |
 
 ## Other work in this workspace
 
