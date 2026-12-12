@@ -12,6 +12,7 @@ golden_knight/                 Blender character source, generated exports, Unit
 audio/                         selected takes, prep, tests, provenance and route recording
 avatar/                        image/model iterations, reference material, sprite-stack workflow
 tools/                         Blender and mesh/image helper scripts
+lookdev/                       shader and lighting studies, Blender targets and Unity captures
 native/, node_modules/         local CLI tools and installed JS packages
 lore/                          visual reference sheets
 docs/                          repository architecture and decisions
@@ -64,8 +65,8 @@ All paths below start at [Courtyard/Assets](../golden_knight/Courtyard/Assets/).
 | `ChapterFilm.cs` | Loads optional silent WebM picture and separate H3 FX and narration WAV stems from StreamingAssets | Missing media/stems must leave gameplay available. Space skips; H toggles captions. Movie rendering and media playback require final player validation. |
 | `FoundryBench.cs` | Automated traversal, display, timing and motion tests | Run `-aurumRelay` after geometry changes. |
 | `Storm.cs` | Rain visuals and a 480 × 270 reflection camera | Runs after the follow camera. The mirror excludes layer 9 to avoid reflecting the floor and rain. |
-| `LorePalette.cs` | Switches character and set materials, wet floor, ink and glow at runtime | Preserve the Rain fallback and compare the two modes at the same camera position. |
-| `Resources/*.shader` | Wet floor, patina, vapor and rain | Keep resource names synchronized with runtime lookups. Keep the hall lamp positions in Patina and LoreCel aligned with RelayHall. |
+| `LorePalette.cs` | Switches character and set materials, wet floor, ink and glow at runtime. Enables the camera depth-normals texture for ink. | Preserve the Rain fallback and compare the two modes at the same camera position. |
+| `Resources/*.shader` | Wet floor, patina, vapor, rain and the Lore cel, plates and glow passes | Keep resource names synchronized with runtime lookups. Keep the hall lamp positions in Patina and LoreCel aligned with RelayHall. Opaque shaders need `RenderType=Opaque` to receive ink. See [look development](../lookdev/README.md). |
 | `Editor/LocalBuild.cs` and `RouteCheck.cs` | Editor entry points, Linux packaging and automated movement assertions | Update the scripted route and final position checks when changing spawn, layout or camera. |
 
 The [development guide](development.md) covers the build and smoke tests. The [roadmap](../golden_knight/ROADMAP.md) separates completed checks from proposed work.

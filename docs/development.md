@@ -114,7 +114,7 @@ LOGS="$LOGS" audio/check.sh
 "$PY" -I audio/test_prep.py --route /tmp/aurum-audio-route.wav
 ```
 
-Expect AUDIO_FAILURES 0 in idle and route logs plus FOUNDRY_FAILURES 0 in the route log. Check the renderer, maximum estimated beat error under 10 ms, detected boot contacts, 2/2 reads, one opening, 5.5 s reply delay, peak below full scale and a non-silent mix. Keep the log for any timing miss. Repeat under idle GPU conditions before attributing the cause. Use `NOBUILD=1` only with a known matching player. The [primer](primer/audio.md) explains what still needs listening.
+Expect AUDIO_FAILURES 0 in idle and route logs plus FOUNDRY_FAILURES 0 in the route log. The idle run also checks the roll call and the pure cue and input logic. The route also checks level buses, the failing lamp, the motor, diagnostic vision (captures in `/tmp/aurum-scan-0.png` to `-2.png`) and that far sounds fade to silence. Check the renderer, a median beat error under 5 ms and steady pulses under 10 ms, detected boot contacts, 2/2 reads, one opening, 5.5 s reply delay, peak below full scale and a non-silent mix. Keep the log for any timing miss. Repeat under idle GPU conditions before attributing the cause. Use `NOBUILD=1` only with a known matching player. The [primer](primer/audio.md) explains what still needs listening.
 
 
 ### Full chapter regression on Linux

@@ -40,6 +40,7 @@ Move with WASD, run with Left Shift and move the mouse to look. Tab releases or 
 | Where do changes belong? | [Contributing](CONTRIBUTING.md) |
 | What is verified and what comes next? | [Roadmap](golden_knight/ROADMAP.md) |
 | Why did we choose this structure? | [Decision records](docs/decisions/) |
+| How is the look developed? | [Look development](lookdev/README.md) |
 
 ## Other work in this workspace
 

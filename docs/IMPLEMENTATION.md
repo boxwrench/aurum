@@ -29,8 +29,8 @@ Use the combined audio and narrative branch as the base. The shared main checkou
 
 1. Record a baseline using the [first-time playtest sheet](player-experience.md). Keep the scripted route as regression evidence. It cannot establish comprehension or physical input quality.
 2. Film walking starts, braking, 180° reversals and the doorway from both sides. Keep floor seams visible. Compare input response, boot sliding and shoulder and cape settling with the approved planted turn. Try independent helmet tracking toward a station without steering the camera.
-3. Prototype arrival with rain, reactor startup and a failed poll. Check immediate movement and readable cues with hints hidden. Observe a fresh player before adding prompts.
-4. Follow the [roadmap](../golden_knight/ROADMAP.md) through environmental cues, a single diagnostic fault and its repair. Review each separately. Preserve the existing lock and story order checks.
+3. The failed poll, a failing lamp and a stalled motor are in. Check immediate movement and readable cues with hints hidden. Observe a fresh player before adding prompts.
+4. Follow the [roadmap](../golden_knight/ROADMAP.md) through a single diagnostic fault and its repair. Diagnostic vision (V) already shows feeds, breaks and the lock ring from `RelaySignal.Records`. The fault state, reroute and settings screen are listed in the [scan handoff](handoff-scan.md). Preserve the existing lock and story order checks.
 
 ## Regression and release procedure
 
@@ -48,7 +48,7 @@ Follow the [timing procedure](development.md#live-window-timing). Report device,
 
 ### 3. Review the combined soundscape
 
-The combined branch includes the narrative work through a9525c5. See [audio checks](development.md#combined-audio-checks) and the [recording](../audio/chapter-route.ogg). The relay stays faintly audible outside after linking. First reads, opening and reply have dedicated cues. Listen for buried steps, abrupt changes in rain, excessive reverb and masking at the reply. Coordinate any gain changes with the sound agent. Keep the measured mix for comparison.
+The combined branch includes the narrative work through a9525c5, the ink and punch look pass, and the slice audio: level buses, restore-safe cues, the roll call, neglect and diagnostic vision ([plan and rulings](superpowers/plans/2026-12-12-slice-sound-scan.md)). See [audio checks](development.md#combined-audio-checks) and the [recording](../audio/chapter-route.ogg). The relay stays faintly audible outside after linking. First reads, opening and reply have dedicated cues. Listen for buried steps, abrupt changes in rain, excessive reverb and masking at the reply. Coordinate any gain changes with the sound agent. Keep the measured mix for comparison.
 
 ### 4. Prepare the next candidate
 

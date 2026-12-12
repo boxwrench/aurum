@@ -14,6 +14,10 @@ Start with the [implementation plan and working method](IMPLEMENTATION.md). The 
 
 Keep these as short optional reads, with space around the H3 effects. The actual rendered-film presentation and scanner timing still need validation. Do not mark the candidate tested or assign it a final build hash; the owner will record those after the remaining media and checks are complete.
 
+### Audio, look and diagnostic vision
+
+Unified into `main` with the archive work. The game sound sits on four level buses (steps, world, signal, scan) under the master volume. A restored game starts quiet and voices only new progress. A new game opens with the failed roll call after the opening film. A far lamp fails in crackling bursts and a wall motor stalls. V taps on or holds diagnostic vision: dashed feeds with ✕ where power stops, chevrons and a travelling tone where it flows, and a lock ring notch per live feed. The ink and punch pass draws depth-normal contours ([look development](../lookdev/README.md)). Runtime follow-ups are in the [scan handoff](handoff-scan.md); listen to the [slice recording](../audio/slice-route.ogg).
+
 ## Earlier preview · 91a883a
 
 [Latest review and H3 first frames](../golden_knight/review.html#keep). Mouse look is captured by default. Tab releases or recaptures, left click recaptures. Read both records with F. Stop at the dais, E to present the key, F to connect and Space to skip the shot. E also stows a key presented elsewhere. Walk through the automatic doors after returning through the rain. At the rail F opens the original memory. F closes it. Walk back and press F to ascend.
@@ -50,7 +54,7 @@ Use the candidate archive linked from the review page. Its final build identifie
 
 ## Worktree and shared changes
 
-Continue in `/ai/wrong-stack/.worktrees/audio`, branch `feature/audio-environment`. The main checkout is separate and has concurrent changes. Inspect `git status` before editing; preserve other work. Do not copy builds or report final checks until the owner finishes media validation and supplies the candidate hash.
+`main` now holds the unified audio, look and archive work. Start new work from `main` in a worktree. Uncommitted files that were in the main checkout before the merge are kept in a git stash named "pre-unify main checkout"; see `git stash list`. Inspect `git status` before editing; preserve other work. Do not copy builds or report final checks until the owner finishes media validation and supplies the candidate hash.
 
 ## Next steps
 

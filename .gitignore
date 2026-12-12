@@ -1,4 +1,5 @@
 # Local research dependencies and temporary files
+/.worktrees/
 /node_modules/
 /gallery.log
 /gallery.pid
@@ -7,6 +8,7 @@ __pycache__/
 *.blend[0-9]*
 # Local distribution archives. Unity has a project-level ignore file.
 /golden_knight/Aurum-*.tar.gz
+/golden_knight/releases/
 /golden_knight/Courtyard*-source.zip
 /golden_knight/v*/Aurum-v*.zip
 

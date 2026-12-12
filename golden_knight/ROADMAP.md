@@ -47,11 +47,11 @@ Keep chapter 04 focused on the Foundry, relay hall, processional bridge and Sove
 | Order | Work | Evidence for review |
 | --- | --- | --- |
 | 1 · Immediate | Weight, responsiveness and camera | Compare starts, braking, reversals and cape settling with the approved planted pivot. Check both doorway edges. |
-| 2 · Immediate | Arrival and onboarding | Observe an uncoached player discovering the arch and noticing the failed roll call. |
-| 3 | Environmental storytelling | Show the former purpose of the machinery and the effects of neglect before adding explanatory text. |
-| 4 | Diagnostic vision | Test one traceable fault with readable power flow and a non-color cue. |
+| 2 · Immediate | Arrival and onboarding | Observe an uncoached player discovering the arch and noticing the failed roll call. The roll call now plays after the opening film in a new game: six pings, each followed by line hiss. |
+| 3 | Environmental storytelling | Show the former purpose of the machinery and the effects of neglect before adding explanatory text. A far lamp now fails in crackling bursts and a wall motor stalls; judge them by ear. |
+| 4 | Diagnostic vision | Test one traceable fault with readable power flow and a non-color cue. The look-and-sound prototype is on V; the real fault and reroute are runtime work ([handoff](../docs/handoff-scan.md)). |
 | 5 | Engineering interaction | Restore one feed, show the change across the room and verify both station orders. |
-| 6 | Accessibility and persistence | Exercise settings, checkpoint restore and a clean restart. Design cues for accessibility from phase one. |
+| 6 | Accessibility and persistence | Exercise settings, checkpoint restore and a clean restart. Design cues for accessibility from phase one. Four audio level buses, reduced motion and restore-safe story cues exist in code; a settings screen and checkpoint save do not. |
 | 7 · After review | Narrative expansion | Select the next location using first-play observations and the published story. |
 | Continuous | Performance and distribution | Recheck frame pacing on idle hardware, test extracted builds and update the offline review page. |
 
@@ -63,7 +63,7 @@ Use the [implementation plan and working method](../docs/IMPLEMENTATION.md) for 
 | --- | --- | --- |
 | 1 | Play both orders with physical controls | Both scripted routes passed. Check physical F input and doorway camera by hand |
 | 2 | Recheck timing on an idle desktop and watch the transition in motion | Check for hitches during the opening itself. The [measurements](validation/chapter.txt) cover settled views |
-| 3 | Review the integrated soundscape | Confirm shelter, station feedback, lock activation and reply timing in the [recorded run](../audio/chapter-route.ogg). Listen across the threshold in both directions. |
+| 3 | Review the integrated soundscape | Confirm shelter, station feedback, lock activation and reply timing in the [recorded run](../audio/chapter-route.ogg). Listen across the threshold in both directions. The [slice recording](../audio/slice-route.ogg) adds the failing lamp, the stalled motor and diagnostic vision. |
 | 4 | Validate films and narration | Confirm all three WebM pictures render in the packaged player; check optional H3 and narration stems, Space skip, H captions, timeout and sync. |
 | 5 | Review story clarity | A first-time player can describe what failed, what BX-77 recovered, who answered and what the six echoes mean. Record confusing prompts and retest. |
 | 6 | Sign off on the candidate | Record exact build hash and checks after final validation; preserve the previous package. |
@@ -86,3 +86,5 @@ Chapter 04 is the first playable study. The following directions are proposals f
 ## Supporting work
 
 Test crouching, long strides, braking and cape clearance against the approved gait. Compare the Blender column before wider adoption. Extract common layout data when another room needs the same lamp, collision or weather boundaries. Keep source checks in CI and measure GPU performance on known hardware.
+
+The [ink and punch pass](../lookdev/README.md#december-2026-pass--ink-and-punch) draws depth-normal contour lines and stepped, tear-free shading on the masonry, for about 0.22 ms per frame on the R9700 bench.
