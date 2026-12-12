@@ -2,7 +2,7 @@
 
 Open with Unity 6000.0.85f2. Load Assets/Foundry.unity and press Play. The scene spawns Boxwrench and architecture at runtime. The project uses the built-in renderer and classic input. The local Linux player is in Build when built from source.
 
-WASD moves relative to the camera. Hold Left Shift to run. Mouse look starts automatically. Tab releases or recaptures the cursor. Click to resume. E presents or stows the relay key while still. Movement pauses until the prop is returned. L switches between Lore v3 and Rain. H toggles the controls. Escape exits the standalone player.
+WASD moves relative to the camera. Hold Left Shift to run. Mouse look starts automatically. Tab releases or recaptures the cursor. Click to resume. E draws or stows the sword while still. F reads both stations, imprints the hilt at the right altar and connects at the central lock while stowed. Movement pauses until the prop is returned. L switches between Lore v3 and Rain. H toggles the controls. Escape exits the standalone player.
 
 AurumSetup.Create creates the scene and checks V6 and V7 imports. It replaces the demo scene and build scene list. LocalBuild.Test runs the editor smoke test when invoked with -aurumSmoke in batch mode without -quit. LocalBuild.Linux builds the standalone player. Passing -aurumSmoke to the player drives a short automatic route and exits. Omit this flag for interactive use.
 

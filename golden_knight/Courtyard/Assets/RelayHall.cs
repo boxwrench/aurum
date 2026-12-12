@@ -92,6 +92,14 @@ public static partial class Yard {
    Rod(altar+Vector3.up*(y-.045f),altar+Vector3.up*y,.67f,brass);
   Rod(altar+Vector3.up*1.04f,altar+Vector3.up*1.085f,.46f,steel);
   Rod(altar+Vector3.up*1.087f,altar+Vector3.up*1.11f,.27f,glow);
+  // The altar repeats the seal as a fixed bronze socket.
+  Vector3 Seal(float angle)=>altar+new Vector3(.31f*Mathf.Cos(angle),1.45f+.31f*Mathf.Sin(angle),.19f);
+  for(int i=0;i<6;i++){
+   Vector3 a=Seal(i*Mathf.PI/3),b=Seal((i+1)*Mathf.PI/3);
+   Rod(a,b,.046f,brass);
+   Rod(a-Vector3.forward*.044f,b-Vector3.forward*.044f,.009f,glow);
+  }
+  Box(altar.x,1.14f,altar.z+.19f,.41f,.15f,.18f,steel);
   foreach(int side in new[]{-1,1}){
    Box(altar.x+side*.38f,.55f,altar.z-.46f,.084f,.69f,.092f,brass);
    Vector3 foot=altar+new Vector3(side*.51f,1,.32f);
