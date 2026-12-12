@@ -1,6 +1,12 @@
 # Aurum roadmap
 
-**Current milestone — Aegis Goes Quiet.** Boxwrench recovers two records and opens a signal path to the past. Each chapter should let players discover a part of the lore through an action. This is a playable interpretation of chapter 04. The [story and style guide](../docs/boxwrench.md) distinguishes published events from our choices.
+**Current milestone — Aegis Goes Quiet.** The playable route now continues from the relay through rain to a processional bridge and arch, down to six echoes and a memory of the Schiltron Sovereign. Each chapter should let players discover a part of the lore through an action. This remains a playable interpretation of chapter 04. The [story and style guide](../docs/boxwrench.md) distinguishes published events from our choices.
+
+## Echo sequence · current review
+
+[Review the echo sequence](review.html#echo). After linking the relay, return past spawn and descend the lift. Cross the bridge and arch to the lower rail. F starts six echo lights; the end memory film follows, then a giant recessed red scanner passes across the monument. F while still opens the supplied image; F again closes it. The upper relay state persists through the trip. This candidate's build hash and final tests are pending validation; do not treat the source changes as a packaged playback pass.
+
+Three silent-picture WebM clips use separate optional H3 `*.fx.wav` and narration `open.wav`, `send.wav`, `end.wav` stems in StreamingAssets. Space skips a film and H toggles captions. Confirm decoder/rendering behavior, optional stem fallback and sync in the packaged Linux player before sign-off. Narration cue drafts: open — “At this hour, six Keeps used to answer.”; send — “Earth. This is Aegis. You still have time.”; end — “Six echoes. All of them mine.” Revise after story and audio review.
 
 ## Current preview · 487d599
 
@@ -34,9 +40,9 @@ Use `Aurum-b2056c1-Linux.tar.gz` to play or `Courtyard-b2056c1-source.zip` to ed
 | [Foundry audio](../audio/README.md) | [Combined checks](validation/chapter.txt) cover live rain, boot contacts, relay timing and the mix. | First mix pending listening. |
 | [Performance](validation/README.md) | Seven views measured at 1080p and 1440p including the hall and dais before and after linking. | Both R9700s shared a busy desktop. Repeat on an idle host. |
 
-## Next milestone · A 10–15 minute vertical slice
+## Next milestone · Validate the expanded vertical slice
 
-Keep chapter 04 focused on the Foundry, relay hall and Sovereign overlook until a first-time player can investigate the silence, restore the path and explain the reply without coaching. This is a target duration. See the [experience brief and playtest sheet](../docs/player-experience.md).
+Keep chapter 04 focused on the Foundry, relay hall, processional bridge and Sovereign archive until a first-time player can investigate the silence, restore the path and explain the reply and echoes without coaching. This is a target duration. See the [experience brief and playtest sheet](../docs/player-experience.md).
 
 | Order | Work | Evidence for review |
 | --- | --- | --- |
@@ -58,8 +64,9 @@ Use the [implementation plan and working method](../docs/IMPLEMENTATION.md) for 
 | 1 | Play both orders with physical controls | Both scripted routes passed. Check physical F input and doorway camera by hand |
 | 2 | Recheck timing on an idle desktop and watch the transition in motion | Check for hitches during the opening itself. The [measurements](validation/chapter.txt) cover settled views |
 | 3 | Review the integrated soundscape | Confirm shelter, station feedback, lock activation and reply timing in the [recorded run](../audio/chapter-route.ogg). Listen across the threshold in both directions. |
-| 4 | Review story clarity | A first-time player can describe what failed, what BX-77 recovered and who answered. Record any confusing prompts and retest changes. |
-| 5 | Sign off on the candidate | Retest any changes from play review and preserve the previous package. |
+| 4 | Validate films and narration | Confirm all three WebM pictures render in the packaged player; check optional H3 and narration stems, Space skip, H captions, timeout and sync. |
+| 5 | Review story clarity | A first-time player can describe what failed, what BX-77 recovered, who answered and what the six echoes mean. Record confusing prompts and retest. |
+| 6 | Sign off on the candidate | Record exact build hash and checks after final validation; preserve the previous package. |
 
 Preserve the approved planted turns and updated dais. Compare motion against the floor seams and keep the optical highlights readable behind the phosphor terminal.
 

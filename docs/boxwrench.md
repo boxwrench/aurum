@@ -36,7 +36,7 @@ The creator’s brief is **imposing, inevitable, deliberate**. BX-77 has already
 - Keep the crest, high gorget, riveted shoulders and hexagonal reactor housing readable in silhouette and three-quarter light. The red point sits inside a dark horizontal recess.
 - Brass marks command armor. Chrome catches narrow highlights. Preserve dark articulation at the joints and a heavy woven cape. Reserve saturated crimson for the scanner and the signal.
 - Use warm service lamps to reveal structure through cold rain. Keep the brightest reflection away from the scanner. Inspect the outline at gameplay distance while moving.
-- **Playable chapter 04 study.** Beyond the Foundry arch, the player reconstructs a failed roll call and a surviving path through two stations. The [hall](../golden_knight/validation/story-hall.jpg), dialogue, two-record lock and incoming reply are game interpretations. BX-77 addresses Earth directly when the path opens. The final prompt points to the remaining amber light so either station can come first. Test whether players understand the warning before extending the conversation.
+- **Playable chapter 04 study.** Beyond the Foundry arch, the player reconstructs a failed roll call and a surviving path through two stations. After the reply, a processional bridge and arch lead to six echoes, the end memory film, and a giant recessed red scanner sweep. F while still opens the supplied Sovereign image as a separate memory. The hall, dialogue, lock, scanner, film and incoming reply are game interpretations. Review [the chapter experience](player-experience.md) and [local sequence](../golden_knight/review.html#echo); keep any narration provisional until play and audio review.
 
 ## Production tracker
 
@@ -46,7 +46,7 @@ The creator’s brief is **imposing, inevitable, deliberate**. BX-77 has already
 | Materials | Lore v3 is the prior baseline. The shader-lookdev revision adds depth and normal outlines, stepped metal shading and revised floor treatment. | Compare the same pose at both resolutions. Check thin gold edges for shimmer. |
 | Architecture | [Blender generator](../golden_knight/environment/column.py) supplies one 15 m fluted column at (6, 0, −6) with a floor pivot and the existing capsule. | Compare with the procedural column before wider use. |
 | Sound | [First playable checks](../golden_knight/validation/README.md) cover the rain signal. | Listen across a loop seam and assess perceived scale. |
-| Story | Published chapters above. | Review the location against chapter 04 before treating the room as canon. |
+| Story | The playable chapter now connects the relay to six echoes and a lower archive memory. | Test whether players distinguish the scanner-film sequence from the supplied still memory and understand what the echoes imply. Keep this interpretation separate from published lore. |
 
 When a direction changes, update the relevant row with the date, source or capture, decision and remaining question. Keep a change to the game separate from a change to published lore.
 
@@ -78,7 +78,7 @@ Keep the planted turn and the updated relay dais as the visual baseline. The cre
 
 ## Sovereign descent
 
-The creator supplied the chapter 02 artwork and requested the return through the rain. The lift and 256 m depth are playable staging. The view represents BX-77 remembering the Vanguard, preserving the present-day silence. The figures in the memory belong to the illustration.
+The creator supplied the chapter 02 artwork and requested the return through the rain. The lift and 256 m depth are playable staging. The processional bridge leads to six unanswered calls, the end memory film and then a scanner pass over the Sovereign monument. The full-screen still remains the supplied chapter 02 artwork, preserving the distinction between playable architecture and the remembered image. The figures in the memory belong to the illustration. Review narration and H3 balance before treating cue copy as final.
 
 
 ## Keeper seal · 487d599

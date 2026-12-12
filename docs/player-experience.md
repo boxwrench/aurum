@@ -1,8 +1,8 @@
 # Aegis Goes Quiet · Player experience
 
-**Target** — A 10–15 minute first playthrough in the Foundry, relay hall and optional archive overlook. The player should feel the weight of a machine built to maintain a civilization and discover what it means when nobody answers. Earn the time through observation, decisions and consequences. Let experienced players move faster.
+**Target** — A 10–15 minute first playthrough through the Foundry, relay hall, processional bridge and lower archive. The player should feel the weight of a machine built to maintain a civilization and discover what it means when nobody answers. Earn the time through observation, decisions and consequences. Let experienced players move faster.
 
-**Playable today** — Build 487d599 uses a hilt seal. Read both amber stations with F. Press F at the right altar to imprint the hilt. Stop at the central lock with the sword stowed and press F to connect. Space skips the shot. It includes a return past spawn and a two-way lift to a memory of the Schiltron Sovereign. It supports both station orders, a two-record lock, a reply from Earth and a link that stays open until restart. The following design expands that route. The scanner, engineering puzzle, introduction and save system are proposals. Dialogue and diagnostics are game interpretations. See the [story guide](boxwrench.md) for published lore.
+**Playable route** — Read both amber stations with F, imprint the hilt at the right altar and connect at the dais while stowed. After the reply, return past spawn to the lift and descend. Cross the processional bridge and arch to the rail. Press F for six spatial echoes and lights. The end memory film follows, then a giant recessed red scanner passes across the Sovereign monument. Press F while still to inspect the supplied memory image. F closes it and returns control for the ride back. Films are silent picture with separate H3 FX and optional narration WAV stems in StreamingAssets. Space skips; H toggles captions. Packaged movie rendering remains pending final validation. Story dialogue and visual interpretation remain provisional; published lore is recorded separately in [the story guide](boxwrench.md).
 
 ## Five principles for design reviews
 
@@ -23,6 +23,7 @@
 | 3–7 min · Investigation | Explore either side of the hall. Recover the failed roll call and the surviving path into the past. | Give each station a distinct fault. Route light and sound down its conduit after recovery. Keep the remaining feed legible from the center. |
 | 7–10 min · Restoration | Diagnose a break, restore continuity and operate the dais. | Let the player predict the result. Show a mechanical response, then carry power to the lock. A failed attempt should reveal what is missing and allow a retry. |
 | 10–15 min · Contact | Send the warning, hear the reply and revisit the changed hall. | Build from moving sectors to the illuminated lens. Preserve the current 5.5 s reply delay as a comparison. Leave the camera under player control and allow time to read. |
+| 10–15 min · Archive | Return through rain, descend, call the Keeps and inspect the Sovereign memory. | Shape a quiet transition from six echo lights to the end film, then scanner pass. Keep the still image a distinct player-controlled memory. Validate captions, optional voice and skip behavior. |
 
 Sample phosphor terminal copy for the opening, subject to playtest.
 
@@ -49,11 +50,12 @@ Afterward ask what failed, what the two records revealed, what BX-77 sent, who a
 | --- | --- | --- | --- | --- | --- |
 | Pending first observation | | | | | |
 
-## Before expanding beyond the hall
+## Before expanding beyond the current route
 
 - A new player can complete the chapter unaided and describe the discovery in their own words. Record confusion even on successful runs.
 - Movement stays responsive, the camera clears both jambs and the sound of steps remains distinct through the opening. Review the planted turn, cape settling and lens against approved captures.
 - Test adjusted text size, camera sensitivity, reduced motion, independent audio levels and non-color cues. A restored checkpoint should preserve recovered records and link state without repeating completed one-shot cues. A new game clears that state.
 - Repeat both scripted orders, physical controls and an idle-desktop performance pass. Include the moving lock and doorway transition. Record frame-time outliers alongside medians and compare identical settings. Keep the previous package available.
+- Validate all three silent WebM films in the packaged Linux player, including H captions, Space skip, timeout, optional `*.fx.wav` H3 stems and optional narration (`open.wav`, `send.wav`, `end.wav`). Confirm missing stems do not block play and listen for masking or abrupt transitions.
 
 Track delivery in the [roadmap](../golden_knight/ROADMAP.md) and reproduction steps in the [implementation guide](IMPLEMENTATION.md).

@@ -1,6 +1,6 @@
 # Aurum · Foundry courtyard
 
-A third-person playable story about BX-77 recovering the last signal from Aegis. Boxwrench, the playable knight, has four animation clips and a 39-bone rig. Walk straight through the lit arch to enter the Aegis relay hall. Press F near each amber station in either order, use F at the right altar to imprint the hilt, then connect with F at the dais while stowed. Space skips the shot. Stay for the reply. Progress lasts until you restart. After linking, return past spawn to the illuminated lift. Walk into the car to descend, then press F at the overlook to inspect the memory. Close with F and return by the same lift. All spaces share one scene.
+A third-person playable story about BX-77 recovering the last signal from Aegis. Boxwrench, the playable knight, has four animation clips and a 39-bone rig. Walk through the lit arch, recover both relay records, imprint the hilt and connect at the dais. Space skips the film. After the reply, return through the rain and descend the illuminated lift. At the lower rail, press F to call six echoes. The `end.webm` memory film follows, then a giant recessed red scanner sweeps across the Sovereign monument. Press F while still to inspect the supplied memory image, then F again to leave and return by the lift. All spaces share one scene.
 
 [Chapter 04 experience goals and playtest guide](docs/player-experience.md) · [Roadmap](golden_knight/ROADMAP.md)
 

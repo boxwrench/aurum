@@ -36,4 +36,6 @@ The game defaults to 50% of the former master gain (−6.02 dB). Press minus or 
 
 ## Sovereign descent
 
-After linking the relay, walk back through the rain to the chevrons beyond spawn. Walk through the doors and into the car to ride down. At the rail, F opens the Sovereign memory and F closes it. Return to the lift and press F to ascend.
+After linking the relay, walk back through the rain to the chevrons beyond spawn. Walk through the doors and into the car to ride down. Cross the processional bridge and arch to the lower rail. Press F to call six echoes; six lights answer in sequence. The end memory film plays next, then a giant recessed red scanner sweeps across the Sovereign monument. Press F while still to inspect the supplied Sovereign image. F closes the still; return to the lift and press F to ascend. Space skips films and H toggles captions.
+
+The opening, send and end films use silent-picture WebM with separate optional H3 `*.fx.wav` ambience and `open.wav`, `send.wav`, `end.wav` narration under StreamingAssets. Missing optional stems do not block gameplay. Movie playback/rendering in the packaged player is pending final validation; see the [local sequence review](../review.html#echo).
