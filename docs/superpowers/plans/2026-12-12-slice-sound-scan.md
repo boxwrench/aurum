@@ -33,7 +33,7 @@
 | Task | Status | Evidence |
 | --- | --- | --- |
 | 1 Levels and cue latch | **done** | `audio/check.sh`: `cue latch adopts restore`, `cue latch partial restore`, `levels silence bus`, `levels not persisted in tests`, `every source has a bus` all True. `AUDIO_FAILURES 0` (idle and route), `FOUNDRY_FAILURES 0`. |
-| 2 Poll and neglected machinery | todo | |
+| 2 Poll and neglected machinery | **done** | test_prep PASS. Idle: `poll plays once` True, `POLL pings=6 started=1.62s done=6.02s`. Route: `NEGLECT dips=31 crackles=31 stalls=2`, lamp, motor and poll asserts True, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. Motor take: `motor_stall_c_s707` (alternatives `b_s707`, `c_s77` in `audio/spike/out_ai4`, untracked). |
 | 3 Diagnostic vision prototype | todo | |
 | 4 Docs, handoff, recording | todo | |
 
@@ -41,6 +41,9 @@
 - T1: no `LeveledSource.OneShot`. `PlayOneShot` output is already scaled by the source volume, which `LeveledSource` sets to `Base × Level` every LateUpdate, so one-shots follow the bus live, even mid-sound.
 - T1: runtime-owned sources stay untagged. SovereignLift (runtime WIP) creates sources on `Aurum` and `Counterweight`. Wrapping them from outside would overwrite the runtime's own volume writes. AudioCheck allows those two names and fails on any other untagged source, listing it as `UNTAGGED`. The handoff note asks the runtime to call `AudioLevels.Tag(source, Bus.World, volume)`.
 - T1: the level test compares volumes after `WaitForEndOfFrame`, because volumes are applied in LateUpdate. A coroutine resuming after `yield return null` saw last frame's volume against this frame's Base.
+- T2: the roll call is scheduled on the DSP clock (12 `PlayScheduled` voices), not frame-timed waits. `WaitForSeconds` overshot by a frame per step: 4.60 s against 4.38 s, with uneven pings. `Pings`, `Started` and `Done` follow `AudioSettings.dspTime`.
+- T2: the poll also skips scripted bench routes (`FoundryBench.Testing`), which are not sessions. It plays in the idle audio run and in normal play.
+- T2: motor take chosen by measurement: wind-up +6.8 dB into the middle third, a 21 dB drop by the end, a late transient at 18× the median envelope, no clipping. The user picks by ear. Swap the FLAC in `audio/source/` and rerun prep.
 - T1 (observed): the route now runs 77 s with the runtime's new content, and the worst pulse error is 7.2 ms (limit 10). This is the bench's frame-counted clock under hitches (see the audio plan's T5 note). Watch it.
 
 ---
@@ -87,8 +90,8 @@
   - `Poll:MonoBehaviour{ public static bool ShouldPoll(int records,bool linked); public int Pings; public bool Started,Done; }`
   - `Neglect:MonoBehaviour{ public int Dips,Crackles,Stalls; public Light Lamp; }`
 
-- [ ] **Step 1: Generate motor candidates.** Write `round4.json` with 3 prompts × 3 seeds, for example "heavy industrial electric motor tries to start, groans and strains, then stalls with a deep clunk, large stone factory hall", 6 s each. Run `GPU=1 OUT=out_ai4 PROMPTS=round4.json audio/spike/run_sa3.sh`. Pick the take whose last 30 % has lower RMS than its middle third (the stall), that ends in a transient, and that has no peak clipping. Save it to `audio/source/` as FLAC and record the choice and seed in NOTICE.
-- [ ] **Step 2: Write the failing checks.**
+- [x] **Step 1: Generate motor candidates.** Write `round4.json` with 3 prompts × 3 seeds, for example "heavy industrial electric motor tries to start, groans and strains, then stalls with a deep clunk, large stone factory hall", 6 s each. Run `GPU=1 OUT=out_ai4 PROMPTS=round4.json audio/spike/run_sa3.sh`. Pick the take whose last 30 % has lower RMS than its middle third (the stall), that ends in a transient, and that has no peak clipping. Save it to `audio/source/` as FLAC and record the choice and seed in NOTICE.
+- [x] **Step 2: Write the failing checks.**
   - In `test_prep.py`, add the four names to REQUIRED.
   - In AudioCheck (idle run):
     - `poll plays once`: `Started` is true within 5 s, and `Pings==6` and `Done` by 6.5 s.
@@ -97,13 +100,13 @@
     - `lamp crackles match dips`: `Dips>0 && Crackles==Dips`.
     - `motor stalls`: `Stalls>=1`.
     - `failing lamp found`: `Lamp` is not null and lies within 0.6 m of (−6, 2.26, −7.43).
-- [ ] **Step 3: Run** `$PY -I audio/test_prep.py golden_knight/Courtyard/Assets/Resources/Audio` → FAIL (missing names). Run `audio/check.sh` → build error, missing `Poll`/`Neglect`.
-- [ ] **Step 4: Implement** the electrical renders, prep entries (`motor_stall` as a peak −3 dBFS one-shot, Vorbis), Poll, Neglect and `Soundscape.Swell`.
+- [x] **Step 3: Run** `$PY -I audio/test_prep.py golden_knight/Courtyard/Assets/Resources/Audio` → FAIL (missing names). Run `audio/check.sh` → build error, missing `Poll`/`Neglect`.
+- [x] **Step 4: Implement** the electrical renders, prep entries (`motor_stall` as a peak −3 dBFS one-shot, Vorbis), Poll, Neglect and `Soundscape.Swell`.
   - **Poll:** starts at 1.5 s. Each ping is followed by its listening window. All sounds are 2D on the Signal bus. When done, `Swell=.35`.
   - **Neglect, lamp:** a burst every 3–9 s of 2–5 dips, each 40–120 ms at 15–40 % of the lamp's intensity. The nearest `Halo` renderer is disabled during a dip. Each dip plays `lamp_crackle` 3D at the lamp on the World bus.
   - **Neglect, motor:** 3D at (13.3, 1.2, 3), minimum distance 3 m, maximum 30 m, World bus.
-- [ ] **Step 5: Run** both commands. Expected: test_prep PASS, all new asserts True, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`.
-- [ ] **Step 6: Update Progress, then commit** with the message "Sound the failed roll call, a failing lamp and a stalled motor in the Foundry".
+- [x] **Step 5: Run** both commands. Expected: test_prep PASS, all new asserts True, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`.
+- [x] **Step 6: Update Progress, then commit** with the message "Sound the failed roll call, a failing lamp and a stalled motor in the Foundry".
 
 ### Task 3: Diagnostic vision prototype
 

@@ -1,0 +1,5 @@
+{
+  "motor_stall_a": {"text": "heavy industrial electric motor tries to start, groans and strains, then stalls with a deep clunk, large stone factory hall", "seconds": 6, "seeds": [77, 1977, 707]},
+  "motor_stall_b": {"text": "old giant machine winding up slowly, grinding gears, loses power and dies with a heavy metallic thud, cavernous echo", "seconds": 6, "seeds": [77, 1977, 707]},
+  "motor_stall_c": {"text": "massive rusted conveyor engine sputters, whines up, fails and shuts down with a clank, distant reverberant warehouse", "seconds": 6, "seeds": [77, 1977, 707]}
+}

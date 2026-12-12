@@ -135,11 +135,17 @@ def main(src, out):
             x = mono(x)
         write(out, name, rms_to(x, BED_RMS_DB))
 
+    # The stalled motor in the courtyard: an SA3 take, one-shot.
+    write(out, "motor_stall", peak_to(mono(trim_lead(load(S("motor_stall_*")[0]))), -3.0))
+
     # Electrical: hand synthesis, already loop-locked.
     write(out, "reactor", peak_to(el.reactor(), -3.0))
     write(out, "relay_body", peak_to(el.relay_body(), -3.0))
     write(out, "lamp", peak_to(el.lamp(), -6.0))
     write(out, "terminal", peak_to(el.terminal(), -6.0))
+    write(out, "poll_ping", peak_to(el.poll_ping(), -6.0))
+    write(out, "poll_listen", peak_to(el.poll_listen(), -20.0))
+    write(out, "lamp_crackle", peak_to(el.lamp_crackle(), -6.0))
 
 
 if __name__ == "__main__":

@@ -92,3 +92,39 @@ def terminal(sec=10.0):
         i = int(rng.uniform(0, sec + 1.9) * SR)
         out[i:i + len(d)] += d[: len(out) - i]
     return loop_crossfade(out, 2.0)
+
+
+def line(x):
+    """Telephone-band colour for anything that travels on the Keep network."""
+    return filt(x, "bandpass", [300, 3400], 2)
+
+
+def poll_ping(sec=0.18):
+    """One outgoing roll-call ping: a clean 1.32 kHz blip on the line."""
+    tt = t(sec)
+    env = np.clip(tt / 0.002, 0, 1) * np.exp(-tt / 0.06)
+    tone = np.sin(2 * np.pi * 1320 * tt) + 0.25 * np.sin(2 * np.pi * 2640 * tt)
+    out = line(tone * env)
+    out[-int(0.01 * SR):] *= np.linspace(1, 0, int(0.01 * SR))
+    return out
+
+
+def poll_listen(sec=0.55):
+    """The listening window after a ping: open line hiss and nothing else. No answer comes."""
+    tt = t(sec)
+    hiss = line(rng.standard_normal(len(tt))) * 0.05
+    ticks = (rng.random(len(tt)) < 0.0004) * rng.standard_normal(len(tt)) * 0.3
+    f = int(0.03 * SR)
+    env = np.ones(len(tt))
+    env[:f] = np.linspace(0, 1, f)
+    env[-f:] = np.linspace(1, 0, f)
+    return (hiss + line(ticks)) * env
+
+
+def lamp_crackle(sec=0.25):
+    """A failing lamp arcing: a swell of mains buzz under a burst of crackle."""
+    tt = t(sec)
+    swell = np.sin(np.pi * tt / sec) ** 2
+    buzz = sum(a * np.sin(2 * np.pi * 100 * k * tt) for k, a in [(1, .5), (2, .35), (3, .25), (5, .12)])
+    crackle = (rng.random(len(tt)) < 0.02) * rng.standard_normal(len(tt))
+    return buzz * swell * 0.4 + filt(crackle, "highpass", 1500) * swell

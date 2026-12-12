@@ -18,5 +18,7 @@ normalised, beds crossfade-looped, march and pipe takes sliced into single event
   relay boom  relay_answer_s77
   rain        rain_open_s707 (open), rain_steel_s77 (sheltered)
   ambience    keep_ambience_s1977, steam_vent_s1977, pipe_ticks_s1977 (sliced)
+  motor       motor_stall_c_s707 (prompt and alternatives in audio/spike/round4.json)
 
-Hand synthesis (audio/electrical.py, no third-party material): reactor, relay_body, lamp, terminal.
+Hand synthesis (audio/electrical.py, no third-party material): reactor, relay_body, lamp, terminal, poll_ping,
+poll_listen, lamp_crackle.

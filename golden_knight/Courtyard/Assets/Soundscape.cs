@@ -6,6 +6,7 @@ using UnityEngine;
 public sealed class Soundscape : MonoBehaviour {
     public Transform hero;
     public float ShelterWeight{get;private set;}
+    public float Swell; // extra rain after the failed roll call; set by Poll, fades out over about 4 s
     const float ArchStart=15f,HallThreshold=19.7f,RainLevel=.55f; // beds sit under the footfalls
     AudioSource keep,rainOpen,rainSheltered;
     LeveledSource openLevel,shelteredLevel;
@@ -71,8 +72,9 @@ public sealed class Soundscape : MonoBehaviour {
         float z=hero?hero.position.z:0;
         ShelterWeight=Mathf.SmoothStep(0,1,Mathf.InverseLerp(ArchStart,HallThreshold,z));
         float surface=hero?Mathf.InverseLerp(-8,0,hero.position.y):1;
-        openLevel.Base=RainLevel*(1-ShelterWeight)*surface;
-        shelteredLevel.Base=RainLevel*ShelterWeight*surface;
+        Swell=Mathf.Max(0,Swell-Time.deltaTime*.35f/4);
+        openLevel.Base=RainLevel*(1-ShelterWeight)*surface*(1+Swell);
+        shelteredLevel.Base=RainLevel*ShelterWeight*surface*(1+Swell);
         if(hero&&pipes.Length>0&&Time.time>=nextTick){
             nextTick=Time.time+Random.Range(2f,7f);
             var dir=Random.insideUnitCircle.normalized*Random.Range(4f,12f);

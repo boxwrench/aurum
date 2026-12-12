@@ -59,6 +59,7 @@ public sealed class AudioCheck : MonoBehaviour {
         latch=new CueLatch();
         Check("cue latch partial restore",latch.Observe(1,false)==(0,false)&&latch.Observe(3,false)==(2,false)
             &&latch.Observe(3,true)==(0,true)&&latch.Observe(3,true)==(0,false));
+        Check("poll skipped with progress",!Poll.ShouldPoll(1,false)&&!Poll.ShouldPoll(0,true)&&Poll.ShouldPoll(0,false));
     }
     // Sources the runtime owner creates (SovereignLift's latch on the hero and winch on the counterweight).
     // They join a bus when the runtime calls AudioLevels.Tag; see docs/handoff-scan.md. A new untagged source fails.
@@ -98,6 +99,12 @@ public sealed class AudioCheck : MonoBehaviour {
         yield return new WaitForSeconds(2);
         Check("footfalls present",feet);
         Check("idle silent",feet&&feet.Steps==before);
+        // The roll call: six pings and their listening windows, starting about 1.5 s in.
+        yield return new WaitForSeconds(4.5f);
+        var poll=FindFirstObjectByType<Poll>();
+        Check("poll plays once",poll&&poll.Started&&poll.Done&&poll.Pings==6&&poll.StartedAt<5
+            &&Mathf.Abs(poll.DoneAt-poll.StartedAt-6*(.18f+.55f))<.1f);
+        if(poll)lines.Add($"POLL pings={poll.Pings} started={poll.StartedAt:F2}s done={poll.DoneAt:F2}s");
         Report();
         RouteCheck.Finish(failures==0?0:2);
     }
@@ -137,6 +144,7 @@ public sealed class AudioCheck : MonoBehaviour {
         Check("opening voiced once",voice&&linked&&voice.OpenSounds==1&&Mathf.Abs(voice.OpenedAt-linkedSeen)<=.05f);
         Check("reply on cue",voice&&voice.ReplySounds==1&&Mathf.Abs(voice.RepliedAt-voice.OpenedAt-5.5f)<=.05f);
         CheckSteps();
+        CheckNeglect();
         CheckMix();
         if(voice)lines.Add($"RELAYVOICE pulses={voice.Pulses} maxPeakError={voice.MaxPeakError*1000:F2}ms booms={voice.Booms} terminalPeak={voice.TerminalPeak:F2} reads={voice.ReadSounds}/{recordEvents} opens={voice.OpenSounds} replyDelay={voice.RepliedAt-voice.OpenedAt:F2}s endGain={endGain:F2}");
         Report();
@@ -161,6 +169,14 @@ public sealed class AudioCheck : MonoBehaviour {
         if(written)System.IO.File.WriteAllText(System.IO.Path.ChangeExtension(Recording,".json"),"{"+marks.ToString().TrimEnd(',')+"}");
         Check("route recorded",written);
         lines.Add($"MIX rate={AudioSettings.outputSampleRate} callbacks={(recorder?recorder.Callbacks:0)} peak={(recorder?recorder.Peak:0):F3} dsp/game={dsp/System.Math.Max(game,1e-6):F3} seconds={(recorder?recorder.Seconds:0):F1} shelter={spawnShelter:F2}/{hallShelter:F2} quietestSecond={quietest:F1}dB");
+    }
+    // The failing lamp and the stalled motor in the courtyard.
+    void CheckNeglect(){
+        var n=FindFirstObjectByType<Neglect>();
+        Check("failing lamp found",n&&n.Lamp&&Vector3.Distance(n.Lamp.transform.position,new Vector3(-6,2.26f,-7.43f))<.6f);
+        Check("lamp crackles match dips",n&&n.Dips>0&&n.Crackles==n.Dips);
+        Check("motor stalls",n&&n.Stalls>=1);
+        if(n)lines.Add($"NEGLECT dips={n.Dips} crackles={n.Crackles} stalls={n.Stalls}");
     }
     // Footsteps on the walk from spawn to the hall threshold, then the turn before the return.
     void CheckSteps(){
