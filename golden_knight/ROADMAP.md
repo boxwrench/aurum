@@ -2,6 +2,10 @@
 
 **Current milestone — Aegis Goes Quiet.** Boxwrench recovers two records and opens a signal path to the past. Each chapter should let players discover a part of the lore through an action. This is a playable interpretation of chapter 04. The [story and style guide](../docs/boxwrench.md) distinguishes published events from our choices.
 
+## Current preview · 7035d87
+
+[Upper gallery and quieter playback](review.html#vault) · [Validation log](validation/vault-checks.txt). Test whether the station pulse draws attention to the overhead dial during an uncoached run. Review the quieter mix and repeat live timings with the new geometry. The browser chapter concept for boxwrench.dev remains a future experiment.
+
 ## Movement preview bc38a4b
 
 [Matched clips](review.html#movement) and [checks](validation/motion-bc38a4b.txt) cover braking, reversals, stationary visor tracking and orbit clearance. First-play review, listening and live window timing remain open for this preview.

@@ -39,8 +39,23 @@ button{background:#0e1e17;border-color:#396546}
 #compare:after{content:"";position:absolute;inset:0 auto 0 var(--split);width:1px;background:#bfffd2}
 #split{width:100%;margin:14px 0;accent-color:var(--gold);cursor:ew-resize}
 table{width:100%;border-collapse:collapse;text-align:right;font-size:clamp(11px,1.12vw,15px)}th:first-child{text-align:left}td,th{padding:7px 2px;border-bottom:1px solid var(--line)}caption{text-align:left;color:var(--gold);padding:8px 0}</style>
-<header><b>Aurum / BX-77</b><nav><a href="#movement">Preview</a><a href="#listen">Listen</a><a href="#room">Room</a><a href="#optics">Compare</a><a href="#motion">Motion</a><a href="#look">Materials</a><a href="#play">Play</a><a href="#pace">Timing</a></nav></header>
+<header><b>Aurum / BX-77</b><nav><a href="#vault">Latest</a><a href="#movement">Movement</a><a href="#listen">Listen</a><a href="#room">Room</a><a href="#optics">Compare</a><a href="#motion">Motion</a><a href="#look">Materials</a><a href="#play">Play</a><a href="#pace">Timing</a></nav></header>
 <main>
+<section id="vault">
+<small>Current preview · Linux · 7035d87</small>
+<h2>Above the relay</h2>
+<p>Hold the right mouse button and move the mouse up. Follow the crane past the high windows, then look up between the two consoles. Watch one ring turn crimson on each recovery.</p>
+<figure><video controls muted loop playsinline preload="metadata" style="aspect-ratio:16/9" poster="validation/vault-gallery.jpg" src="validation/vault-tilt.mp4"></video><figcaption>Six-second camera study · linked hall · silent</figcaption></figure>
+<p>New audio controls · Starts at 50%. Use − and + to adjust, M to mute or restore. The game remembers both settings. Older downloads below use the previous volume.</p>
+<nav><a class="download" href="Aurum-7035d87-Linux.tar.gz" download>Latest Linux build ↓</a><a href="Courtyard-7035d87-source.zip" download>Unity source ↓</a><a href="validation/vault-checks.txt">Checks</a><a href="validation/7035d87.sha256">Hashes</a></nav>
+<p>Extract the archive and run <code>Aurum-7035d87/Aurum.x86_64</code>.</p>
+<div class="grid"><figure><a href="validation/vault-bridge.jpg"><img src="validation/vault-bridge.jpg" alt="01 · Foundry crane"></a><figcaption>01 · Foundry crane</figcaption></figure>
+<figure><a href="validation/vault-arch.jpg"><img src="validation/vault-arch.jpg" alt="02 · Gateway fan"></a><figcaption>02 · Gateway fan</figcaption></figure>
+<figure><a href="validation/vault-gallery.jpg"><img src="validation/vault-gallery.jpg" alt="03 · Service gallery"></a><figcaption>03 · Service gallery</figcaption></figure>
+<figure><a href="validation/vault-idle.jpg"><img src="validation/vault-idle.jpg" alt="04 · Both feeds waiting"></a><figcaption>04 · Both feeds waiting</figcaption></figure>
+<figure><a href="validation/vault-single.jpg"><img src="validation/vault-single.jpg" alt="05 · West record recovered"></a><figcaption>05 · West record recovered</figcaption></figure>
+<figure><a href="validation/vault-linked.jpg"><img src="validation/vault-linked.jpg" alt="06 · Both feeds linked"></a><figcaption>06 · Both feeds linked</figcaption></figure>
+</div></section>
 <section id="movement">
 <small>Motion preview · bc38a4b · 30 fps</small>
 <h2>Brake, plant, turn</h2>
@@ -156,6 +171,7 @@ table{width:100%;border-collapse:collapse;text-align:right;font-size:clamp(11px,
 <footer>Local review page · Bookmark this file to reopen it. Keep it in the golden_knight folder beside the builds and validation media.</footer>
 <script>
 const route=document.querySelector('#route');
+route.volume=.5;
 document.querySelectorAll('#listen button').forEach(button=>button.onclick=async()=>{
   route.currentTime=Number(button.dataset.at);
   try{await route.play()}catch{document.querySelector('#cue').textContent='Use the audio player controls or open the Ogg in a local player.'}

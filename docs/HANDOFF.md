@@ -2,6 +2,10 @@
 
 Start with the [implementation plan and working method](IMPLEMENTATION.md). First review the [recorded mix](../audio/chapter-route.ogg). Next, observe a first-time player using F and ask what BX-77 sent and why. Check both doorway edges by hand.
 
+## Current build · 7035d87
+
+Use the [upper hall preview](../golden_knight/review.html#vault). Hold RMB and move up to inspect the overhead rigging and the two indexed rings. The volume keys are minus, plus and M. Confirm the quieter default and saved volume by ear, check orbit return near a wall and observe whether the player follows the pulse unaided. Automated gain and route checks passed. Earlier audio recordings and frame intervals predate the new overhead geometry. Browser delivery on the lore site is deferred.
+
 ## Motion preview · bc38a4b
 
 Open [the movement comparison](../golden_knight/review.html#movement). Extract `Aurum-bc38a4b-Linux.tar.gz` and run the player inside. Check whether braking before the planted half turn feels responsive, whether the cape settles naturally, and whether orbit recovery through the arch feels smooth. Test a pause beside an unread console. Both station orders and the extracted west-first route passed offscreen. Audio and live timing evidence below still belongs to b2056c1. Obtain first-play observations before revising onboarding.

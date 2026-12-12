@@ -47,3 +47,8 @@ Listen before replacing any pick. Round one lives in [sa3_run.py](spike/sa3_run.
 Powered by Stability AI. See [NOTICE](NOTICE) for the model attribution, seed inventory and licensing notes.
 
 The full recording starts at spawn. The legacy mark `leftSpawn` denotes leaving the arch approach near z = 8.3. Compare with the [earlier short run](route-recording.ogg). The current mix leaves headroom for overlapping cues and gives the lock release a separate source from the scheduled booms.
+
+
+### Master volume
+
+The game defaults to 50% of the former master gain (−6.02 dB). Press minus or plus (the equals key also works) for 5% steps. M toggles mute. Adjusting level clears mute. Both settings persist via PlayerPrefs. Automated checks use the default without changing player preferences. The offline review player starts at half volume. The original Ogg file retains its recorded level.

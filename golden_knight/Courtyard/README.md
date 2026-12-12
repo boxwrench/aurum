@@ -28,3 +28,8 @@ LorePalette.cs selects renderers when the scene starts. Register additional runt
 The Linux player includes the prepared sounds. The boot contacts and equipment cues follow the character. The weather mix changes through the arch. Read each station and wait at the open lock to hear the response. The relay remains faintly audible outside. This is a first mix pending listening review.
 
 Powered by Stability AI. See the [audio library and credits](../../audio/README.md) in the repository or the included audio NOTICE in the release.
+
+
+### Master volume
+
+The game defaults to 50% of the former master gain (−6.02 dB). Press minus or plus (the equals key also works) for 5% steps. M toggles mute. Adjusting level clears mute. Both settings persist via PlayerPrefs. Automated checks use the default without changing player preferences. The offline review player starts at half volume. The original Ogg file retains its recorded level.

@@ -127,3 +127,8 @@ For a single reverse-order audio run use `audio/check.sh -westFirst`. The script
 ### Matched movement study
 
 Run `AURUM_STUDY=$(mktemp -d) ./Aurum.x86_64 -batchmode -force-vulkan -aurumMarch -logFile motion.log` from an extracted preview. Set AURUM_STUDY to a known empty directory to keep the PNG sequences together. Offscreen captures use 800 × 600 at a simulated 30 Hz. Compare matching frame numbers and camera angles. REVERSE measures root travel from input reversal, MARCH samples contact slip and PIVOT measures boot support. Use `-aurumTraverse` for five orbit sweeps. The batch relay route skips screenshots and resizing. Keep using a visible player for display checks.
+
+
+### Upper hall review
+
+Run `AURUM_STUDY=/tmp/aurum-vault AURUM_TILT=1 ./Aurum.x86_64 -batchmode -force-vulkan -aurumVault -logFile vault.log` in the extracted directory. Check the master gain, pulse count, single-feed and linked states, and inspect the tilt frames for clipping. Omit AURUM_TILT for stills only. The movement, listening and live window checks remain separate.
