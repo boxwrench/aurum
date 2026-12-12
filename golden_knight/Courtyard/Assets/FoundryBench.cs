@@ -1,0 +1,150 @@
+using System;
+using System.Collections;
+using System.Linq;
+using UnityEngine;
+
+// Fixed views on a real graphics device, with a synchronized pixel read per frame.
+// Results include the readback cost and never include window presentation.
+public class FoundryBench : MonoBehaviour {
+    public static readonly bool Active=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumBench")>=0;
+    public static readonly bool Traverse=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumTraverse")>=0;
+    public static readonly bool Review=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumReview")>=0;
+    public static bool Testing=>Active||Traverse||Review;
+    public Vector3 input;
+    public float yaw;
+    public bool use;
+    RenderTexture target;
+    Camera cam;
+    CharacterController motor;
+    int failures;
+    void Check(string name,bool result){
+        Debug.Log($"ASSERT {name} {result} at {transform.position}");
+        if(!result)failures++;
+    }
+    void Teleport(float x,float z,float facing){
+        motor.enabled=false;
+        transform.SetPositionAndRotation(new Vector3(x,.02f,z),Quaternion.Euler(0,facing,0));
+        motor.enabled=true;
+        yaw=facing;
+        Physics.SyncTransforms();
+    }
+    IEnumerator Move(Vector3 value,int frames){
+        input=value;
+        for(int i=0;i<frames;i++)yield return null;
+        input=Vector3.zero;
+        for(int i=0;i<12;i++)yield return null;
+    }
+    IEnumerator Exercise(){
+        yield return Move(Vector3.forward,310);
+        Check("arrive at arch",transform.position.z>9&&transform.position.z<13);
+        yield return Move(Vector3.back,318);
+        Check("return from arch",transform.position.z< -9);
+        Teleport(3.55f,-3,0);
+        yield return Move(Vector3.forward,70);
+        Check("column blocks",Mathf.Abs(transform.position.z+1.46f)<.12f);
+        yield return Move(Vector3.left,36);
+        yield return Move(Vector3.forward,68);
+        Check("round column",transform.position.z>1);
+        Teleport(6,-3,90);
+        yield return Move(Vector3.forward,50);
+        Check("pipe barrier",transform.position.x>7&&transform.position.x<7.34f);
+        Teleport(0,-12,180);
+        yield return Move(Vector3.forward,70);
+        Check("outer wall",transform.position.z< -13&&transform.position.z> -14.5f);
+        foreach(var position in new[]{new Vector3(6.8f,0,-3),new Vector3(1.45f,0,0),new Vector3(0,0,-13.5f)}){
+            Teleport(position.x,position.z,0);
+            float min=4,max=0;int blocked=0;
+            for(int i=0;i<72;i++){
+                yaw=i*5;yield return null;yield return null;
+                var pivot=transform.position+Vector3.up*1.28f;
+                float distance=Vector3.Distance(cam.transform.position,pivot);
+                min=Mathf.Min(min,distance);max=Mathf.Max(max,distance);
+                if(Physics.Linecast(pivot,cam.transform.position,1<<8))blocked++;
+            }
+            Check($"orbit near {position} min={min:F2} max={max:F2}",blocked==0&&min<2&&max>3);
+        }
+        Teleport(0,-5,0);
+        var prop=GetComponentsInChildren<Transform>().First(t=>t.name=="Prop");
+        yield return Move(Vector3.zero,3);
+        var held=prop.position;
+        use=true;yield return null;use=false;
+        yield return Move(Vector3.forward,75);
+        Check("held pose",Vector3.Distance(prop.position,held)>.2f&&transform.position.z< -4.98f);
+        use=true;yield return null;use=false;
+        yield return Move(Vector3.zero,75);
+        Check("pose restored",Vector3.Distance(prop.position,held)<.02f);
+        yield return Move(Vector3.forward,30);
+        Check("resume",transform.position.z> -3.5f);
+    }
+    static readonly WaitForEndOfFrame End=new WaitForEndOfFrame();
+    IEnumerator Profile(){
+        if(SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null){Check("graphics device",false);yield break;}
+        if(!Application.isBatchMode)QualitySettings.vSyncCount=0;
+        target=new RenderTexture(2560,1440,24,RenderTextureFormat.ARGB32){antiAliasing=2};
+        cam.targetTexture=target;
+        var pixel=new Texture2D(1,1,TextureFormat.RGB24,false);
+        var weather=cam.GetComponent<Storm>();
+        Debug.Log($"BENCH_DEVICE {SystemInfo.graphicsDeviceName} {SystemInfo.graphicsDeviceVersion} {target.width}x{target.height}");
+        int station=0;
+        foreach(float z in new[]{-10f,0f,8f}){
+            Teleport(0,z,0);
+            foreach(string mode in new[]{"full","noReflection","noRain","noSteam"}){
+                weather.BenchmarkMode(mode);
+                var samples=new double[120];
+                double previous=0;
+                for(int i=-24;i<samples.Length;i++){
+                    yield return End;
+                    if(Application.isBatchMode)cam.Render();
+                    RenderTexture.active=target;
+                    pixel.ReadPixels(new Rect(0,0,1,1),0,0,false);
+                    RenderTexture.active=null;
+                    double now=Time.realtimeSinceStartupAsDouble;
+                    if(i>=0)samples[i]=(now-previous)*1000;
+                    previous=now;
+                }
+                Array.Sort(samples);
+                Debug.Log(FormattableString.Invariant($"BENCH_MS {station} {mode} {(.5*(samples[59]+samples[60])):F3} {samples[113]:F3}"));
+                var preview=new Texture2D(16,16,TextureFormat.RGB24,false);
+                RenderTexture.active=target;preview.ReadPixels(new Rect(1272,712,16,16),0,0);RenderTexture.active=null;
+                var pixels=preview.GetPixels();
+                Check("nonempty image",pixels.Any(c=>c!=pixels[0]));Destroy(preview);
+                RouteCheck.Capture(target,"/tmp/foundry-"+station+"-"+mode+".png");
+            }
+            station++;
+        }
+        cam.targetTexture=null;target.Release();
+    }
+    IEnumerator ReviewDisplay(){
+        var hero=GetComponent<Courtyard>();
+        var clip=cam.GetComponent<AudioSource>().clip;
+        var pcm=new float[clip.samples*clip.channels];
+        Check("read rain samples",clip.GetData(pcm,0));
+        double squares=0,steps=0;float peak=0;
+        for(int j=0;j<pcm.Length;j++){
+            squares+=pcm[j]*pcm[j];peak=Mathf.Max(peak,Mathf.Abs(pcm[j]));
+            if(j>=2)steps+=Mathf.Abs(pcm[j]-pcm[j-2]);
+        }
+        float seam=Mathf.Max(Mathf.Abs(pcm[0]-pcm[pcm.Length-2]),Mathf.Abs(pcm[1]-pcm[pcm.Length-1]));
+        Debug.Log($"RAIN_AUDIO peak={peak:F4} rms={Math.Sqrt(squares/pcm.Length):F4} boundary={seam:F4} meanStep={steps/(pcm.Length-2):F4}");
+        Check("audio signal",peak<1&&peak>.001f&&seam<6*steps/(pcm.Length-2));
+        foreach(int width in new[]{960,720}){
+            Screen.SetResolution(width,540,false);
+            for(int i=0;i<8;i++)yield return End;
+            Check("display "+width,Screen.width==width&&Screen.height==540);
+            foreach(int angle in new[]{0,90,180,270}){
+                hero.Hints=angle==0||angle==180;
+                yaw=angle;
+                for(int i=0;i<3;i++)yield return End;
+                RouteCheck.Capture(null,$"/tmp/aurum-review-{width}-{angle}.png");
+            }
+        }
+    }
+    IEnumerator Start(){
+        Time.captureFramerate=30;
+        yield return null;
+        cam=Camera.main;motor=GetComponent<CharacterController>();
+        if(Active)yield return Profile();else if(Review)yield return ReviewDisplay();else yield return Exercise();
+        Debug.Log("FOUNDRY_FAILURES "+failures);
+        RouteCheck.Finish(failures==0?0:2);
+    }
+}

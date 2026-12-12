@@ -29,6 +29,7 @@ public class Courtyard : MonoBehaviour {
  float yaw,pitch=7,speed,clock,phase;
  int direction;
  bool free=true;
+ FoundryBench bench;
  void Start(){
   knight=Instantiate(model,transform).transform;
   knight.localPosition=Vector3.zero;
@@ -52,26 +53,30 @@ public class Courtyard : MonoBehaviour {
   cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.073f,.104f,.148f);
   QualitySettings.shadowDistance=24;QualitySettings.antiAliasing=2;
   Yard.Build(cam,transform);
+  cam.gameObject.AddComponent<LorePalette>().Install(knight,weave);
+  if(FoundryBench.Testing)bench=gameObject.AddComponent<FoundryBench>();
   if(RouteCheck.Active)gameObject.AddComponent<RouteCheck>();
  }
  void Update(){
   float dt=Time.deltaTime;
-  if(Input.GetKeyDown(KeyCode.H))hints=!hints;
+  if(Input.GetKeyDown(KeyCode.H))Hints=!Hints;
   if(Input.GetKeyDown(KeyCode.Escape))Application.Quit();
   if(RouteCheck.Active&&Time.time>2.98f)yaw=145;
-  if(Input.GetMouseButton(1)){
+  if(bench)yaw=bench.yaw;
+  else if(Input.GetMouseButton(1)){
    yaw+=Input.GetAxisRaw("Mouse X")*2.6f;
    pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,-8,62);
   }
-  if(Input.GetKeyDown(KeyCode.E)&&direction==0&&speed<.05f){direction=free?1:-1;free=false;}
+  if((bench?bench.use:Input.GetKeyDown(KeyCode.E))&&direction==0&&speed<.05f){direction=free?1:-1;free=false;}
   if(direction!=0){
    clock=Mathf.Clamp(clock+dt*direction,0,draw.length);
    if(clock<=0||clock>=draw.length){direction=0;free=clock<=0;}
   }
   Vector3 input=new Vector3((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),0,(Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
   if(RouteCheck.Active)input=Time.time<2.8f?Vector3.forward:Vector3.zero;
+  if(bench)input=bench.input;
   Vector3 move=Quaternion.Euler(0,yaw,0)*input.normalized;
-  float goal=free?move.magnitude*((Input.GetKey(KeyCode.LeftShift)||RouteCheck.Active&&Time.time>1)?1.92f:1.06f):0;
+  float goal=free?move.magnitude*((bench||Input.GetKey(KeyCode.LeftShift)||RouteCheck.Active&&Time.time>1)?1.92f:1.06f):0;
   speed=Mathf.MoveTowards(speed,goal,dt*7);
   if(goal>0) transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(move),dt*480);
   motor.Move((transform.forward*speed-Vector3.up*3)*dt);
@@ -89,9 +94,9 @@ public class Courtyard : MonoBehaviour {
   if(Physics.SphereCast(pivot,.19f,back,out var hit,d,1<<8)) d=Mathf.Max(.3f,hit.distance-.07f);
   cam.transform.SetPositionAndRotation(pivot+back*d,rot);
  }
- bool hints=true;
+ public bool Hints {get;set;}=true;
  void OnGUI(){
-  if(!hints||RouteCheck.Active)return;
+  if(!Hints||RouteCheck.Active||(bench&&!FoundryBench.Review))return;
   float scale=Mathf.Min(Screen.width/750f,Screen.height/410f,1.2f);
   GUI.matrix=Matrix4x4.Scale(Vector3.one*scale);
   GUI.color=new Color(.025f,.038f,.055f,.91f);
@@ -99,7 +104,7 @@ public class Courtyard : MonoBehaviour {
   GUI.color=new Color(.94f,.69f,.35f);
   GUI.DrawTexture(new Rect(18,Screen.height/scale-49,3,33),Texture2D.whiteTexture);
   GUI.color=new Color(.93f,.91f,.82f);
-  GUI.Label(new Rect(32,Screen.height/scale-42,660,24),"WASD  Move     Shift  Run     Right mouse  Orbit     E  Draw / return when still     H  Hide     Esc  Quit");
+  GUI.Label(new Rect(32,Screen.height/scale-42,660,24),"WASD  Move     Shift  Run     RMB  Orbit     E  Draw / return     L  Palette     H  Hide     Esc  Quit");
  }
  void OnDestroy(){if(graph.IsValid())graph.Destroy();}
 }

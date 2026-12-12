@@ -32,7 +32,8 @@ def check():
             yield f"Missing or different: {source} and Assets/Knight/{dest}"
 
     for path in ["Foundry.unity", "Courtyard.cs", "Yard.cs", "Storm.cs",
-                 "RouteCheck.cs", "Editor/AurumSetup.cs", "Editor/LocalBuild.cs",
+                 "LorePalette.cs", "Resources/LoreCel.shader", "Resources/LorePlates.shader",
+                 "Resources/LoreGlow.shader", "RouteCheck.cs", "Editor/AurumSetup.cs", "Editor/LocalBuild.cs",
                  "Resources/Wet.shader", "Resources/Vapor.shader",
                  "Resources/Downpour.shader", "Resources/Patina.shader"]:
         if not (ASSETS / path).is_file():

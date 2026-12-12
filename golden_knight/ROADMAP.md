@@ -29,3 +29,7 @@ Local release files are `Aurum-Rain-Linux.tar.gz` and `Courtyard-Rain-source.zip
 - **Automation.** Run source checks on a clean checkout before adding licensed editor and graphical player jobs. Keep GPU measurements on known hardware.
 
 Defer additional districts, new characters and broader gameplay systems until the first playable has a recorded baseline.
+
+## Lore palette v3
+
+The [default preset](Lore.png) adapts the V6 look study to the V7 player. [Gate](LoreGate.png) and [front view](LoreOrbit.png) were captured in the Linux build. The smoke check switched to Rain and back and passed movement and orbit checks. Press L for an interactive comparison. These captures still use software rendering. The local packages are `Aurum-Lore-v3-Linux.tar.gz` and `Courtyard-Lore-v3-source.zip`.

@@ -46,7 +46,7 @@ Leave off `-quit` for this command. [RouteCheck](../golden_knight/Courtyard/Asse
   grep -F 'BUILD_RESULT Succeeded' "$LOGS/build.log"
 ```
 
-Use a graphical session for the standalone test. The player overwrites three captures at `/tmp/aurum15.png`, `/tmp/aurum70.png` and `/tmp/aurum95.png`. Run one test at a time. Check timestamps before using the images.
+Use a graphical session for the standalone test. The player overwrites four captures at `/tmp/aurum15.png`, `/tmp/aurum40.png`, `/tmp/aurum70.png` and `/tmp/aurum95.png`. Run one test at a time. Check timestamps before using the images.
 
 ```sh
 "$PROJECT/Build/Aurum.x86_64" -aurumSmoke -screen-fullscreen 0 \
@@ -61,9 +61,9 @@ Launch `"$PROJECT/Build/Aurum.x86_64"` without flags to play. Check [the control
 Choose a fresh output filename. Include the executable, shared libraries and data directory together. Include current controls in the release notes. For a source archive, include Assets with metadata, Packages, ProjectSettings, the project README and its ignore file. The player archive alone cannot recreate the source.
 
 ```sh
-tar -czf "$LOGS/Aurum-Rain-Linux.tar.gz" --transform='s,^Build,Aurum-Rain,' -C "$PROJECT" Build
-tar -tzf "$LOGS/Aurum-Rain-Linux.tar.gz" > "$LOGS/contents.txt"
-sha256sum "$LOGS/Aurum-Rain-Linux.tar.gz"
+tar -czf "$LOGS/Aurum-Lore-v3-Linux.tar.gz" --transform='s,^Build,Aurum-Lore-v3,' -C "$PROJECT" Build
+tar -tzf "$LOGS/Aurum-Lore-v3-Linux.tar.gz" > "$LOGS/contents.txt"
+sha256sum "$LOGS/Aurum-Lore-v3-Linux.tar.gz"
 ```
 
 Extract into an empty directory and rerun the player check there before distributing. Record the build revision, editor version, checksum and test outcomes with the release.
