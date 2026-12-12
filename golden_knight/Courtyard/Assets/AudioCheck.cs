@@ -18,6 +18,14 @@ public sealed class AudioCheck : MonoBehaviour {
     int lastRecords,recordEvents;
     float linkedSeen=-1;
     int readsAtLink=-1,opensBeforeLink;
+    // the listener's mix, the clocks and the shelter blend
+    public const string Recording="/tmp/aurum-audio-route.wav";
+    AudioRecorder recorder;
+    Soundscape scape;
+    double dspStart,gameStart;
+    float spawnShelter=-1,hallShelter=-1;
+    readonly System.Text.StringBuilder marks=new System.Text.StringBuilder();
+    void Mark(string name){if(recorder)marks.Append($"\"{name}\":{recorder.Seconds:F3},");}
     RelayVoice voice;
     Footfalls feet;
     float leftSpawnAt=-1,thresholdAt=-1;
@@ -32,6 +40,15 @@ public sealed class AudioCheck : MonoBehaviour {
         // Render at a steady 30 fps so the bench's fixed-step game time keeps pace with the audio clock.
         if(!Application.isBatchMode)QualitySettings.vSyncCount=0; // no swap chain in batch mode; setting it crashes
         Application.targetFrameRate=30;
+        // OnAudioFilterRead on an object that also holds an AudioSource filters that source, not the listener,
+        // and Storm keeps its (muted) rain source on the camera. Listen from a child that holds nothing else.
+        var ears=FindFirstObjectByType<AudioListener>();
+        var child=new GameObject("Test ears");child.transform.SetParent(ears.transform,false);
+        ears.enabled=false;
+        child.AddComponent<AudioListener>();
+        recorder=child.AddComponent<AudioRecorder>();
+        scape=FindFirstObjectByType<Soundscape>();
+        dspStart=AudioSettings.dspTime;gameStart=Time.timeAsDouble;
         if(!FoundryBench.Testing)StartCoroutine(Idle());
     }
     IEnumerator Idle(){
@@ -50,8 +67,10 @@ public sealed class AudioCheck : MonoBehaviour {
         float z=hero.position.z;
         if(!leftSpawn&&Mathf.Abs(z-8)<.05f&&voice)spawnGain=voice.RelayGain;
         if(!feet)feet=FindFirstObjectByType<Footfalls>();
-        if(!leftSpawn&&z>8.3f&&spawnGain>=0){leftSpawn=true;leftSpawnAt=Time.time;}
-        if(leftSpawn&&thresholdAt<0&&z>19.6f)thresholdAt=Time.time;
+        if(!leftSpawn&&Mathf.Abs(z-8)<.05f&&scape)spawnShelter=scape.ShelterWeight;
+        if(!leftSpawn&&z>8.3f&&spawnGain>=0){leftSpawn=true;leftSpawnAt=Time.time;Mark("leftSpawn");}
+        if(leftSpawn&&thresholdAt<0&&z>19.6f){thresholdAt=Time.time;Mark("threshold");}
+        if(z>24&&scape)hallShelter=Mathf.Max(hallShelter,scape.ShelterWeight);
         if(z>25.3f){reachedDais=true;if(voice)daisGain=Mathf.Max(daisGain,voice.RelayGain);}
         if(reachedDais&&z<11)returned=true;
         if(voice)endGain=voice.RelayGain;
@@ -59,7 +78,7 @@ public sealed class AudioCheck : MonoBehaviour {
         if(signal&&voice){
             if(signal.Records!=lastRecords){recordEvents+=System.Convert.ToString(signal.Records&~lastRecords,2).Replace("0","").Length;lastRecords=signal.Records;}
             if(!signal.Linked)opensBeforeLink=voice.OpenSounds;
-            if(signal.Linked&&linkedSeen<0){linkedSeen=Time.time;readsAtLink=voice.ReadSounds;}
+            if(signal.Linked&&linkedSeen<0){linkedSeen=Time.time;readsAtLink=voice.ReadSounds;Mark("linked");}
         }
     }
     void Watch(string message,string stack,LogType type){
@@ -78,6 +97,7 @@ public sealed class AudioCheck : MonoBehaviour {
         Check("opening voiced once",voice&&linked&&voice.OpenSounds==1&&Mathf.Abs(voice.OpenedAt-linkedSeen)<=.05f);
         Check("reply on cue",voice&&voice.ReplySounds==1&&Mathf.Abs(voice.RepliedAt-voice.OpenedAt-5.5f)<=.05f);
         CheckSteps();
+        CheckMix();
         if(voice)lines.Add($"RELAYVOICE pulses={voice.Pulses} maxPeakError={voice.MaxPeakError*1000:F2}ms booms={voice.Booms} terminalPeak={voice.TerminalPeak:F2} reads={voice.ReadSounds}/{recordEvents} opens={voice.OpenSounds} replyDelay={voice.RepliedAt-voice.OpenedAt:F2}s endGain={endGain:F2}");
         Report();
     }
@@ -85,6 +105,22 @@ public sealed class AudioCheck : MonoBehaviour {
         foreach(var l in lines)Debug.Log(l);
         lines.Clear();
         Debug.Log("AUDIO_FAILURES "+failures);
+    }
+    // The audio device ran, the game and audio clocks kept pace, nothing clipped, the rain changed under the arch.
+    void CheckMix(){
+        double dsp=AudioSettings.dspTime-dspStart,game=Time.timeAsDouble-gameStart;
+        Check("audio device live",AudioSettings.outputSampleRate>0&&recorder&&recorder.Callbacks>0);
+        Check("clocks agree",game>1&&System.Math.Abs(dsp/game-1)<.05);
+        Check("listener below full scale",recorder&&recorder.Callbacks>0&&recorder.Peak<.999f);
+        float quietest=recorder?recorder.QuietestSecondDb(1):-180;
+        Check("mix never silent",quietest>-60);
+        Check("zone open at spawn",spawnShelter>=0&&spawnShelter<.05f);
+        Check("zone sheltered in hall",hallShelter>.95f);
+        Mark("end");
+        bool written=recorder&&recorder.Write(Recording);
+        if(written)System.IO.File.WriteAllText(System.IO.Path.ChangeExtension(Recording,".json"),"{"+marks.ToString().TrimEnd(',')+"}");
+        Check("route recorded",written);
+        lines.Add($"MIX rate={AudioSettings.outputSampleRate} callbacks={(recorder?recorder.Callbacks:0)} peak={(recorder?recorder.Peak:0):F3} dsp/game={dsp/System.Math.Max(game,1e-6):F3} seconds={(recorder?recorder.Seconds:0):F1} shelter={spawnShelter:F2}/{hallShelter:F2} quietestSecond={quietest:F1}dB");
     }
     // Footsteps on the walk from spawn to the hall threshold, then the turn before the return.
     void CheckSteps(){
@@ -105,6 +141,7 @@ public sealed class AudioCheck : MonoBehaviour {
         Check("step interval",pairs>0&&shortest>=.3f&&longest<=1.3f);
         Check("feet alternate",pairs>0&&alternate>=.8f*pairs);
         Check("turn steps",feet.TurnSteps>=1);
+        if(pairs>0)marks.Append($"\"stepInterval\":{(shortest+longest)/2:F3},");
         lines.Add($"FOOTFALLS steps={feet.Steps} walking={walk.Count} interval={shortest:F2}-{longest:F2}s alternate={alternate}/{pairs} turn={feet.TurnSteps}");
     }
 }

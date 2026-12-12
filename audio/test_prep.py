@@ -1,7 +1,7 @@
 """Checks for the prepared Foundry audio assets (plan Task 1) and the route recording (Task 5).
 
 usage: python -I test_prep.py <Resources/Audio dir>
-       python -I test_prep.py --route <recording.wav> <route game seconds>
+       python -I test_prep.py --route <recording.wav>   (reads the marks from recording.json)
 Exits non-zero with a list of failures.
 """
 import glob, os, subprocess, sys
@@ -35,6 +35,9 @@ def check_assets(root):
         if not find(root, name):
             fails.append(f"missing {name}")
     foot = [p for p in glob.glob(os.path.join(root, "foot", "foot_*")) if not p.endswith(".meta")]
+    for p in foot:
+        if len(load(p)) > 2.0 * SR + 1:
+            fails.append(f"{os.path.relpath(p, root)} longer than 2 s; tails overlap at running pace")
     armour = [p for p in glob.glob(os.path.join(root, "armour", "armour_*")) if not p.endswith(".meta")]
     pipes = [p for p in glob.glob(os.path.join(root, "pipes", "pipe_*")) if not p.endswith(".meta")]
     if len(foot) < 14:
@@ -74,32 +77,51 @@ def check_assets(root):
     return fails
 
 
-def check_route(path, game_seconds):
+def check_route(path):
+    """The route recording against the marks AudioCheck writes beside it (seconds into the recording)."""
+    import json
+    marks = json.load(open(os.path.splitext(path)[0] + ".json"))
     fails = []
     x = load(path).mean(1)
     dur = len(x) / SR
-    if abs(dur - game_seconds) > 0.1 * game_seconds:
-        fails.append(f"recording {dur:.1f}s vs route {game_seconds:.1f}s")
-    win = SR // 2
-    rms = np.sqrt(np.convolve(x ** 2, np.ones(win) / win, "valid")[::win])
-    n = len(rms)
-    if n >= 10:
-        spawn, hall = rms[: n // 6].mean(), rms[n // 3: n // 2].mean()
-        if hall <= spawn:
-            fails.append(f"hall stretch RMS {hall:.4f} not above spawn {spawn:.4f}")
-    # onsets in the forward walk: the second sixth of the route
-    seg = x[len(x) // 6: len(x) // 3]
-    env = np.convolve(np.abs(seg), np.ones(480) / 480, "same")
-    peaks = [i for i in range(1, len(env) - 1, 240) if env[i] > 3 * np.median(env)]
-    onsets = 1 + sum(1 for a, b in zip(peaks, peaks[1:]) if b - a > SR * 0.25)
-    if onsets < 6:
-        fails.append(f"only {onsets} onsets in the forward walk, need >= 6")
+    if abs(dur - marks["end"]) > 0.1 * marks["end"]:
+        fails.append(f"recording {dur:.1f}s vs route {marks['end']:.1f}s")
+    if np.abs(x).max() >= 0.999:
+        fails.append("recording reaches full scale")
+    seg = lambda a, b: x[int(a * SR):int(b * SR)]
+    rms = lambda v: 20 * np.log10(np.sqrt((v ** 2).mean()) + 1e-12)
+    walk = seg(marks["leftSpawn"], marks["threshold"])
+    # The body of a footfall: above the reactor's sub pulse, below the rain's hiss.
+    from scipy.signal import butter, sosfilt
+    body = sosfilt(butter(4, [90, 2000], "bandpass", fs=SR, output="sos"), walk)
+    # Each step should stand out as a beat at the measured step rate: the 10 ms envelope (in dB) of the footfall
+    # band has a spectral peak there. Peaks are not counted one by one, because the approved clips ring for
+    # about half a second and overlap at the 0.33 s charge pace.
+    hop = SR // 100
+    env = np.sqrt(np.convolve(body ** 2, np.ones(960) / 960, "same"))[::hop]
+    env = 20 * np.log10(env + 1e-9)
+    env -= env.mean()
+    power = np.abs(np.fft.rfft(env * np.hanning(len(env)))) ** 2
+    freq = np.fft.rfftfreq(len(env), 1 / 100)
+    f0 = 1 / marks.get("stepInterval", 1)
+    beat = (freq > 0.85 * f0) & (freq < 1.15 * f0)
+    rest = (freq > 0.5) & (freq < 10) & ~beat
+    floor = np.median(power[rest]) if rest.any() else 0
+    ratio = power[beat].max() / floor if beat.any() and floor > 0 else 0  # silence has no beat
+    if "stepInterval" not in marks or ratio < 4:
+        fails.append(f"footfall beat at {f0:.2f} Hz only {ratio:.1f}x the median envelope power, need >= 4")
+    if "linked" in marks:
+        opening, walking = rms(seg(marks["linked"], marks["linked"] + 1.5)), rms(walk)
+        if opening <= walking + 1:
+            fails.append(f"opening {opening:.1f} dB not above the walk {walking:.1f} dB")
+    else:
+        fails.append("route never opened the lock")
     return fails
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "--route":
-        fails = check_route(sys.argv[2], float(sys.argv[3]))
+        fails = check_route(sys.argv[2])
     else:
         fails = check_assets(sys.argv[1])
     for f in fails:

@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class Soundscape : MonoBehaviour {
     public Transform hero;
     public float ShelterWeight{get;private set;}
-    const float ArchStart=15f,HallThreshold=19.7f;
+    const float ArchStart=15f,HallThreshold=19.7f,RainLevel=.55f; // beds sit under the footfalls
     AudioSource keep,rainOpen,rainSheltered,oldRain;
     AudioClip[] pipes;
     float nextTick;
@@ -49,8 +49,8 @@ public sealed class Soundscape : MonoBehaviour {
         z.reflections=-900;z.reverb=-200;z.reverbDelay=.04f;z.diffusion=100;z.density=100;
     }
     void Start(){
-        keep=Bed("keep",.55f);
-        rainOpen=Bed("rain_open",.9f);
+        keep=Bed("keep",.4f);
+        rainOpen=Bed("rain_open",RainLevel);
         rainSheltered=Bed("rain_sheltered",0);
         var steam=Clusters("Steam",1.5f);
         foreach(var p in steam)Emitter("steam",p,.7f,14);
@@ -67,8 +67,8 @@ public sealed class Soundscape : MonoBehaviour {
             if(s.clip&&s.clip.name=="Rain on steel"){oldRain=s;s.volume=0;}
         float z=hero?hero.position.z:0;
         ShelterWeight=Mathf.SmoothStep(0,1,Mathf.InverseLerp(ArchStart,HallThreshold,z));
-        rainOpen.volume=.9f*(1-ShelterWeight);
-        rainSheltered.volume=.9f*ShelterWeight;
+        rainOpen.volume=RainLevel*(1-ShelterWeight);
+        rainSheltered.volume=RainLevel*ShelterWeight;
         if(hero&&pipes.Length>0&&Time.time>=nextTick){
             nextTick=Time.time+Random.Range(2f,7f);
             var dir=Random.insideUnitCircle.normalized*Random.Range(4f,12f);

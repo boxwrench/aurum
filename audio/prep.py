@@ -38,6 +38,17 @@ def fade_out(x, sec=0.05):
     return x
 
 
+def tail_to(x, sec=2.0, fade=0.8):
+    """Cap a one-shot at sec, fading over its last fade seconds. Running steps fall 0.33 s apart."""
+    n = int(sec * SR)
+    if len(x) <= n:
+        return x
+    x = x[:n].copy()
+    f = int(fade * SR)
+    x[-f:] *= np.linspace(1, 0, f) ** 2
+    return x
+
+
 def peak_to(x, db):
     return x * (10 ** (db / 20) / max(np.abs(x).max(), 1e-12))
 
@@ -106,7 +117,7 @@ def main(src, out):
     for p in S("march_*"):
         feet += [mono(s) for s in slices(load(p), 2.5)]
     for i, x in enumerate(feet):
-        write(out, f"foot/foot_{i:02d}", peak_to(fade_out(x, 0.1), -3.0), wav=True)
+        write(out, f"foot/foot_{i:02d}", peak_to(tail_to(fade_out(x, 0.1)), -3.0), wav=True)
     armour = [mono(trim_lead(load(p))) for p in S("armour_dense_*") + S("armour_creak_*")]
     for i, x in enumerate(armour):
         write(out, f"armour/armour_{i:02d}", peak_to(fade_out(x, 0.1), -3.0), wav=True)

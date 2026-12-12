@@ -21,7 +21,7 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
 | 3 Reactor and relay in step | **done** | `audio/check.sh` → 5 relay asserts True, `RELAYVOICE pulses=9 maxPeakError≈0.32ms booms=2 terminalPeak=0.80` over 4 runs, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. |
 | 4 Footfalls, armour, draw | **done** | `audio/check.sh`: idle → `idle silent True`. Route → `FOOTFALLS steps=61 walking=17 interval=0.33-0.33s alternate=16/16 turn=5`, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. |
 | 4b Story beats on the narrative build (added) | **done** | Merged `feature/window-pacing` at a9525c5. `audio/check.sh` → `reads=2/2 opens=1 replyDelay=5.50s endGain=0.22 maxPeakError=1.04ms`, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. |
-| 5 Audio check and route recording | todo | |
+| 5 Audio check and route recording | **done** | `audio/check.sh` → `MIX peak=0.798 dsp/game=1.000 quietestSecond=-23.4dB shelter=0.00/1.00`, all ASSERT True. `$PY -I audio/test_prep.py --route /tmp/aurum-audio-route.wav` → PASS (footfall beat 14.1× at 3.00 Hz; silence 0×, noise 2.7×). Recording: `audio/route-recording.ogg` and `.json` marks. |
 | 6 Docs, primer, credits | todo | |
 
 **Rulings** (decisions made during execution that differ from or settle the plan):
@@ -51,6 +51,11 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
   The lock's "needs both records" rejection has no public signal, so it stays silent. Beats are seen one frame after `Read()` at most (≤ 33 ms).
 - T4b: the scheduling lookahead dropped from 0.3 s to 0.12 s. The longer narrative route has frame hitches (the mid-route resize), and the bench's frame-counted clock drifted 8.5 ms over 0.3 s. Error is now 1.04 ms.
 - T4b: "relay quiet after return" became "relay recedes after return" (< 0.15 unlinked, < 0.3 linked) plus "open link heard outside" (≥ 0.15 when linked).
+- T5 (bug found and fixed): the first recorder sat on the camera. Storm's AudioSource is also there, and on an object holding an AudioSource `OnAudioFilterRead` filters that source, not the listener. So it recorded only the muted rain, digital silence after 1 s. The new "mix never silent" check (quietest second > −60 dB) caught it. In test runs AudioCheck now disables the camera listener and listens from a child "Test ears" object.
+- T5 (mix): the recording showed footfalls only ~7 dB above a floor dominated by the 20–90 Hz reactor and relay sub, and by long footfall tails overlapping at the 0.33 s charge pace. Changes: reactor volume 0.6→0.35; footfall source min distance 1.5→4 m (max 40); open and sheltered rain 0.9→0.55; keep 0.55→0.4; prep caps footfalls at 2 s with a 0.8 s fade (`tail_to`, tested by a clip-length check). These are first passes, to be tuned by listening.
+- T5: the plan's "≥ 6 onset peaks on the walk" became a step-rhythm check. The 10 ms envelope of the 90–2000 Hz footfall band must have a spectral peak at the measured step rate (`stepInterval` in the marks) at least 4× the median envelope power. The approved SA3 footfalls ring for ~0.5 s and overlap at charge pace, so separate peaks never stand clear even when every step is audible.
+- T5: the recording's marks (`leftSpawn`, `threshold`, `linked`, `stepInterval`, `end`, in seconds of recording) are written to `/tmp/aurum-audio-route.json` beside the WAV and copied to `audio/route-recording.json`.
+- T5 (known flake): one run made while the user played another build on the same GPU missed the beat by 11.7 ms, with clocks 1.3 % apart. The bench counts game time in frames (`captureFramerate`), so hitches stretch it against the audio clock. In normal play `Time.time` follows real time and a hitch does not move a scheduled pulse. Rerun `audio/check.sh` on an idle GPU before treating "reactor on beat" as a regression.
 - T2: AudioBoot adds only `Soundscape` for now. Tasks 3–5 each add their own `AddComponent` line to `AudioBoot.Runner.Start`.
 
 ## Global Constraints
@@ -186,7 +191,7 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
 - Consumes `Soundscape`, `RelayVoice` and `Footfalls` (above), and `FoundryBench`'s public `transform` position over time. It does not call or edit `FoundryBench`.
 - Produces `/tmp/aurum-audio-route.wav` (48 kHz stereo 16-bit) and log lines `ASSERT … ` plus `AUDIO_FAILURES <n>`.
 
-- [ ] **Step 1: Implement `AudioCheck`.** With `-aurumAudio` it:
+- [x] **Step 1: Implement `AudioCheck`.** With `-aurumAudio` it:
   - Sets `Application.targetFrameRate = 30`.
   - Adds a recorder component on the `AudioListener` object, whose `OnAudioFilterRead` appends samples to a buffer and tracks peak and callback count.
   - Samples the hero position each frame to decide which route phase is active: spawn idle, forward, dais, turn, return.
@@ -197,12 +202,12 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
     - `zone open at spawn`: ShelterWeight < 0.05 at z = 8.
     - `zone sheltered in hall`: ShelterWeight > 0.95 at z > 24.
   - When `FoundryBench` logs `FOUNDRY_FAILURES`, it writes the WAV, logs `AUDIO_FAILURES <n>`, and flushes in `OnApplicationQuit`.
-- [ ] **Step 2: Run the player** with `-aurumRelay -aurumAudio`, first in `-batchmode -force-vulkan`. If `audio device live` fails, rerun windowed with `-screen-fullscreen 0 -screen-width 960 -screen-height 540` and record that batch mode has no audio in the docs. Expected: `AUDIO_FAILURES 0` and `FOUNDRY_FAILURES 0`.
-- [ ] **Step 3: Verify the recording offline.** Run `python -I audio/test_prep.py --route /tmp/aurum-audio-route.wav`. It checks:
+- [x] **Step 2: Run the player** with `-aurumRelay -aurumAudio`, first in `-batchmode -force-vulkan`. If `audio device live` fails, rerun windowed with `-screen-fullscreen 0 -screen-width 960 -screen-height 540` and record that batch mode has no audio in the docs. Expected: `AUDIO_FAILURES 0` and `FOUNDRY_FAILURES 0`.
+- [x] **Step 3: Verify the recording offline.** Run `python -I audio/test_prep.py --route /tmp/aurum-audio-route.wav`. It checks:
   - The duration is within 10 % of the route's game time.
   - RMS at the hall stretch exceeds RMS at spawn, because the relay is louder there.
   - There are ≥ 6 onset peaks in the forward-walk stretch.
-- [ ] **Step 4: Copy the recording** to `audio/route-recording.ogg` (≤ 2 MB) for the user's review, then commit with the message "Check audio timing, zones and levels on the relay route and record it".
+- [x] **Step 4: Copy the recording** to `audio/route-recording.ogg` (≤ 2 MB) for the user's review, then commit with the message "Check audio timing, zones and levels on the relay route and record it".
 
 ### Task 6: Docs, primer and credits
 

@@ -39,7 +39,7 @@ public sealed class Footfalls : MonoBehaviour {
             var s=new GameObject("Footfall "+i).AddComponent<AudioSource>();
             s.transform.SetParent(transform,false);
             s.playOnAwake=false;s.spatialBlend=1;s.rolloffMode=AudioRolloffMode.Logarithmic;
-            s.minDistance=1.5f;s.maxDistance=30;s.dopplerLevel=0;
+            s.minDistance=4;s.maxDistance=40;s.dopplerLevel=0; // mass carries: full weight out to the camera
             pool[i]=s;
         }
         lastYaw=transform.eulerAngles.y;

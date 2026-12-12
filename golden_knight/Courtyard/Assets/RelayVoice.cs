@@ -55,7 +55,7 @@ public sealed class RelayVoice : MonoBehaviour {
         var place=new GameObject("Relay voice").transform;
         for(int i=0;i<2;i++){
             reactor[i]=Source("Reactor "+i,"reactor",hero,hero.position+Vector3.up*1.4f,.3f,2,30);
-            reactor[i].volume=.6f;
+            reactor[i].volume=.35f; // felt under the footfalls, not over them
             relay[i]=Source("Relay "+i,"relay_body",place,HexLock,.85f,4,60);
         }
         boom=Source("Relay boom","relay_boom",place,HexLock,.85f,5,80);
