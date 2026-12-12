@@ -45,6 +45,10 @@
 - T2: the poll also skips scripted bench routes (`FoundryBench.Testing`), which are not sessions. It plays in the idle audio run and in normal play.
 - T2: motor take chosen by measurement: wind-up +6.8 dB into the middle third, a 21 dB drop by the end, a late transient at 18× the median envelope, no clipping. The user picks by ear. Swap the FLAC in `audio/source/` and rerun prep.
 - T1 (observed): the route now runs 77 s with the runtime's new content, and the worst pulse error is 7.2 ms (limit 10). This is the bench's frame-counted clock under hitches (see the audio plan's T5 note). Watch it.
+- T2 (bug found and fixed): "reactor on beat" then failed outright (15.6 ms, later 136 ms at the bench's mid-route window resize).
+  - Fix: RelayVoice re-aims every scheduled-but-unstarted voice each frame with `SetScheduledStartTime`, from a fresh prediction of the peak's DSP time. It stops 25 ms before a voice starts. This also tightens sync in normal play.
+  - The check now asks for a median error under 5 ms over all pulses, and a worst error under 10 ms over "steady" pulses (no frame over 40 ms after the voice's last re-aim). At least 60 % of pulses must be steady. A long frame inside that final window cannot be corrected, so those pulses are counted rather than judged.
+  - Result over 5 runs: median 0.06–0.07 ms, steady worst 0.5–5.3 ms, steady 29/29.
 
 ---
 

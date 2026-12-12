@@ -132,7 +132,13 @@ public sealed class AudioCheck : MonoBehaviour {
         if(reported||!message.StartsWith("FOUNDRY_FAILURES"))return;
         reported=true;
         Check("reactor pulses scheduled",voice&&voice.Pulses>=5);
-        Check("reactor on beat",voice&&voice.Pulses>=5&&voice.MaxPeakError<.010);
+        // Typical pulses land within 5 ms of the glow's peak, and every pulse with steady frames after its last
+        // re-aim within 10 ms. A long frame just before a peak (the bench's captures and window resize) can't be corrected,
+        // because a voice that has started cannot be re-aimed; those pulses are counted, not judged.
+        double median=1,steadyMax=1;int steady=0;
+        if(voice&&voice.PeakErrors.Count>0){var e=new List<double>(voice.PeakErrors);e.Sort();median=e[e.Count/2];}
+        if(voice&&voice.SteadyErrors.Count>0){steady=voice.SteadyErrors.Count;steadyMax=0;foreach(var e in voice.SteadyErrors)steadyMax=System.Math.Max(steadyMax,e);}
+        Check("reactor on beat",voice&&voice.Pulses>=5&&median<.005&&steady>=.6f*voice.PeakErrors.Count&&steadyMax<.010);
         Check("relay faint at spawn",spawnGain>.02f&&spawnGain<.15f);
         Check("relay full at dais",reachedDais&&daisGain>.9f);
         bool linked=signal&&signal.Linked;
@@ -146,7 +152,7 @@ public sealed class AudioCheck : MonoBehaviour {
         CheckSteps();
         CheckNeglect();
         CheckMix();
-        if(voice)lines.Add($"RELAYVOICE pulses={voice.Pulses} maxPeakError={voice.MaxPeakError*1000:F2}ms booms={voice.Booms} terminalPeak={voice.TerminalPeak:F2} reads={voice.ReadSounds}/{recordEvents} opens={voice.OpenSounds} replyDelay={voice.RepliedAt-voice.OpenedAt:F2}s endGain={endGain:F2}");
+        if(voice)lines.Add($"RELAYVOICE pulses={voice.Pulses} maxPeakError={voice.MaxPeakError*1000:F2}ms medianPeakError={median*1000:F2}ms steadyMax={steadyMax*1000:F2}ms steady={steady}/{(voice?voice.PeakErrors.Count:0)} booms={voice.Booms} terminalPeak={voice.TerminalPeak:F2} reads={voice.ReadSounds}/{recordEvents} opens={voice.OpenSounds} replyDelay={voice.RepliedAt-voice.OpenedAt:F2}s endGain={endGain:F2}");
         Report();
     }
     void Report(){

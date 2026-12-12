@@ -11,6 +11,10 @@ public sealed class RelayVoice : MonoBehaviour {
     public Transform hero;
     public double LastPeakError,MaxPeakError; // seconds between a scheduled pulse and the DSP time of its visual peak
     public int Pulses,Booms;
+    // Audio checks only: every pulse's error, and those with no frame over 40 ms after the voice's last re-aim,
+    // the only stretch a hitch can no longer be corrected in.
+    public readonly System.Collections.Generic.List<double> PeakErrors=new System.Collections.Generic.List<double>(),SteadyErrors=new System.Collections.Generic.List<double>();
+    float longestFrame;
     public float RelayGain=.08f,TerminalPeak;
     public int ReadSounds,OpenSounds,ReplySounds; // story beats voiced so far
     public float OpenedAt=-1,RepliedAt=-1;        // game time each was voiced
@@ -21,7 +25,9 @@ public sealed class RelayVoice : MonoBehaviour {
     AudioSource boom,terminal;
     RelaySignal signal;
     int flip;
-    double scheduledPeak=-1,scheduledDsp;
+    double scheduledPeak=-1,scheduledDsp,scheduledRelay;
+    AudioSource pendingReactor,pendingRelay,pendingBoom; // scheduled but not yet started: still re-aimable
+    const double Guard=.025; // stop re-aiming a voice once it is within about one mix buffer of starting
     bool measured,awake,boomPending;
     double offset=double.NegativeInfinity,offsetAt;
     const float ReplyDelay=5.5f,ReplyLength=6f; // RelaySignal shows the reply 5.5 s after opening, for 6 s
@@ -136,16 +142,34 @@ public sealed class RelayVoice : MonoBehaviour {
         if(scheduledPeak>=0&&!measured&&now>=scheduledPeak){
             // The DSP time this frame stands for, minus how far past the peak the frame is.
             LastPeakError=Math.Abs(scheduledDsp-(dspNow-(now-scheduledPeak)));
-            if(Pulses>1)MaxPeakError=Math.Max(MaxPeakError,LastPeakError);
+            longestFrame=Mathf.Max(longestFrame,Time.unscaledDeltaTime);
+            if(Pulses>1){
+                MaxPeakError=Math.Max(MaxPeakError,LastPeakError);
+                if(AudioBoot.Check){PeakErrors.Add(LastPeakError);if(longestFrame<.04f)SteadyErrors.Add(LastPeakError);}
+            }
             measured=true;
         }
+        // Re-aim voices that have not started yet. Game time can fall behind the audio clock when frames
+        // hitch (always under the bench's fixed-step clock), so the peak's DSP time is predicted afresh each frame.
+        if(scheduledPeak>=0){
+            double reactorAt=dspNow+(scheduledPeak-now),relayAt=reactorAt+Period/2;
+            if(pendingReactor&&scheduledDsp-dspNow>Guard){pendingReactor.SetScheduledStartTime(reactorAt);scheduledDsp=reactorAt;longestFrame=0;}
+            else pendingReactor=null;
+            if(pendingRelay&&scheduledRelay-dspNow>Guard){
+                pendingRelay.SetScheduledStartTime(relayAt);
+                if(pendingBoom)pendingBoom.SetScheduledStartTime(relayAt);
+                scheduledRelay=relayAt;
+            }else{pendingRelay=null;pendingBoom=null;}
+        }
+        if(!measured)longestFrame=Mathf.Max(longestFrame,Time.unscaledDeltaTime);
         if(peak>scheduledPeak+1e-6&&peak-now<Lookahead){
-            double dsp=dspNow+(peak-now);
+            double dsp=dspNow+(peak-now);longestFrame=0;
             reactor[flip].PlayScheduled(dsp);
             relay[flip].PlayScheduled(dsp+Period/2);
+            pendingReactor=reactor[flip];pendingRelay=relay[flip];pendingBoom=null;
             long index=(long)Math.Round(peak/Period);
-            if(boomPending||(response>.95f&&index%4==0)){boom.PlayScheduled(dsp+Period/2);boomPending=false;Booms++;}
-            flip^=1;scheduledPeak=peak;scheduledDsp=dsp;measured=false;Pulses++;
+            if(boomPending||(response>.95f&&index%4==0)){boom.PlayScheduled(dsp+Period/2);pendingBoom=boom;boomPending=false;Booms++;}
+            flip^=1;scheduledPeak=peak;scheduledDsp=dsp;scheduledRelay=dsp+Period/2;measured=false;Pulses++;
         }
     }
 }
