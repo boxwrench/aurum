@@ -81,6 +81,10 @@ Keep the planted turn and the updated relay dais as the visual baseline. The cre
 The creator supplied the chapter 02 artwork and requested the return through the rain. The lift and 256 m depth are playable staging. The view represents BX-77 remembering the Vanguard, preserving the present-day silence. The figures in the memory belong to the illustration.
 
 
-## Relay key and Keep matte · 91a883a
+## Keeper seal · 487d599
+
+Repeat the chest hexagon at three scales across the pommel, altar and lock. Let the guard suggest open wrench jaws. The Sovereign echoes the silhouette of BX-77 in a seated monument joined to the building by metallic ribs and conduits. This interpretation leaves its identity open.
+
+## Earlier relay key and Keep matte · 91a883a
 
 The hexagonal key and three filaments echo the central lock. Treat the key as a playable interpretation. A new generated matte based on the creator’s reference sits behind physical foreground architecture. Preserve the supplied image as the separate memory. Review the [in-engine shots and clean reference pack](../golden_knight/review.html#keep) before local image-to-video experiments.

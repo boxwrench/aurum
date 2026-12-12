@@ -2,7 +2,11 @@
 
 Start with the [implementation plan and working method](IMPLEMENTATION.md). First review the [recorded mix](../audio/chapter-route.ogg). Next, observe a first-time player using F and ask what BX-77 sent and why. Check both doorway edges by hand.
 
-## Current build · 91a883a
+## Current build · 487d599
+
+[Review the seal and throne](../golden_knight/review.html#throne) · [Checks](../golden_knight/validation/throne-checks.txt). E draws or stows. Read both amber stations with F. Press F at the right altar to imprint the hilt. Stop at the central lock with the sword stowed and press F to connect. Space skips the shot. Return through the rain past spawn to board the lift. Both record orders passed, including the packaged west-first skip. Next, watch a new player find the altar and check whether the connection reads clearly without hints. Review mouse recapture and the mix by hand.
+
+## Earlier preview · 91a883a
 
 [Latest review and H3 first frames](../golden_knight/review.html#keep). Mouse look is captured by default. Tab releases or recaptures, left click recaptures. Read both records with F. Stop at the dais, E to present the key, F to connect and Space to skip the shot. E also stows a key presented elsewhere. Walk through the automatic doors after returning through the rain. At the rail F opens the original memory. F closes it. Walk back and press F to ascend.
 

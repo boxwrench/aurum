@@ -2,7 +2,11 @@
 
 **Current milestone — Aegis Goes Quiet.** Boxwrench recovers two records and opens a signal path to the past. Each chapter should let players discover a part of the lore through an action. This is a playable interpretation of chapter 04. The [story and style guide](../docs/boxwrench.md) distinguishes published events from our choices.
 
-## Current preview · 91a883a
+## Current preview · 487d599
+
+[Review the seal and throne](review.html#throne) · [Checks](validation/throne-checks.txt). E draws or stows. Read both amber stations with F. Press F at the right altar to imprint the hilt. Stop at the central lock with the sword stowed and press F to connect. Space skips the shot. Return through the rain past spawn to board the lift. Both record orders passed, including the packaged west-first skip. Next, watch a new player find the altar and check whether the connection reads clearly without hints. Review mouse recapture and the mix by hand.
+
+## Earlier preview · 91a883a
 
 [Key, express lift and parallax](review.html#keep) · [Route evidence](validation/keep-checks.txt). Review the E then F prompt, cut and skip, automatic boarding, and the new matte from both sides of the railing. Compare the in-engine shots with local H3 tests before deciding whether to use rendered inserts.
 
