@@ -1,5 +1,9 @@
 # Foundry validation · 12 December 2026
 
+## Phosphor and optics · a5a33af
+
+[Windowed and batch checks](phosphor.txt) cover the relay, smoke route, traversal and display tests on the R9700. The extracted player passed the windowed Vulkan smoke test. See the [image comparison](../review.html#optics), [compact capture](phosphor-compact.jpg) and [archive hashes](a5a33af.sha256). The optics use an analytic glass approximation and modeled light sources. Performance timings below predate this pass.
+
 ## Playable chapter study · f5c3d1e
 
 The extracted Linux player completed [17 relay checks](story.txt) on the R9700. The route begins at the arch, tests the sealed lock, walks east then west, opens the path and returns outside. The test invokes the interaction method directly. Physical F input and west-first play need manual review. See the [local review page](../review.html) and [archive hashes](f5c3d1e.sha256). The earlier candidates below predate the interactive chapter.

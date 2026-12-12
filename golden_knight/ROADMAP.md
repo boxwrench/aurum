@@ -2,15 +2,15 @@
 
 **Current milestone — Aegis Goes Quiet.** Boxwrench recovers two records and opens a signal path to the past. Each chapter should let players discover a part of the lore through an action. This is a playable interpretation of chapter 04. The [story and style guide](../docs/boxwrench.md) distinguishes published events from our choices.
 
-## Candidate f5c3d1e
+## Candidate a5a33af
 
-Use `Aurum-f5c3d1e-Linux.tar.gz` to play or `Courtyard-f5c3d1e-source.zip` to edit. Local archives are optional in Git checkouts. See [build and test instructions](../docs/development.md) and [runtime ownership](../docs/architecture.md).
+Use `Aurum-a5a33af-Linux.tar.gz` to play or `Courtyard-a5a33af-source.zip` to edit. Local archives are optional in Git checkouts. See [build and test instructions](../docs/development.md) and [runtime ownership](../docs/architecture.md).
 
 | Area | Evidence | Limits |
 | --- | --- | --- |
 | [Boxwrench V7](v7/README.md) | 39 bones, four clips, [procedural turns](validation/BX77-turn.mp4) | Flat-floor foot placement. No cloth collision solver. |
 | [Foundry](Courtyard/README.md) | Arrival, return, obstacles, three camera orbits and pose transitions passed. | Hands-on movement and listening review remain open. |
-| [Relay hall](validation/story-hall.jpg) | [Route checks](validation/story.txt) cover failed activation, both records, the dais and return. | The reply is provisional. No save across sessions. |
+| [Relay hall](validation/phosphor-hall.jpg) | [Route checks](validation/phosphor.txt) cover failed activation, both records, the dais and return. | The reply is provisional. No save across sessions. |
 | [Performance](validation/README.md) | Recorded 1080p and 1440p window timings for the earlier courtyard. | Repeat for this build before drawing conclusions about the second room. |
 
 ## Next review

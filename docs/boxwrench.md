@@ -63,3 +63,7 @@ The [pivot overlay](../golden_knight/Courtyard/Assets/PivotMotion.cs) handles tu
 The pelvis shifts toward the support leg. Two-bone inverse kinematics place the boots, with a short interval for both soles to settle. Three cape links follow the rate of turn with increasing delay. This is a flat-floor prototype. It does not solve uneven terrain or cloth collisions. The motion pass leaves audio to the separate sound workstream.
 
 [Watch the turn study](../golden_knight/validation/BX77-turn.mp4). In the 30 Hz quarter-turn test the peak difference in boot height reached 79 mm. The smaller of the two boot displacements stayed below 0.1 mm per sampled frame during the measured turn. This is a support check, not a measurement of the toe contact patch.
+
+### 12 December 2026 · interface and relay optics
+
+Use phosphor green for system prompts and transmissions. The terminal is BX-77’s view of the record. Amber marks a pending station. Crimson belongs to the signal in the world. Preserve the broad ink shadows on the armor and reserve reflective glass and fine machined highlights for the relay. Compare [the activated lens](../golden_knight/validation/phosphor-linked.jpg) with [the compact interface](../golden_knight/validation/phosphor-compact.jpg). This is a visual direction for the game, separate from the published archive.

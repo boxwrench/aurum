@@ -55,6 +55,8 @@ All paths below start at [Courtyard/Assets](../golden_knight/Courtyard/Assets/).
 | `Yard.cs` | Architecture, collision, lights and material batches | Camera blockers belong to layer 8. Combined visual meshes and colliders are separate. Check both when moving a pillar. |
 | `PivotMotion.cs` | Stationary turns and cape follow-through | Review boot contact on level ground with `-aurumMarch`. |
 | `RelayHall.cs` | Second room constructed by Yard before mesh batching | Keep the doorway centered on x = 0 at z = 15. Match the floor at y = 0. The rain boundary is in Downpour.shader. |
+| `Phosphor.cs` | Green terminal UI for prompts, captions and controls | Keep the bundled DejaVu font and license together. Verify at 720 × 540. |
+| `Resources/RelayOptics.shader` | Glass window, recessed filaments and brass highlights | RelaySignal sets global power for optics and LoreCel spill. RelayHall supplies the lens geometry and center. |
 | `RelaySignal.cs` | Two record flags, two rotating dial sectors, relay response and chapter captions | F reads a nearby station or opens the lock with both records. Linked state survives leaving the hall, then resets on scene restart. |
 | `FoundryBench.cs` | Automated traversal, display, timing and motion tests | Run `-aurumRelay` after geometry changes. |
 | `Storm.cs` | Rain, synthesized audio and a 480 × 270 reflection camera | Runs after the follow camera. The mirror excludes layer 9 to avoid reflecting the floor and rain. |

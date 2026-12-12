@@ -29,24 +29,44 @@ video{aspect-ratio:4/3}
 code{user-select:all;color:#f6dfba;overflow-wrap:anywhere}
 footer{padding-bottom:50px}
 @media(max-width:680px){.grid{grid-template-columns:1fr}button{font-size:14px;padding:8px}.row{gap:6px}section{padding:26px 0}}
+body{background:#07100d;color:#d0ffdc;font-family:monospace;--gold:#82ffa1;--muted:#a1c7ac;--line:#244833}
+h1,h2{font-family:monospace;letter-spacing:-.055em;color:#8affa8;text-shadow:0 0 18px #2fff702f}
+h1:before{content:"> "}
+button{background:#0e1e17;border-color:#396546}
+#compare{position:relative;--split:35%}
+#compare img{aspect-ratio:16/9}
+#before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#compare:after{content:"";position:absolute;inset:0 auto 0 var(--split);width:1px;background:#bfffd2}
+#split{width:100%;margin:14px 0;accent-color:var(--gold);cursor:ew-resize}
 </style>
-<header><b>Aurum / BX-77</b><nav><a href="#room">Room</a><a href="#motion">Motion</a><a href="#look">Materials</a><a href="#play">Play</a></nav></header>
+<header><b>Aurum / BX-77</b><nav><a href="#room">Room</a><a href="#optics">Compare</a><a href="#motion">Motion</a><a href="#look">Materials</a><a href="#play">Play</a></nav></header>
 <main>
 <section id="room">
 <small>Chapter 04 &nbsp; / &nbsp; Playable study</small>
 <h1>Aegis goes quiet</h1>
 <p>Every Keep should have reported by now. Only rain answers. Walk through the arch as BX-77 and recover the last two records in this playable interpretation of <a href="https://www.boxwrench.dev/lore/">The Call to the Past</a>.</p>
 <figure>
-<img id="scene" src="validation/story-hall.jpg" alt="Boxwrench facing the hexagonal relay between the pillars">
+<img id="scene" src="validation/phosphor-linked.jpg" alt="The open relay with its illuminated glass lens">
 <figcaption class="row"><div role="group" aria-label="Camera position">
 <button aria-pressed="false">01 Approach</button>
-<button aria-pressed="true">02 Hall</button>
+<button aria-pressed="false">02 Hall</button>
 <button aria-pressed="false">03 Record</button>
 <button aria-pressed="false">04 Dais</button>
-<button aria-pressed="false">05 Link</button>
+<button aria-pressed="true">05 Link</button>
 <button aria-pressed="false">06 Reply</button>
-</div><a href="validation/relay.jpg">Previous hall ↗</a></figcaption>
+</div><a href="validation/phosphor-compact.jpg">4:3 capture ↗</a></figcaption>
 </figure>
+</section>
+<section id="optics">
+<small>Optical study / Dais</small>
+<h2>Relay online</h2>
+<p>Slide to compare the original illuminated bars on the left with the glass lens, brass rings and phosphor terminal on the right.</p>
+<div id="compare">
+<img src="validation/phosphor-linked.jpg" alt="Refractive relay with the new terminal">
+<img id="before" src="validation/story-linked.jpg" alt="Earlier emissive bars and captions">
+</div>
+<input type="range" aria-label="Original image percentage" id="split" value="35">
+<div class="row"><span>Original</span><span>Phosphor + optics</span></div>
 </section>
 <section id="motion">
 <small>Performance studies</small>
@@ -65,21 +85,22 @@ footer{padding-bottom:50px}
 <p><a href="validation/column.jpg">Compare the Blender column</a> &nbsp; · &nbsp; <a href="validation/radeon.jpg">Four camera angles</a></p>
 </section>
 <section id="play">
-<small>Linux x86-64 &nbsp; / &nbsp; f5c3d1e</small>
+<small>Linux x86-64 &nbsp; / &nbsp; a5a33af</small>
 <h2>Walk the route</h2>
 <p>Extract the entire Linux archive, open the extracted folder and run <code>Aurum.x86_64</code>. Press F beside each amber station in either order. At the center of the dais, press F again and wait for a reply. The link remains open until you quit.</p>
-<nav><a class="download" href="Aurum-f5c3d1e-Linux.tar.gz" download>Linux game ↓</a><a class="download" href="Courtyard-f5c3d1e-source.zip" download>Unity source ↓</a></nav>
+<nav><a class="download" href="Aurum-a5a33af-Linux.tar.gz" download>Linux game ↓</a><a class="download" href="Courtyard-a5a33af-source.zip" download>Unity source ↓</a></nav>
 <p>WASD to move · Shift to run · Hold right mouse to orbit · F to interact · L to compare palettes · H to hide hints · Esc to exit.</p>
-<p>All 17 story checks passed on the R9700. <a href="validation/story.txt">Read the test log</a> or <a href="validation/f5c3d1e.sha256">check archive hashes</a>.</p>
+<p>All 17 story checks passed on the R9700. <a href="validation/phosphor.txt">Read the test log</a> or <a href="validation/a5a33af.sha256">check archive hashes</a>.</p>
 </section>
 </main>
 <footer>Local review page · Bookmark this file to reopen it. Keep it in the golden_knight folder beside the builds and validation media.</footer>
 <script>
+document.querySelector('#split').oninput=e=>document.querySelector('#compare').style.setProperty('--split',e.target.value+'%');
 const views=document.querySelectorAll('#room button');
 const scene=document.querySelector('#scene');
 views.forEach((button,index)=>button.onclick=()=>{
   views.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-  scene.src='validation/story-'+['approach','hall','node1','core','linked','answer'][index]+'.jpg';
+  scene.src='validation/phosphor-'+['approach','hall','node1','core','linked','answer'][index]+'.jpg';
   scene.alt=['Boxwrench approaching the illuminated arch','Boxwrench facing the hexagonal relay between the pillars','Reading the east record','The dormant lock','The opened relay','The response from the past'][index];
 });
 </script>
