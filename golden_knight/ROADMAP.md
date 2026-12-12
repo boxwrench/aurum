@@ -14,7 +14,22 @@ Use `Aurum-b2056c1-Linux.tar.gz` to play or `Courtyard-b2056c1-source.zip` to ed
 | [Foundry audio](../audio/README.md) | [Combined checks](validation/chapter.txt) cover live rain, boot contacts, relay timing and the mix. | First mix pending listening. |
 | [Performance](validation/README.md) | Seven views measured at 1080p and 1440p including the hall and dais before and after linking. | Both R9700s shared a busy desktop. Repeat on an idle host. |
 
-## Next milestone · Validate the full chapter
+## Next milestone · A 10–15 minute vertical slice
+
+Keep chapter 04 in the Foundry and relay hall until a first-time player can investigate the silence, restore the path and explain the reply without coaching. This is a target duration. See the [experience brief and playtest sheet](../docs/player-experience.md).
+
+| Order | Work | Evidence for review |
+| --- | --- | --- |
+| 1 · Immediate | Weight, responsiveness and camera | Compare starts, braking, reversals and cape settling with the approved planted pivot. Check both doorway edges. |
+| 2 · Immediate | Arrival and onboarding | Observe an uncoached player discovering the arch and noticing the failed roll call. |
+| 3 | Environmental storytelling | Show the former purpose of the machinery and the effects of neglect before adding explanatory text. |
+| 4 | Diagnostic vision | Test one traceable fault with readable power flow and a non-color cue. |
+| 5 | Engineering interaction | Restore one feed, show the change across the room and verify both station orders. |
+| 6 | Accessibility and persistence | Exercise settings, checkpoint restore and a clean restart. Design cues for accessibility from phase one. |
+| 7 · After review | Narrative expansion | Select the next location using first-play observations and the published story. |
+| Continuous | Performance and distribution | Recheck frame pacing on idle hardware, test extracted builds and update the offline review page. |
+
+## Current candidate review
 
 Use the [implementation plan and working method](../docs/IMPLEMENTATION.md) for specific files, checks and review delivery.
 

@@ -27,6 +27,13 @@ Use the combined audio and narrative branch as the base. The shared main checkou
 
 ## Next implementation steps
 
+1. Record a baseline using the [first-time playtest sheet](player-experience.md). Keep the scripted route as regression evidence. It cannot establish comprehension or physical input quality.
+2. Film walking starts, braking, 180° reversals and the doorway from both sides. Keep floor seams visible. Compare input response, boot sliding and shoulder and cape settling with the approved planted turn. Try independent helmet tracking toward a station without steering the camera.
+3. Prototype arrival with rain, reactor startup and a failed poll. Check immediate movement and readable cues with hints hidden. Observe a fresh player before adding prompts.
+4. Follow the [roadmap](../golden_knight/ROADMAP.md) through environmental cues, a single diagnostic fault and its repair. Review each separately. Preserve the existing lock and story order checks.
+
+## Regression and release procedure
+
 ### 1. Verify both story routes
 
 Run `PY=/ai/environments/comfyui-rocm714/bin/python tools/verify_chapter.sh` on Nautilus. The runner prints its temporary evidence directory first. It builds once, then runs independent west-first and east-first players. [RelayRoute](../golden_knight/Courtyard/Assets/FoundryBench.cs) walks from spawn and calls `RelaySignal.Read()` directly. Check the order marker in each log before comparing the WAV and JSON files. Keep the GPU free during captures.

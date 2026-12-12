@@ -14,6 +14,10 @@ The source for this section is [The Call to the Past](https://www.boxwrench.dev/
 | 04 | Aegis is damaged and partly functional. A surviving relay responds to the reactor in his chest. | The silence around him makes that response significant. |
 | 05–06 | BX-77 reaches into our past, sending constraints that help people discover their own solutions. | A narrow crimson transmission connects his world to ours. |
 
+## Player experience
+
+Use [the chapter experience brief](player-experience.md) to review inevitability, scale, isolation, intelligence and consequence. Let the player diagnose a failure and see the machinery respond. Keep new scanner behavior and terminal copy provisional.
+
 ## Performance direction
 
 The creator’s brief is **imposing, inevitable, deliberate**. BX-77 has already considered the distance before he takes the first step. Let the viewer see the decision happen.

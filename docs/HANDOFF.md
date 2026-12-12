@@ -26,6 +26,8 @@ The combined worktree is `/ai/wrong-stack/.worktrees/audio`, branch `feature/aud
 
 ## Next steps
 
+Work toward the [10–15 minute vertical slice](player-experience.md) in the existing two spaces. Capture a first-play baseline before changing the introduction. The first implementation pass covers movement and camera, followed by onboarding. Defer another room until the chapter review. The diagnostic scanner and checkpoints remain proposals.
+
 1. Read the local review page and play the extracted build end to end. Manually check west-first and east-first activation, the threshold from both directions, both jamb camera orbits, foot placement, cape intersections, and the Lore/Rain comparison in the hall.
 2. Review whether the reply and record prompts communicate the chapter clearly. Treat story details as a playable interpretation. Keep the published lore separate.
 3. Coordinate the audio agent on the indoor transition. Listen while crossing the threshold both ways and through a rain loop boundary.

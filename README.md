@@ -2,6 +2,8 @@
 
 A third-person playable story about BX-77 recovering the last signal from Aegis. Boxwrench, the playable knight, has four animation clips and a 39-bone rig. Walk straight through the lit arch to enter the Aegis relay hall. Press F near each amber station in either order, then press F at the center of the dais. Stay for the reply. Progress lasts until you restart. Both spaces share one scene.
 
+[Chapter 04 experience goals and playtest guide](docs/player-experience.md) · [Roadmap](golden_knight/ROADMAP.md)
+
 [Open the local review page](golden_knight/review.html)
 
 [Release checks, screenshots and Radeon timings](golden_knight/validation/README.md)
