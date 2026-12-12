@@ -31,31 +31,144 @@ public static partial class Yard {
     Box(s*(1.85f+k*.31f),h/2,29.26f,.24f,h,.51f,k%3==0?brass:steel);
    }
   }
-  for(int j=0;j<14;j++)Box(0,.002f,15.5f+j,8,.004f,.034f,black);
-  // Offset annular ribs surround a suspended hex lock.
-  Vector3 center=new Vector3(0,2.80f,28.62f);
-  for(int k=0;k<5;k++){
-   int n=k<3?48:6;
-   float r=new[]{3.22f,2.94f,2.72f,2.29f,1.22f}[k];
-   Vector3 Point(int j){
-    float a=2*Mathf.PI*j/n;
-    return center+new Vector3(r*Mathf.Cos(a),r*Mathf.Sin(a),-.09f*k);
-   }
-   for(int j=0;j<n;j++){
-    Rod(Point(j),Point(j+1),k==1?.055f:.12f,k==1||k==3?brass:steel);
-    if(k==0&&j%2==0)Rod(Point(j),Point(j)+Vector3.back*.24f,.075f,brass);
-   }
-  }
-  Box(0,.42f,27.45f,6,.84f,2.9f,black,true);
-  Box(0,.87f,27.45f,6.14f,.12f,3.02f,brass);
-  for(int j=-6;j<=6;j++){
-   Box(j*.44f,.42f,25.95f,.36f,.7f,.12f,steel);
-   Box(j*.44f,.52f,25.88f,.22f,.21f,.06f,black);
-   Box(j*.44f,.52f,25.84f,.12f,.06f,.04f,brass);
-  }
-  var carrier=new Material(glow);
   var signal=root.gameObject.AddComponent<RelaySignal>();
-  signal.hero=hero;signal.carrier=carrier;
-  for(int j=-2;j<=2;j++)Box(.18f*j,2.80f,28,.085f,1.65f-.48f*Mathf.Abs(j),.1f,carrier);
+  signal.hero=hero;
+  signal.carrier=new Material(glow);
+  signal.paths=new[]{new Material(glow),new Material(glow)};
+  for(int j=0;j<14;j++)Box(0,.002f,15.5f+j,8,.004f,.034f,black);
+
+  // Ribbed service bays. The two consoles share a footprint and separate circuits.
+  for(int i=0;i<2;i++){
+   int s=2*i-1;
+   var node=RelaySignal.Node(i);
+   var feed=signal.paths[i];
+   for(int j=0;j<3;j++){
+    float z=18.55f+j*3.7f;
+    for(int k=-3;k<=3;k++){
+     float x=s*(5.28f-.07f*Mathf.Abs(k));
+     Rod(new Vector3(x,0,z+k*.31f),new Vector3(x,6.6f-.34f*Mathf.Abs(k),z+k*.31f),.13f,k%2==0?steel:brass);
+    }
+    for(int h=0;h<3;h++)Box(s*5.1f,1+h*1.8f,z,.34f,.15f,2.48f,black);
+    Box(s*5,4,z,.22f,3.5f,.07f,glow);
+   }
+   for(int k=0;k<4;k++){
+    float z=16.7f+k*3.7f;
+    Rod(new Vector3(4*s,4.6f,z),new Vector3(1.7f*s,8,z),.17f,brass);
+    Rod(new Vector3(1.7f*s,8,z),new Vector3(0,8.4f,z),.17f,steel);
+    for(int j=0;j<5;j++)Box(4.12f*s,.26f+.15f*j,z,.34f,.066f,.9f,steel);
+   }
+   float nx=node.x,nz=node.z;
+   Box(nx,.66f,nz,1.1f,1.32f,.82f,black,true);
+   foreach(int edge in new[]{-1,1}){
+    Box(nx+edge*.49f,.78f,nz,.14f,1.56f,1,brass);
+    Box(nx+edge*.49f,.72f,nz-.52f,.08f,1.15f,.05f,steel);
+   }
+   Box(nx,1.16f,nz-.42f,.84f,.62f,.08f,steel);
+   Box(nx,1.16f,nz-.48f,.74f,.5f,.05f,black);
+   for(int k=-2;k<=2;k++)Box(nx+k*.115f,1.16f,nz-.52f,.062f,.36f-.11f*Mathf.Abs(k),.04f,feed);
+   for(int k=-3;k<=3;k++){
+    Box(nx+k*.105f,.53f,nz-.43f,.056f,.55f,.085f,steel);
+    Box(nx+k*.105f,.58f,nz-.48f,.015f,.3f,.02f,brass);
+   }
+   Box(nx,.105f,nz,1.34f,.21f,1.07f,steel);
+   Box(nx,.23f,nz,1.21f,.045f,1,brass);
+   // A raised indicator remains visible over the player's crest.
+   Rod(node+Vector3.up*1.54f,node+Vector3.up*2.28f,.082f,brass);
+   for(int k=0;k<6;k++){
+    Vector3 Mark(int n)=>node+new Vector3(.26f*Mathf.Cos(n*Mathf.PI/3),2.5f+.26f*Mathf.Sin(n*Mathf.PI/3),0);
+    Rod(Mark(k),Mark(k+1),.026f,feed);
+   }
+   Rod(node+Vector3.up*1.3f,node+Vector3.up*1.52f,.42f,steel);
+   Rod(node+Vector3.up*1.52f,node+Vector3.up*1.56f,.35f,feed);
+   // Ground traces converge at the foot of the dais.
+   Box(nx,.013f,23.68f,.046f,.018f,3.4f,feed);
+   Box(s*1.99f,.013f,25.38f,2.02f,.018f,.052f,feed);
+   for(int k=0;k<18;k++)Box(s*1.9f,.009f,16+k*.5f,.16f,.013f,.06f,steel);
+  }
+
+  var center=new Vector3(0,2.96f,28.55f);
+  // Build a recessed dial with overlapping radial plates, index marks and lock pins.
+  Vector3 Radial(float a)=>new Vector3(Mathf.Cos(a),Mathf.Sin(a),0);
+  void Ring(float r,float depth,float gauge,int count,Material finish){
+   var origin=center-Vector3.forward*depth;
+   for(int j=0;j<count;j++)
+    Rod(origin+r*Radial(2*Mathf.PI*j/count),origin+r*Radial(2*Mathf.PI*(j+1)/count),gauge,finish);
+  }
+  Rod(center+Vector3.forward*.5f,center,3.42f,black);
+  Ring(3.39f,.04f,.15f,64,steel);
+  Ring(3.17f,.14f,.052f,64,brass);
+  Ring(2.82f,.2f,.11f,64,brass);
+  Ring(2.56f,.27f,.038f,64,steel);
+  // Two independently driven half-dials. Bake each to one moving mesh.
+  for(int side=0;side<2;side++){
+   var mat=signal.paths[side];
+   int first=batches[mat].Count;
+   for(int j=0;j<30;j++){
+    float a=(side==0?90:270)+6*j;
+    Vector3 Point(float degrees)=>center+2.56f*Radial(degrees*Mathf.Deg2Rad)-Vector3.forward*.36f;
+    Rod(Point(a+.22f),Point(a+5.78f),.038f,mat);
+    if(j%5==2)Piece(center+2.38f*Radial((a+3)*Mathf.Deg2Rad)-Vector3.forward*.36f,
+      new Vector3(.29f,.085f,.09f),Quaternion.AngleAxis(a+3,Vector3.forward),mat);
+   }
+   var pieces=batches[mat].GetRange(first,batches[mat].Count-first);
+   batches[mat].RemoveRange(first,pieces.Count);
+   var dial=new GameObject("Relay sector "+side);
+   dial.transform.SetParent(root);
+   dial.transform.position=center;
+   var local=pieces.ToArray();
+   for(int j=0;j<local.Length;j++)local[j].transform=Matrix4x4.Translate(-center)*local[j].transform;
+   var mesh=new Mesh();
+   mesh.CombineMeshes(local);
+   dial.AddComponent<MeshFilter>().sharedMesh=mesh;
+   dial.AddComponent<MeshRenderer>().sharedMaterial=mat;
+   signal.sectors[side]=dial.transform;
+  }
+  Ring(2.14f,.29f,.14f,48,steel);
+  Ring(1.91f,.32f,.057f,48,brass);
+  for(int j=0;j<60;j++){
+   float a=j*Mathf.PI/30;
+   Vector3 r=Radial(a);
+   var q=Quaternion.AngleAxis(j*6,Vector3.forward);
+   Piece(center+3*r-Vector3.forward*.18f,new Vector3(.28f,.27f,.19f),q,j%5==0?brass:iron);
+   Piece(center+2.39f*r-Vector3.forward*.17f,new Vector3(.29f,.2f,.1f),q,j%5==0?brass:steel);
+   if(j%5!=0)continue;
+   Vector3 pin=center+3*r;
+   Rod(pin,pin-Vector3.forward*.37f,.09f,steel);
+   Piece(center+1.56f*r-Vector3.forward*.21f,new Vector3(.59f,.22f,.3f),q,brass);
+  }
+  Ring(1.58f,.53f,.11f,6,brass);
+  Ring(1.37f,.54f,.065f,6,steel);
+  Ring(1.15f,.57f,.04f,6,signal.carrier);
+  Rod(center,center-Vector3.forward*.58f,.91f,black);
+  Ring(.82f,.6f,.046f,48,steel);
+  for(int j=-2;j<=2;j++)Box(.165f*j,center.y,27.92f,.082f,1.23f-.42f*Mathf.Abs(j),.08f,signal.carrier);
+
+  // Rounded tiers follow the dial. Three low blockers approximate the skirt.
+  var basePoint=new Vector3(0,0,28.66f);
+  var skirt=root.gameObject.AddComponent<BoxCollider>();
+  skirt.center=basePoint+Vector3.up*.44f;skirt.size=new Vector3(2.32f,.88f,5.36f);
+  foreach(int side in new[]{-1,1}){
+   var wing=root.gameObject.AddComponent<BoxCollider>();
+   wing.center=basePoint+Vector3.right*(side*1.88f)+Vector3.up*.4f;
+   wing.size=new Vector3(1.46f,.8f,3.52f);
+  }
+  void Tier(float low,float high,float radius,Material mat){
+   Rod(basePoint+Vector3.up*low,basePoint+Vector3.up*high,radius,mat);
+  }
+  Tier(0,.16f,2.68f,steel);Tier(.16f,.22f,2.61f,brass);Tier(.22f,.76f,2.51f,black);
+  Tier(.76f,.82f,2.54f,brass);Tier(.82f,.92f,2.48f,steel);Tier(.92f,1,2.21f,black);
+  Tier(1,1.05f,2.13f,brass);
+  for(int j=-8;j<=8;j++){
+   Quaternion q=Quaternion.Euler(0,j*10,0);
+   Vector3 p=basePoint+q*Vector3.back*2.51f;
+   Piece(p+Vector3.up*.49f,new Vector3(.34f,.46f,.088f),q,iron);
+   Piece(p+Vector3.up*.49f+q*Vector3.back*.05f,new Vector3(.095f,.29f,.026f),q,j%2==0?signal.carrier:brass);
+  }
+  for(int s=-1;s<=1;s+=2){
+   for(int j=0;j<3;j++){
+    float x=(1.25f+j*.34f)*s;
+    Rod(new Vector3(x,.9f,27.5f),new Vector3(x,1.86f-.25f*j,27.98f),.13f,brass);
+   }
+  }
  }
 }

@@ -55,7 +55,7 @@ Shader "Foundry/LoreCel"{
   light=lerp(light,float3(.90,.95,1),band(lum,.401));
   float3 col=pigment*light*facet;
   if(_Architecture>.5&&i.p.z>15){
-   float2 offset=i.p.xy-float2(0,2.8);
+   float2 offset=i.p.xy-float2(0,2.96);
    float ring=abs(length(offset)-2.95);
    col+=float3(.19,.084,.021)*saturate(1-ring*4)*smoothstep(27,28,i.p.z);
    col+=float3(.018,.023,.031)*saturate(1-abs(i.p.x)*.6)*saturate(n.y);

@@ -150,6 +150,18 @@ public class FoundryBench : MonoBehaviour {
             }
         }
     }
+    IEnumerator WalkTo(float x,float z){
+        Vector3 target=new Vector3(x,0,z);
+        for(int i=0;i<180;i++){
+            Vector3 delta=Vector3.ProjectOnPlane(target-transform.position,Vector3.up);
+            if(delta.magnitude<.38f)break;
+            input=delta.normalized;
+            yield return null;
+        }
+        input=Vector3.zero;
+        for(int i=0;i<12;i++)yield return null;
+        Check("waypoint "+target,Vector3.Distance(target,transform.position)<.55f);
+    }
     IEnumerator RelayRoute(){
         var signal=FindFirstObjectByType<RelaySignal>();
         Teleport(0,8,0);
@@ -160,17 +172,37 @@ public class FoundryBench : MonoBehaviour {
         Check("threshold crossed",transform.position.z>18&&Mathf.Abs(transform.position.y)<.09f);
         yield return End;
         RouteCheck.Capture(null,"/tmp/relay-hall.png");
+        signal.Read();
+        Check("out of range",signal.Records==0);
         yield return Move(Vector3.forward,145);
         Check("relay active",signal&&signal.Response>.99f);
         Check("dais blocks",transform.position.z>25.3f&&transform.position.z<25.9f);
         yield return End;
         RouteCheck.Capture(null,"/tmp/relay-core.png");
+        signal.Read();
+        Check("lock needs both records",!signal.Linked);
+        yield return WalkTo(0,20.7f);
+        for(int i=1;i>=0;i--){
+            yield return WalkTo(RelaySignal.Node(i).x*.8f,20.7f);
+            signal.Read();signal.Read();
+            Check("record "+i,signal.Records==(i==1?2:3));
+            for(int j=0;j<45;j++)yield return End;
+            RouteCheck.Capture(null,"/tmp/relay-node"+i+".png");
+        }
+        yield return WalkTo(0,20.7f);
+        yield return WalkTo(0,25);
+        signal.Read();
+        Check("path open",signal.Linked);
+        for(int i=0;i<75;i++)yield return End;
+        RouteCheck.Capture(null,"/tmp/relay-linked.png");
+        for(int i=0;i<102;i++)yield return End;
+        RouteCheck.Capture(null,"/tmp/relay-answer.png");
         yaw=180;
         yield return Move(Vector3.forward,213);
         Check("returned to Foundry",transform.position.z<14.9f&&transform.position.z>11);
         yield return Move(Vector3.forward,80);
         Check("clear of gate",transform.position.z<11&&Mathf.Abs(transform.position.y)<.09f);
-        Check("relay rests",signal&&signal.Response<.01f);
+        Check("link persists outside",signal.Linked&&signal.Response<.01f);
     }
     IEnumerator MarchStudy(){
         fast=false;
