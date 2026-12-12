@@ -24,6 +24,7 @@ public class Courtyard : MonoBehaviour {
  CharacterController motor;
  Transform knight,helm;
  const float March=.86f, Charge=1.92f;
+ PivotMotion pivotMotion;
  float lead;
  Camera cam;
  PlayableGraph graph;
@@ -49,6 +50,7 @@ public class Courtyard : MonoBehaviour {
   for(int i=0;i<4;i++){
    var p=AnimationClipPlayable.Create(graph,clips[i]);graph.Connect(p,0,mix,i);p.SetSpeed(0);
   }
+  pivotMotion=new PivotMotion(transform,knight);
   graph.Play();
   cam=Camera.main;
   if(!cam){cam=new GameObject("Orbit").AddComponent<Camera>();cam.tag="MainCamera";}
@@ -71,7 +73,7 @@ public class Courtyard : MonoBehaviour {
    yaw+=Input.GetAxisRaw("Mouse X")*2.6f;
    pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,-8,62);
   }
-  if((bench?bench.use:Input.GetKeyDown(KeyCode.E))&&direction==0&&speed<.05f){direction=free?1:-1;free=false;}
+  if((bench?bench.use:Input.GetKeyDown(KeyCode.E))&&!pivotMotion.Busy&&direction==0&&speed<.05f){direction=free?1:-1;free=false;}
   if(direction!=0){
    clock=Mathf.Clamp(clock+dt*direction,0,draw.length);
    if(clock<=0||clock>=draw.length){direction=0;free=clock<=0;}
@@ -84,8 +86,11 @@ public class Courtyard : MonoBehaviour {
   float turn=free&&move.sqrMagnitude>.01f?Vector3.SignedAngle(transform.forward,move,Vector3.up):0;
   // The visor finds the bearing before the torso commits.
   lead=Mathf.MoveTowards(lead,Mathf.Clamp(turn,-27,27),dt*165);
-  if(Mathf.Abs(turn)>.01f)transform.Rotate(0,Mathf.Clamp(turn,-240*dt,240*dt),0);
-  float goal=free?move.magnitude*(fast?Charge:March)*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(28,105,Mathf.Abs(turn)))):0;
+  if(!pivotMotion.Busy&&speed<.025f&&Mathf.Abs(turn)>=65)pivotMotion.Begin(turn);
+  bool planting=pivotMotion.Busy;
+  if(planting)pivotMotion.Advance(dt);
+  else if(Mathf.Abs(turn)>.01f)transform.Rotate(0,Mathf.Clamp(turn,-240*dt,240*dt),0);
+  float goal=free&&!planting?move.magnitude*(fast?Charge:March)*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(28,105,Mathf.Abs(turn)))):0;
   speed=Mathf.MoveTowards(speed,goal,dt*(speed<goal?4.6f:7f));
   motor.Move((transform.forward*speed-Vector3.up*3)*dt);
   float actual=Vector3.ProjectOnPlane(motor.velocity,Vector3.up).magnitude;
@@ -99,6 +104,7 @@ public class Courtyard : MonoBehaviour {
  }
  void LateUpdate(){
   // Animation writes the base pose before LateUpdate. Preserve the authored Draw.
+  pivotMotion.Pose(Time.deltaTime,free);
   if(helm&&free)helm.rotation=Quaternion.AngleAxis(lead,Vector3.up)*helm.rotation;
   var pivot=transform.position+Vector3.up*1.28f;var rot=Quaternion.Euler(pitch,yaw,0);
   var back=rot*Vector3.back;float d=3.9f;

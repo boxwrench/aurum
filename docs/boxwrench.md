@@ -25,7 +25,7 @@ The creator’s brief is **imposing, inevitable, deliberate**. BX-77 has already
 | March | Keep the shoulders broad and the cadence even. Let the cape trail the change in speed. | Compare each boot against a fixed seam through stance. |
 | Turn | Let the helmet acquire the bearing, then bring the mass around. | Review 90° and 180° changes from front and rear. Check the gorget and cape. |
 | Arrival | Let the final foot bear the weight. Hold a moment before the next gesture. | Check for skating, oscillation or a snap to neutral. |
-| Sound · proposed | A low boot impact, then a small plate movement that dies away into rain. | Compare near and far perspectives with the rain loop running. |
+| Sound · separate agent | A low boot impact, then a small plate movement that dies away into rain. | Compare near and far perspectives with the rain loop running. |
 
 ## Visual direction
 
@@ -38,7 +38,7 @@ The creator’s brief is **imposing, inevitable, deliberate**. BX-77 has already
 
 | Area | Current evidence | Next review |
 | --- | --- | --- |
-| Movement | [Unity controller](../golden_knight/Courtyard/Assets/Courtyard.cs) retimes the existing V7 clips. March 0.86 m/s, fast stride 1.92 m/s, helmet lead up to 27°. | Review the pivot, braking and cape by hand. Dedicated turn clips remain open. |
+| Movement | [Unity controller](../golden_knight/Courtyard/Assets/Courtyard.cs) retimes the existing V7 clips. March 0.86 m/s, fast stride 1.92 m/s, helmet lead up to 27°. | Review the procedural pivot, braking and cape by hand. The original four clips remain intact. |
 | Materials | Lore v3 is the prior baseline. The shader-lookdev revision adds depth and normal outlines, stepped metal shading and revised floor treatment. | Compare the same pose at both resolutions. Check thin gold edges for shimmer. |
 | Architecture | [Blender generator](../golden_knight/environment/column.py) supplies one 15 m fluted column at (6, 0, −6) with a floor pivot and the existing capsule. | Compare with the procedural column before wider use. |
 | Sound | [First playable checks](../golden_knight/validation/README.md) cover the rain signal. | Listen across a loop seam and assess perceived scale. |
@@ -55,3 +55,11 @@ The previous treatment is on the left of each comparison. Use the right-hand ink
 At 30 simulated frames per second, the lower boot moved an average of 0.73 mm horizontally per sampled frame over 54 straight-line samples. The test skips frames where boot heights differ by 3 cm or less. This estimate excludes pivots, starts and stops. The 90° route check verifies final bearing only.
 
 Run the windowed player with `-aurumMarch -screen-width 960 -screen-height 720` to write 180 frames to `/tmp/aurum-march-*.png`. Use `-aurumColumn` with and without `-classicColumn` for the column comparison. Re-export the FBX from the repository root with `blender -b --python-exit-code 1 -P golden_knight/environment/column.py`. Keep mesh read/write enabled for Unity batching.
+
+### 12 December 2026 · planted turns
+
+The [pivot overlay](../golden_knight/Courtyard/Assets/PivotMotion.cs) handles turns from rest of at least 65°. A pair of steps takes 0.48 seconds. Above 110° the turn uses two pairs. Once a turn starts, BX-77 finishes the selected bearing before taking a new direction. Moving turns retain the controller’s continuous steering.
+
+The pelvis shifts toward the support leg. Two-bone inverse kinematics place the boots, with a short interval for both soles to settle. Three cape links follow the rate of turn with increasing delay. This is a flat-floor prototype. It does not solve uneven terrain or cloth collisions. The motion pass leaves audio to the separate sound workstream.
+
+[Watch the turn study](../golden_knight/validation/BX77-turn.mp4). In the 30 Hz quarter-turn test the peak difference in boot height reached 79 mm. The smaller of the two boot displacements stayed below 0.1 mm per sampled frame during the measured turn. This is a support check, not a measurement of the toe contact patch.

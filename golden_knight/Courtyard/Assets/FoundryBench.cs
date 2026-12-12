@@ -157,21 +157,33 @@ public class FoundryBench : MonoBehaviour {
         var right=GetComponentsInChildren<Transform>().First(t=>t.name=="Boot.R");
         var previous=Vector3.zero;
         Transform last=null;
+        float peakLift=0,plantedDrift=0;
+        var lastLeft=Vector3.zero;
+        var lastRight=Vector3.zero;
         float slip=0;
         int samples=0;
         for(int frame=0;frame<180;frame++){
             yaw=Mathf.Lerp(150,65,Mathf.SmoothStep(0,1,frame/150f));
-            var heading=frame<105?Vector3.forward:Vector3.right;
-            input=frame<15||frame>=155?Vector3.zero:Quaternion.Euler(0,-yaw,0)*heading;
+            var heading=frame<111?Vector3.forward:Vector3.right;
+            input=frame<15||(frame>=100&&frame<111)||frame>=155?Vector3.zero:Quaternion.Euler(0,-yaw,0)*heading;
             yield return End;
+            if(frame>=113&&frame<=123){
+                peakLift=Mathf.Max(peakLift,Mathf.Abs(left.position.y-right.position.y));
+                plantedDrift=Mathf.Max(plantedDrift,Mathf.Min(Vector3.Distance(lastLeft,left.position),Vector3.Distance(lastRight,right.position)));
+            }
+            lastLeft=left.position;
+            lastRight=right.position;
             var planted=left.position.y<right.position.y?left:right;
-            if(frame>=30&&frame<102&&planted==last&&Mathf.Abs(left.position.y-right.position.y)>.03f){
+            if(frame>=30&&frame<100&&planted==last&&Mathf.Abs(left.position.y-right.position.y)>.03f){
                 slip+=Vector3.ProjectOnPlane(planted.position-previous,Vector3.up).magnitude;
                 samples++;
             }
             last=planted;previous=planted.position;
             RouteCheck.Capture(null,$"/tmp/aurum-march-{frame:D3}.png");
         }
+        Debug.Log($"PIVOT height={peakLift:F3} drift={plantedDrift:F4}");
+        Check("pivot lifts boot",peakLift>.055f);
+        Check("pivot support foot",plantedDrift<.004f);
         Debug.Log($"MARCH contactFrames={samples} meanSlipMM={1000*slip/Mathf.Max(samples,1):F3}");
     }
     IEnumerator ColumnView(){
