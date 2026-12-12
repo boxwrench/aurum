@@ -35,6 +35,8 @@ Shader "Foundry/LoreCel"{
    float3 e=float3(abs(i.p.x)-6,i.p.y-2.26,i.p.z+7.1);
    float3 f=float3(abs(i.p.x)-2.6,i.p.y-2.55,i.p.z-10);
    float lamps=.35/(.65+min(dot(d,d),min(dot(e,e),dot(f,f))));
+   float3 hall=float3(abs(i.p.x)-4.05,i.p.y-2.55,abs(i.p.z-22.25)-5.55);
+   lamps+=.85/(.85+dot(hall,hall));
    // Bands come only from smooth fields (lamp pools), so ribbed facets cannot tear them.
    // Facet direction shades continuously after banding.
    lum=.13+lamps;
@@ -52,6 +54,12 @@ Shader "Foundry/LoreCel"{
   float3 light=lerp(float3(.022,.026,.034),float3(.28,.32,.39),band(lum,.10));
   light=lerp(light,float3(.90,.95,1),band(lum,.401));
   float3 col=pigment*light*facet;
+  if(_Architecture>.5&&i.p.z>15){
+   float2 offset=i.p.xy-float2(0,2.8);
+   float ring=abs(length(offset)-2.95);
+   col+=float3(.19,.084,.021)*saturate(1-ring*4)*smoothstep(27,28,i.p.z);
+   col+=float3(.018,.023,.031)*saturate(1-abs(i.p.x)*.6)*saturate(n.y);
+  }
   if(_Architecture<.5){
    float spec=pow(saturate(dot(r,key)),8);
    spec=max(spec,pow(saturate(dot(r,normalize(float3(-.9,.42,-.36)))),15));

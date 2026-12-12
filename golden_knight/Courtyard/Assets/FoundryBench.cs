@@ -12,7 +12,8 @@ public class FoundryBench : MonoBehaviour {
     public static readonly bool Pace=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumPace")>=0;
     public static readonly bool Column=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumColumn")>=0;
     public static readonly bool March=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumMarch")>=0;
-    public static bool Testing=>March||Column||Pace||Active||Traverse||Review;
+    public static readonly bool Relay=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumRelay")>=0;
+    public static bool Testing=>Relay||March||Column||Pace||Active||Traverse||Review;
     public Vector3 input;
     public float yaw;
     public bool use;
@@ -149,6 +150,28 @@ public class FoundryBench : MonoBehaviour {
             }
         }
     }
+    IEnumerator RelayRoute(){
+        var signal=FindFirstObjectByType<RelaySignal>();
+        Teleport(0,8,0);
+        for(int i=0;i<8;i++)yield return End;
+        Check("dormant relay",signal&&signal.Response<.01f);
+        RouteCheck.Capture(null,"/tmp/relay-approach.png");
+        yield return Move(Vector3.forward,185);
+        Check("threshold crossed",transform.position.z>18&&Mathf.Abs(transform.position.y)<.09f);
+        yield return End;
+        RouteCheck.Capture(null,"/tmp/relay-hall.png");
+        yield return Move(Vector3.forward,145);
+        Check("relay active",signal&&signal.Response>.99f);
+        Check("dais blocks",transform.position.z>25.3f&&transform.position.z<25.9f);
+        yield return End;
+        RouteCheck.Capture(null,"/tmp/relay-core.png");
+        yaw=180;
+        yield return Move(Vector3.forward,213);
+        Check("returned to Foundry",transform.position.z<14.9f&&transform.position.z>11);
+        yield return Move(Vector3.forward,80);
+        Check("clear of gate",transform.position.z<11&&Mathf.Abs(transform.position.y)<.09f);
+        Check("relay rests",signal&&signal.Response<.01f);
+    }
     IEnumerator MarchStudy(){
         fast=false;
         Teleport(0,-7,0);
@@ -226,7 +249,7 @@ public class FoundryBench : MonoBehaviour {
         if(!Pace)Time.captureFramerate=30;
         yield return null;
         cam=Camera.main;motor=GetComponent<CharacterController>();
-        if(March)yield return MarchStudy();else if(Column)yield return ColumnView();else if(Pace)yield return WindowPacing();else if(Active)yield return Profile();else if(Review)yield return ReviewDisplay();else yield return Exercise();
+        if(Relay)yield return RelayRoute();else if(March)yield return MarchStudy();else if(Column)yield return ColumnView();else if(Pace)yield return WindowPacing();else if(Active)yield return Profile();else if(Review)yield return ReviewDisplay();else yield return Exercise();
         Debug.Log("FOUNDRY_FAILURES "+failures);
         RouteCheck.Finish(failures==0?0:2);
     }

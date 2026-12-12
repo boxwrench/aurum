@@ -1,6 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
-public static class Yard {
+public static partial class Yard {
  static Material basalt,iron,brass,glow,steel,black;
  static Transform root;
  static Texture2D grain;
@@ -112,7 +112,11 @@ public static class Yard {
   var wet=new Material(Resources.Load<Shader>("Wet"));wet.SetTexture("_Grain",grain);floor.GetComponent<Renderer>().sharedMaterial=wet;
   var weather=cam.gameObject.AddComponent<Storm>();weather.hero=player;weather.floor=wet;
   foreach(int s in new[]{-1,1}){
-   Box(15*s,5,0,.5f,10,30,basalt,true);Box(0,5,15*s,30,10,.5f,basalt,true);
+   Box(15*s,5,0,.5f,10,30,basalt,true);if(s<0)Box(0,5,-15,30,10,.5f,basalt,true);
+   else{
+    foreach(int side in new[]{-1,1})Box(8.3f*side,5,15,13.4f,10,.5f,basalt,true);
+    Box(0,7,15,3.2f,6,.5f,basalt,true);
+   }
    for(int z=-12;z<=12;z+=6){
     float x=s*(z==0?3.55f:6);
     Column(x,z);
@@ -149,6 +153,7 @@ public static class Yard {
     Flare(new Vector3(8*s,4.3f,z),3.7f,4,true);
    }
    for(int j=-2;j<=2;j++){
+    if(s>0&&j==0)continue;
     float x=5.4f*j;
     Box(x,7,s*14.52f,.83f,14,1,iron);
     for(int k=-1;k<=1;k++)Box(x+k*.22f,6,s*13.98f,.1f,12,.24f,steel);
@@ -174,14 +179,7 @@ public static class Yard {
    }
   }
   Arch(0,11,2.15f,3.1f);Arch(0,12.2f,1.78f,3);
-  Box(0,4,13.77f,4,8,.36f,black,true);
-  for(int j=-3;j<=3;j++){
-   float h=5.4f-Mathf.Abs(j)*.63f;
-   Box(j*.39f,h/2,13.55f,.16f,h,.12f,glow);
-   Box(j*.39f,h/2,13.43f,.032f,h,.1f,iron);
-  }
-  for(int j=0;j<9;j++)Box(0,.23f+j*.51f,13.4f,3,.055f,.1f,iron);
-  Flare(new Vector3(0,2.6f,13),6,10);
+  RelayHall(player);
   foreach(var pair in batches){
    var o=new GameObject("Masonry");o.transform.parent=root;
    var mesh=new Mesh{indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};

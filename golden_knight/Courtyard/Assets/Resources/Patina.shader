@@ -26,6 +26,8 @@ Shader "Foundry/Patina"{
  float edge=pow(saturate(1-abs(dot(n,view))),3);
  float3 blue=float3(.66,.81,1);
  float3 col=_Color.rgb*(blue*(.32+sky)+i.light*1.45)*(.37+grit*1.1);
+ float3 hall=float3(abs(p.x)-4.05,p.y-2.55,abs(p.z-22.25)-5.55);
+ col+=float3(.32,.14,.04)/(.85+dot(hall,hall));
  col+= (shine*.64+edge*.42)*_Glossiness*(blue+i.light)*(.34+grit);
  col+=i.light*.12;
  col*=.5+.5*saturate(p.y*1.6);
