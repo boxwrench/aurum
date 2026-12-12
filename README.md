@@ -8,6 +8,8 @@ A third-person playable story about BX-77 recovering the last signal from Aegis.
 
 ## Start here
 
+For ongoing work, read the [agent handoff](docs/HANDOFF.md) before editing the shared workspace.
+
 For source work, install Git LFS before cloning so Blender and Unity receive the model binaries.
 
 ```sh

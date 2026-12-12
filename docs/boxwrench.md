@@ -67,3 +67,7 @@ The pelvis shifts toward the support leg. Two-bone inverse kinematics place the 
 ### 12 December 2026 · interface and relay optics
 
 Use phosphor green for system prompts and transmissions. The terminal is BX-77’s view of the record. Amber marks a pending station. Crimson belongs to the signal in the world. Preserve the broad ink shadows on the armor and reserve reflective glass and fine machined highlights for the relay. Compare [the activated lens](../golden_knight/validation/phosphor-linked.jpg) with [the compact interface](../golden_knight/validation/phosphor-compact.jpg). This is a visual direction for the game, separate from the published archive.
+
+### Creator feedback · 12 December 2026
+
+Keep the planted turn and the updated relay dais as the visual baseline. The creator likes the deliberate weight of the pivot and cited RoboCop’s walk as a movement reference. Carry that quality into straight-line walking, braking and reversals. Judge the transfer of weight against fixed floor seams and allow the cape to settle after the torso. Preserve BX-77’s own silhouette and timing. The next gait pass should compare against the [turn study](../golden_knight/validation/BX77-turn.mp4) and leave the [approved dais](../golden_knight/validation/phosphor-linked.jpg) intact.
