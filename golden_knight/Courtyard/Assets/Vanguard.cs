@@ -54,6 +54,20 @@ public static partial class Yard {
     if(j%8==0)Rod(p-Vector3.up*16,p-Vector3.up*.65f,.39f,iron);
    }
   }
+  // Segmented hoses echo the throne ribs in the near architecture.
+  foreach(int side in new[]{-1,1}){
+   for(int lane=0;lane<3;lane++){
+    Vector3 Joint(int i){
+     float t=i*Mathf.PI/36;
+     return new Vector3(side*(.32f+(6.3f+lane*.36f)*Mathf.Sin(t)),3.7f+(4.4f+lane*.6f)*Mathf.Cos(t),-12-lane*.37f);
+    }
+    for(int i=0;i<18;i++){
+     var a=Joint(i);var b=Joint(i+1);
+     Rod(a,b,.15f,black);
+     Rod(a,Vector3.Lerp(a,b,.22f),.19f,i%6==0?brass:steel);
+    }
+   }
+  }
   Span(new Vector3(23,5,-24),new Vector3(4.15f,.6f,-15.8f),17,.69f);
   Span(new Vector3(-26,2,-31),new Vector3(-5,-.54f,-13.4f),16,.77f);
   Span(new Vector3(-28,-3.9f,-22),new Vector3(26,-2.1f,-16),42,.63f);

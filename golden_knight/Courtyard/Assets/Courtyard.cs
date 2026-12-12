@@ -22,7 +22,7 @@ public class Courtyard : MonoBehaviour {
  }
  public AnimationClip idle, walk, run, draw;
  CharacterController motor;
- Transform knight,helm;
+ Transform knight,helm,armR;
  public const float March=.86f, Charge=1.92f;
  public bool DrawActive=>!free&&direction>=0;
  PivotMotion pivotMotion;
@@ -40,7 +40,7 @@ public class Courtyard : MonoBehaviour {
  FoundryBench bench;
  RelayKey key;
  bool captured,focused,ignoreMouse;
- public bool KeyReady=>!free&&direction==0;
+ public bool HeldPose=>!free&&direction==0;
  public bool Connecting=>key!=null&&key.Playing;
  public void Connect()=>key.StartShot();
  void Capture(bool value){
@@ -58,7 +58,10 @@ public class Courtyard : MonoBehaviour {
   knight.localPosition=Vector3.zero;
   knight.localRotation=Quaternion.identity;
   FinishArmor();
-  foreach(var joint in knight.GetComponentsInChildren<Transform>())if(joint.name=="Helm")helm=joint;
+  foreach(var joint in knight.GetComponentsInChildren<Transform>()){
+   if(joint.name=="Helm")helm=joint;
+   if(joint.name=="Arm.R")armR=joint;
+  }
   motor=gameObject.AddComponent<CharacterController>();
   motor.skinWidth=.025f;motor.height=1.86f;motor.radius=.38f;motor.center=Vector3.up*.94f;motor.stepOffset=.18f;
   var animator=knight.GetComponent<Animator>();if(!animator)animator=knight.gameObject.AddComponent<Animator>();animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
@@ -83,7 +86,7 @@ public class Courtyard : MonoBehaviour {
   cam.gameObject.AddComponent<LorePalette>().Install(knight,weave);
   if(FoundryBench.Testing||RouteCheck.Active)Application.runInBackground=true;
   if(FoundryBench.Testing)bench=gameObject.AddComponent<FoundryBench>();
-  key=new RelayKey(transform,knight);
+  key=new RelayKey(transform);
   focused=Application.isFocused;Capture(focused);
   if(RouteCheck.Active)gameObject.AddComponent<RouteCheck>();
  }
@@ -116,7 +119,7 @@ public class Courtyard : MonoBehaviour {
   Vector3 input=new Vector3((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),0,(Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
   if(RouteCheck.Active)input=Time.time<2.8f?Vector3.forward:Vector3.zero;
   if(bench)input=bench.input;
-  if(lift.Locked){input=Vector3.zero;speed=0;}
+  if(lift.Locked||Connecting){input=Vector3.zero;speed=0;}
   Vector3 move=Quaternion.Euler(0,yaw,0)*input.normalized;
   bool fast=bench?bench.fast:Input.GetKey(KeyCode.LeftShift)||RouteCheck.Active&&Time.time>1;
   float turn=free&&move.sqrMagnitude>.01f?Vector3.SignedAngle(transform.forward,move,Vector3.up):0;
@@ -145,13 +148,16 @@ public class Courtyard : MonoBehaviour {
   mix.GetInput(3).SetTime(clock);
  }
  void LateUpdate(){
-  // Animation writes the base pose before LateUpdate. Preserve the authored Draw.
+  // Ease the shoulder into a lower rest only after the authored reach.
+  float settle=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.78f,1,clock/draw.length));
+  if(armR&&settle>0)armR.rotation=Quaternion.AngleAxis(17*settle,transform.right)*armR.rotation;
   pivotMotion.Pose(Time.deltaTime,free,travel);
   if(helm&&free)helm.rotation=Quaternion.AngleAxis(lead,Vector3.up)*helm.rotation;
   // Decouple sightline from boom below the old -8 degree limit. Lift above
   // the crest and shorten the arm so looking straight up shows the bay overhead.
   float sky=Mathf.SmoothStep(0,1,Mathf.InverseLerp(-8,-80,pitch));
-  var pivot=transform.position+Vector3.up*(1.28f+1.1f*sky);
+  float overlook=lift.Below&&!lift.Travelling?Mathf.SmoothStep(0,.89f,Mathf.InverseLerp(4,9,SovereignLift.Landing-transform.position.z)):0;
+  var pivot=transform.position+Vector3.up*(1.28f+1.1f*sky+overlook);
   var rot=Quaternion.Euler(pitch,yaw,0);
   var back=Quaternion.Euler(Mathf.Max(-8,pitch)*(1-sky),yaw,0)*Vector3.back;
   float d=3.9f;
@@ -160,8 +166,8 @@ public class Courtyard : MonoBehaviour {
   if(!lift.Below&&transform.position.z< -14.4f)d=Mathf.Min(d,1.75f);
   cameraReach=Mathf.Min(d,cameraReach+6f*Time.deltaTime);
   cam.transform.SetPositionAndRotation(pivot+back*Mathf.Min(cameraReach,Mathf.Lerp(3.9f,.45f,sky)),rot);
-  key.Pose(clock/draw.length,relay.Records,relay.Linked);
-  if(key.Direct(cam,bench?bench.skip:Input.GetKeyDown(KeyCode.Space)))direction=-1;
+  key.Pose(relay.HasKey,relay.Linked);
+  key.Direct(cam,bench?bench.skip:Input.GetKeyDown(KeyCode.Space));
  }
  public bool Hints {get;set;}=true;
  void OnGUI(){
@@ -169,7 +175,7 @@ public class Courtyard : MonoBehaviour {
   AudioBoot.Indicator();
   if(Connecting||lift&&lift.Locked)return;
   if(!Hints||RouteCheck.Active||(bench&&!FoundryBench.Review&&!FoundryBench.Pace))return;
-  Phosphor.Controls(KeyReady,captured);
+  Phosphor.Controls(HeldPose,captured);
  }
  void OnDestroy(){Capture(false);key?.Dispose();if(graph.IsValid())graph.Destroy();}
 }

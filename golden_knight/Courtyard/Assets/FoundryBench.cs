@@ -176,11 +176,19 @@ public class FoundryBench : MonoBehaviour {
         signal.Read();
         Check("key required",!signal.Linked);
         var hero=GetComponent<Courtyard>();
-        use=true;
-        yield return null;
-        use=false;
-        for(int i=0;i<120&&!hero.KeyReady;i++)yield return null;
-        Check("key presented",hero.KeyReady);
+        if(Descent||Relay){
+            yield return WalkTo(0,23.5f);
+            yield return WalkTo(2.8f,24.12f);
+        }else Teleport(2.8f,24.12f,0);
+        signal.Read();
+        Check("altar pickup",signal.HasKey&&!signal.Linked);
+        signal.Read();
+        Check("pickup independent of draw",!hero.DrawActive&&signal.HasKey);
+        if(Descent||Relay){
+            yield return WalkTo(0,23.35f);
+            yield return WalkTo(0,25);
+        }else Teleport(0,25,0);
+        for(int i=0;i<34;i++)yield return null;
         signal.Read();
         Check("connection shot",hero.Connecting);
         if(Descent&&Array.IndexOf(Environment.GetCommandLineArgs(),"-skipKey")>=0){
@@ -352,11 +360,24 @@ public class FoundryBench : MonoBehaviour {
             StudyFrame("vault-"+label+".png");
         }
         yield return View("arrival",0,-10,0,7);
+        yaw=148;pitch=3;
+        use=true;yield return null;use=false;
+        for(int j=0;j<75;j++){
+            yield return End;
+            if(Environment.GetEnvironmentVariable("AURUM_KEY")=="1")StudyFrame($"gesture-{j:D3}.png");
+        }
+        StudyFrame("held-front.png");
+        yaw=88;
+        for(int j=0;j<20;j++)yield return End;
+        StudyFrame("held-side.png");
+        use=true;yield return null;use=false;
+        for(int j=0;j<75;j++)yield return End;
         yield return View("bridge",0,-9,-9,-39);
         yield return View("arch",0,10,0,-34);
         yield return View("room",0,19,0,7);
         yield return View("gallery",0,17.2f,20,-32);
         yield return View("idle",0,21.8f,0,-87);
+        yield return View("altar",1.64f,23.85f,23,0);
         var relay=FindFirstObjectByType<RelaySignal>();
         for(int i=0;i<2;i++){
             Teleport(RelaySignal.Node(i).x,20.7f,0);
@@ -385,7 +406,15 @@ public class FoundryBench : MonoBehaviour {
         }
         Check("shot releases camera",!GetComponent<Courtyard>().Connecting);
         for(int frame=0;frame<90;frame++)yield return End;
-        Check("key returned",GetComponent<Courtyard>().CanBoard);
+        Check("connection complete",GetComponent<Courtyard>().CanBoard);
+        Check("chase powered",relay.chase.GetFloat("_Running")==1);
+        yield return View("chase",0,24.92f,0,-10);
+        if(Environment.GetEnvironmentVariable("AURUM_KEY")=="1"){
+            for(int j=0;j<120;j++){
+                yield return End;
+                StudyFrame($"chase-{j:D3}.png");
+            }
+        }
         yield return View("linked",0,21.8f,0,-87);
         Check("ceiling running",relay.Linked&&Mathf.DeltaAngle(start,relay.crowns[0].localEulerAngles.y)>8);
         yield return View("rise",0,18.8f,0,-38);

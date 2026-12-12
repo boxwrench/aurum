@@ -12,6 +12,9 @@ public sealed class RelaySignal : MonoBehaviour {
  readonly float[] turns=new float[2];
  public float Response {get;private set;}
  public int Records {get;private set;}
+ public static readonly Vector3 Altar=new Vector3(3.06f,0,25.2f);
+ public bool HasKey {get;private set;}
+ public Material chase;
  public bool Linked {get;private set;}
  Courtyard player;
  string line;
@@ -22,6 +25,7 @@ public sealed class RelaySignal : MonoBehaviour {
  int Nearby(){
   for(int i=0;i<2;i++)
    if((hero.position-Node(i)).sqrMagnitude<2.05f*2.05f)return i;
+  if((hero.position-Altar).sqrMagnitude<1.72f*1.72f)return 3;
   return hero.position.z>24&&Mathf.Abs(hero.position.x)<1.8f?2:-1;
  }
  // A glance at an unread console never turns the body or the orbit camera.
@@ -36,9 +40,16 @@ public sealed class RelaySignal : MonoBehaviour {
  public void Read(){
   int near=Nearby();
   if(near<0||Linked)return;
+  if(near==3){
+   if(HasKey)return;
+   HasKey=true;
+   Say("The Keeper’s wrench. Its ring fits the relay.");
+   return;
+  }
   if(near==2){
    if(Records!=3){Say("Two records feed this lock. I need both.");return;}
-   if(!player.KeyReady){Say("Both records are here. The lock still needs my relay key.");return;}
+   if(!HasKey){Say("The lock needs a key. Check the altar on the right.");return;}
+   if(!player.CanBoard){Say("Stow with E and let the turn finish.");return;}
    Linked=true;activation=Time.time;
    player.Connect();
    Say("Earth, our line failed. I am sending the fault we missed.");
@@ -84,6 +95,7 @@ public sealed class RelaySignal : MonoBehaviour {
    crowns[i].localRotation=Quaternion.AngleAxis(travel*(i==0?1:-1),Vector3.up);
    Energize(paths[i],recovered?crimson:amber,recovered?2.4f:.25f+.66f*pulse);
   }
+  chase.SetFloat("_Running",Linked?1:Records==3?.65f:0);
   float power=Linked?3.8f+4*Mathf.Exp(-2*(Time.time-activation)):(Records==3?1.45f:.18f)*Response+.07f;
   Energize(carrier,crimson,power*pulse);
   Shader.SetGlobalFloat("_AegisPower",Mathf.Min(2.3f,power*pulse*.54f));
@@ -97,10 +109,10 @@ public sealed class RelaySignal : MonoBehaviour {
   if(outside&&!reply&&Time.time>=until)return;
   int near=Nearby();
   string task=Linked?"Return through the arch":
-    outside?"Pass through the arch":Records==3?"Approach the central lock":Records==0?"Read both amber stations":
+    outside?"Pass through the arch":Records==3?(HasKey?"Approach the central lock":"Find the right altar"):Records==0?"Read both amber stations":
     "Read the amber station";
   if(near>=0&&!Linked)
-   task=near==2?(Records==3?(player.KeyReady?"[F] Connect relay key":player.DrawActive?"Reading key...":"[E] Present relay key"):Records==0?"Find the amber stations.":"One amber station left."):
+   task=near==3?(HasKey?task:"[F] Take wrench key"):near==2?(Records==3?(HasKey?"[F] Connect wrench key":"Find the right altar"):Records==0?"Find the amber stations.":"One amber station left."):
     ((Records&(1<<near))!=0?task:(near==0?"[F] Read west record":"[F] Read east record"));
   Phosphor.Status("AEGIS://04   SYS.REC   ["+(Records==3?2:Records==0?0:1)+"/2]",task);
   if(Time.time<until||reply)

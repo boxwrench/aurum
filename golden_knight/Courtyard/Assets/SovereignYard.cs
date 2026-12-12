@@ -191,10 +191,10 @@ public static partial class Yard {
    Object.Destroy(picture.GetComponent<Collider>());
    picture.name="The Schiltron Sovereign";
    picture.transform.SetParent(root,false);
-   picture.transform.localPosition=new Vector3(1.4f,10.8f,-58);
-   picture.transform.localScale=new Vector3(88,88*941f/1672f,1);
+   picture.transform.localPosition=new Vector3(2.5f,10.1f,-58);
+   picture.transform.localScale=new Vector3(76,76*941f/1672f,1);
    lift.memory=Resources.Load<Texture2D>("Sovereign");
-   picture.GetComponent<Renderer>().sharedMaterial=new Material(Resources.Load<Shader>("Archive")){mainTexture=Resources.Load<Texture2D>("KeepMatte")};
+   picture.GetComponent<Renderer>().sharedMaterial=new Material(Resources.Load<Shader>("Archive")){mainTexture=Resources.Load<Texture2D>("Throne")};
 
   });
   root=saved;batches=old;

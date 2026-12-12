@@ -6,26 +6,8 @@ using System;
 using UnityEngine.SceneManagement;
 public class AurumSetup : AssetPostprocessor {
  const string ScenePath="Assets/Foundry.unity";
- // Preserve the V7 source and its animation socket. The runtime supplies the relay key.
- public override uint GetVersion()=>2;
- void OnPostprocessModel(GameObject model){
-  if(assetPath!="Assets/Knight/Aurum.fbx")return;
-  foreach(var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>()){
-   int socket=Array.FindIndex(skin.bones,b=>b&&b.name=="Prop");
-   if(socket<0)continue;
-   Mesh mesh=skin.sharedMesh;
-   var weights=mesh.boneWeights;
-   for(int j=0;j<mesh.subMeshCount;j++){
-    var faces=mesh.GetTriangles(j);
-    var kept=new System.Collections.Generic.List<int>();
-    for(int t=0;t<faces.Length;t+=3){
-     if(weights[faces[t]].boneIndex0==socket)continue;
-     kept.Add(faces[t]);kept.Add(faces[t+1]);kept.Add(faces[t+2]);
-    }
-    mesh.SetTriangles(kept,j,false);
-   }
-  }
- }
+ // Reimport the complete V7 character, including its animated accessory.
+ public override uint GetVersion()=>3;
  void OnPreprocessModel(){
   if(!assetPath.StartsWith("Assets/Knight/"))return;
   var m=(ModelImporter)assetImporter;

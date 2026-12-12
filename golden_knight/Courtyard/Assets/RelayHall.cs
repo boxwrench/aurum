@@ -86,6 +86,19 @@ public static partial class Yard {
    for(int k=0;k<18;k++)Box(s*1.9f,.009f,16+k*.5f,.16f,.013f,.06f,steel);
   }
 
+  var altar=RelaySignal.Altar;
+  Box(altar.x,.53f,altar.z,.88f,1.06f,.88f,black,true);
+  foreach(float y in new[]{.09f,.23f,.94f,1.04f})
+   Rod(altar+Vector3.up*(y-.045f),altar+Vector3.up*y,.67f,brass);
+  Rod(altar+Vector3.up*1.04f,altar+Vector3.up*1.085f,.46f,steel);
+  Rod(altar+Vector3.up*1.087f,altar+Vector3.up*1.11f,.27f,glow);
+  foreach(int side in new[]{-1,1}){
+   Box(altar.x+side*.38f,.55f,altar.z-.46f,.084f,.69f,.092f,brass);
+   Vector3 foot=altar+new Vector3(side*.51f,1,.32f);
+   Rod(foot,foot+Vector3.up*1.36f,.067f,steel);
+   Rod(foot+Vector3.up*1.34f,foot+Vector3.up*1.44f,.081f,glow);
+   Rod(foot+Vector3.up*1.44f,altar+new Vector3(0,2.68f,.32f),.049f,brass);
+  }
   var center=new Vector3(0,2.96f,28.55f);
   // Build a recessed dial with overlapping radial plates, index marks and lock pins.
   Vector3 Radial(float a)=>new Vector3(Mathf.Cos(a),Mathf.Sin(a),0);
@@ -97,6 +110,12 @@ public static partial class Yard {
   Rod(center+Vector3.forward*.5f,center,3.42f,black);
   var machined=new Material(Resources.Load<Shader>("RelayOptics"));
   UpperWorks(signal,machined);
+  signal.chase=new Material(Resources.Load<Shader>("Chase"));
+  for(int k=0;k<96;k++){
+   float a=k*360f/96;
+   Piece(center+Radial(a*Mathf.Deg2Rad)*3.27f-Vector3.forward*.24f,
+     new Vector3(.108f,.163f,.082f),Quaternion.AngleAxis(a,Vector3.forward),signal.chase);
+  }
   Ring(3.39f,.04f,.15f,64,steel);
   Ring(3.17f,.14f,.052f,64,machined);
   Ring(2.82f,.2f,.11f,64,machined);
