@@ -39,8 +39,22 @@ button{background:#0e1e17;border-color:#396546}
 #compare:after{content:"";position:absolute;inset:0 auto 0 var(--split);width:1px;background:#bfffd2}
 #split{width:100%;margin:14px 0;accent-color:var(--gold);cursor:ew-resize}
 </style>
-<header><b>Aurum / BX-77</b><nav><a href="#room">Room</a><a href="#optics">Compare</a><a href="#motion">Motion</a><a href="#look">Materials</a><a href="#play">Play</a></nav></header>
+<header><b>Aurum / BX-77</b><nav><a href="#listen">Listen</a><a href="#room">Room</a><a href="#optics">Compare</a><a href="#motion">Motion</a><a href="#look">Materials</a><a href="#play">Play</a></nav></header>
 <main>
+<section id="listen">
+<small>BX-77 &nbsp; / &nbsp; FIELD RECORDING &nbsp; / &nbsp; MIX 01</small>
+<h2>Listen to Aegis</h2>
+<p>Start at a low volume. Can you follow the boots under the reactor? Listen for the rain pulling back under the arch and the reply after the lock turns.</p>
+<audio id="route" controls preload="metadata" style="width:100%" src="../audio/route-recording.ogg"></audio>
+<div class="row" style="margin-top:12px">
+<button data-at="0">00:00 Boots</button>
+<button data-at="5">00:05 Arch</button>
+<button data-at="29">00:29 Lock</button>
+<button data-at="35">00:35 Reply</button>
+<button data-at="41">00:41 Return</button>
+</div>
+<p id="cue" aria-live="polite">48.6 s · Stereo · Jump buttons start just before the cue. <a href="../audio/route-recording.ogg" download>Save recording</a></p>
+</section>
 <section id="room">
 <small>Chapter 04 &nbsp; / &nbsp; Playable study</small>
 <h1>Aegis goes quiet</h1>
@@ -71,7 +85,7 @@ button{background:#0e1e17;border-color:#396546}
 <section id="motion">
 <small>Performance studies</small>
 <h2>Weight and intent</h2>
-<p>Watch the boots against the floor seams and the delay in the cape as the shoulders turn. Both clips are silent.</p>
+<p>Watch the boots against the floor seams and the delay in the cape as the shoulders turn. These motion studies are silent. Use the route recording above for sound.</p>
 <div class="grid">
 <figure><video controls muted playsinline loop preload="metadata" src="validation/BX77-march.mp4"></video><figcaption>01 &nbsp; Measured march · <a href="validation/BX77-march.mp4">Open video</a></figcaption></figure>
 <figure><video controls muted playsinline loop preload="metadata" src="validation/BX77-turn.mp4"></video><figcaption>02 &nbsp; Planted turn · <a href="validation/BX77-turn.mp4">Open video</a></figcaption></figure>
@@ -85,15 +99,22 @@ button{background:#0e1e17;border-color:#396546}
 <p><a href="validation/column.jpg">Compare the Blender column</a> &nbsp; · &nbsp; <a href="validation/radeon.jpg">Four camera angles</a></p>
 </section>
 <section id="play">
-<small>Linux x86-64 &nbsp; / &nbsp; a5a33af</small>
+<small>Linux x86-64 &nbsp; / &nbsp; dc61498</small>
 <h2>Walk the route</h2>
 <p>Extract the entire Linux archive, open the extracted folder and run <code>Aurum.x86_64</code>. Press F beside each amber station in either order. At the center of the dais, press F again and wait for a reply. The link remains open until you quit.</p>
-<nav><a class="download" href="Aurum-a5a33af-Linux.tar.gz" download>Linux game ↓</a><a class="download" href="Courtyard-a5a33af-source.zip" download>Unity source ↓</a></nav>
+<nav><a class="download" href="Aurum-dc61498-Linux.tar.gz" download>Linux game ↓</a><a class="download" href="Courtyard-dc61498-source.zip" download>Unity source ↓</a></nav>
 <p>WASD to move · Shift to run · Hold right mouse to orbit · F to interact · L to compare palettes · H to hide hints · Esc to exit.</p>
-<p>All 17 story checks passed on the R9700. <a href="validation/phosphor.txt">Read the test log</a> or <a href="validation/a5a33af.sha256">check archive hashes</a>.</p>
+<p>All 17 story checks passed on the R9700. <a href="validation/audio.txt">Read the test log</a> or <a href="validation/dc61498.sha256">check archive hashes</a>.</p>
 </section>
 </main>
 <footer>Local review page · Bookmark this file to reopen it. Keep it in the golden_knight folder beside the builds and validation media.</footer>
+<script>
+const route=document.querySelector('#route');
+document.querySelectorAll('#listen button').forEach(button=>button.onclick=async()=>{
+  route.currentTime=Number(button.dataset.at);
+  try{await route.play()}catch{document.querySelector('#cue').textContent='Use the audio player controls or open the Ogg in a local player.'}
+});
+</script>
 <script>
 document.querySelector('#split').oninput=e=>document.querySelector('#compare').style.setProperty('--split',e.target.value+'%');
 const views=document.querySelectorAll('#room button');

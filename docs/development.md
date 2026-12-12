@@ -101,3 +101,17 @@ grep -E 'ASSERT|FOUNDRY_FAILURES' relay.log
 ```
 
 Expect the route, record and link assertions to pass and `FOUNDRY_FAILURES 0`. The test starts near the arch and writes `/tmp/aurum04-approach.png`, `/tmp/aurum04-hall.png` and `/tmp/aurum04-core.png`. Compare with the [recorded route](../golden_knight/validation/phosphor-hall.jpg). The test walks the east station first, invokes the same interaction method as F and checks the link after departure. Repeat manually from spawn using F at the west station first, orbit at both jambs, toggle the palette with L, and return through the arch. Check that the support columns do not hide the character and rain streaks stop inside.
+
+## Combined audio checks
+
+Run from the audio branch root. Close the Unity editor for this checkout and avoid simultaneous GPU-heavy games during timing measurements. The runner builds a player, checks idle in batch mode and opens a 640 × 360 Vulkan window for the route. It overwrites the previous WAV and JSON marks in /tmp. Run only one capture job at a time.
+
+```sh
+PY=/ai/environments/comfyui-rocm714/bin/python
+"$PY" -I audio/test_prep.py golden_knight/Courtyard/Assets/Resources/Audio
+LOGS="$(mktemp -d)"
+LOGS="$LOGS" audio/check.sh
+"$PY" -I audio/test_prep.py --route /tmp/aurum-audio-route.wav
+```
+
+Expect AUDIO_FAILURES 0 in idle and route logs plus FOUNDRY_FAILURES 0 in the route log. Check the renderer, maximum estimated beat error under 10 ms, detected boot contacts, 2/2 reads, one opening, 5.5 s reply delay, peak below full scale and a non-silent mix. Keep the log for any timing miss. Repeat under idle GPU conditions before attributing the cause. Use `NOBUILD=1` only with a known matching player. The [primer](primer/audio.md) explains what still needs listening.

@@ -22,7 +22,7 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
 | 4 Footfalls, armour, draw | **done** | `audio/check.sh`: idle → `idle silent True`. Route → `FOOTFALLS steps=61 walking=17 interval=0.33-0.33s alternate=16/16 turn=5`, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. |
 | 4b Story beats on the narrative build (added) | **done** | Merged `feature/window-pacing` at a9525c5. `audio/check.sh` → `reads=2/2 opens=1 replyDelay=5.50s endGain=0.22 maxPeakError=1.04ms`, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. |
 | 5 Audio check and route recording | **done** | `audio/check.sh` → `MIX peak=0.798 dsp/game=1.000 quietestSecond=-23.4dB shelter=0.00/1.00`, all ASSERT True. `$PY -I audio/test_prep.py --route /tmp/aurum-audio-route.wav` → PASS (footfall beat 14.1× at 3.00 Hz; silence 0×, noise 2.7×). Recording: `audio/route-recording.ogg` and `.json` marks. |
-| 6 Docs, primer, credits | todo | |
+| 6 Docs, primer, credits | **done** | Library guide, primer, credits, runtime notes, local listening page and release evidence added. Generated auditions moved out of the worktree. |
 
 **Rulings** (decisions made during execution that differ from or settle the plan):
 - T1: the test decodes each clip at its own channel count. Decoding as stereo upmixed mono files 3 dB low and made peak and loudness checks wrong. The test was wrong, not the assets.
@@ -223,6 +223,10 @@ Resume rule: a task marked **done** has its commit on `feature/audio-environment
   - `tools/check_aurum.py`: link-check `audio/README.md` and `docs/primer/*.md`
 - Clean: remove `audio/spike/out_*`, `round1.html` and the generated `index.html` from the tree. Keep `synth.py`, `sa3_run.py`, `run_sa3.sh`, `make_page*.py` and the round JSONs as the record of the spike.
 
-- [ ] **Step 1: Write the docs.** Include the handoff note for the runtime workflow: `FoundryBench`'s `RAIN_AUDIO` check still reads the muted Storm clip and should move to `Resources/Audio/rain_open`.
-- [ ] **Step 2: Run** `python3 tools/check_aurum.py`. Expected: "Aurum source checks passed".
-- [ ] **Step 3: Commit** with the message "Document the Foundry soundscape and start the game-demo primer".
+- [x] **Step 1: Write the docs.** The display check now samples the live open-rain source. The placeholder Storm audio was retired during the branch review.
+- [x] **Step 2: Run** `python3 tools/check_aurum.py`. Expected: "Aurum source checks passed".
+- [x] **Step 3: Commit** with the message "Document the Foundry soundscape and start the game-demo primer".
+
+## Takeover review · dc61498
+
+The merged branch now uses the accepted controller pose for equipment cues and samples the boot positions after the pivot. Step history is retained only during checks. The runner exits on command and shader compilation failures. Fresh preparation matched the checked-in audio byte for byte. The combined Vulkan route, display checks, recorded signal analysis and extracted smoke check passed. See [current results](../../../golden_knight/validation/audio.txt) and [the primer](../../primer/audio.md). The initial mix still needs listening. The earlier task notes describe the original implementation, including the now-retired Storm audio.

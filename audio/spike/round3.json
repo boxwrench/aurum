@@ -1,0 +1,26 @@
+{
+ "rain_open": {
+  "text": "Torrential heavy rain pouring down in a wide open industrial courtyard at night, a dense wall of rainfall hammering steel plates, metal pipes and puddles, constant roar with thousands of droplets, water gushing off gutters, no thunder, realistic ambience. Length: 15 seconds",
+  "seconds": 15,
+  "seeds": [
+   77,
+   1977,
+   7,
+   707,
+   7077,
+   77077
+  ]
+ },
+ "rain_downpour": {
+  "text": "Very heavy downpour on a large expanse of riveted steel decking, intense drumming rain, splashing standing water everywhere, rain streaming off high ledges and gratings, full and enveloping, outdoors, no thunder. Length: 15 seconds",
+  "seconds": 15,
+  "seeds": [
+   77,
+   1977,
+   7,
+   707,
+   7077,
+   77077
+  ]
+ }
+}

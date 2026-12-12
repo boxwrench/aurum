@@ -23,7 +23,7 @@ git log -1 --oneline feature/audio-environment
 xdg-open /ai/wrong-stack/golden_knight/review.html
 ```
 
-Use the latest confirmed narrative branch as the base. The shared main checkout contains concurrent edits. For an isolated follow-up, choose a fresh branch and directory, for example `git worktree add -b feature/relay-validation .worktrees/relay-validation feature/window-pacing`. Run checks in the worktree you actually changed. Keep other agents’ changes intact. Coordinate shared files and compare the current worktree with the shared copy before updating local review artifacts. Avoid simultaneous capture jobs writing the same temporary filenames.
+Use the combined audio and narrative branch as the base. The shared main checkout contains concurrent edits. For an isolated follow-up, choose a fresh branch and directory, for example `git worktree add -b feature/relay-validation .worktrees/relay-validation feature/audio-environment`. Run checks in the worktree you actually changed. Keep other agents’ changes intact. Coordinate shared files and compare the current worktree with the shared copy before updating local review artifacts. Avoid simultaneous capture jobs writing the same temporary filenames.
 
 ## Next implementation steps
 
@@ -39,9 +39,9 @@ Check that a distant read does nothing, duplicate reads leave the same count, th
 
 Follow the [timing procedure](development.md#live-window-timing). Report device, build, resolution, palette, vsync, state, median, p95, maximum and count above 25 ms. At 60 Hz the nominal interval is 16.67 ms. Compare with the same hardware and settings. Keep offscreen readback costs separate from window intervals. Investigate regressions before simplifying the approved optics.
 
-### 3. Coordinate audio
+### 3. Review the combined soundscape
 
-The sound agent owns `feature/audio-environment`. At its reviewed revision `e26efee`, `RelayVoice.cs` reads proximity through `Response` and follows the visual pulse. In the narrative build, `Records` tracks the two stations and `Linked` persists after departure. Proximity alone cannot identify the moment the lock opens. Agree which sounds follow distance, each first read, opening and the delayed reply. Verify the pulse clock, prevent duplicate playback on repeated F presses, and listen while returning through the arch. Test in an integration worktree before claiming combined behavior.
+The combined branch includes the narrative work through a9525c5. See [audio checks](development.md#combined-audio-checks) and the [recording](../audio/route-recording.ogg). The relay stays faintly audible outside after linking. First reads, opening and reply have dedicated cues. Listen for buried steps, abrupt changes in rain, excessive reverb and masking at the reply. Coordinate any gain changes with the sound agent. Keep the measured mix for comparison.
 
 ### 4. Prepare the next candidate
 

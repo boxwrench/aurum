@@ -32,3 +32,8 @@ __pycache__/
 /golden_knight/Aurum.blend
 /golden_knight/Aurum.glb
 /golden_knight/v*/motion/
+
+# Rebuildable sound auditions. Keep recipes and selected source takes.
+/audio/spike/out_*/
+/audio/spike/index.html
+/audio/spike/round1.html

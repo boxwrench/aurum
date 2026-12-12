@@ -1,5 +1,11 @@
 # Foundry validation · 12 December 2026
 
+## Combined sound candidate dc61498
+
+[Check output](audio.txt) · [Archive hashes](dc61498.sha256) · [Route recording](../../audio/route-recording.ogg)
+
+The Vulkan route on the R9700 passed 39 assertions, including 17 narrative checks. The largest estimated clock error over 19 pulses was 2.84 ms. Two records played once each, one lock opened and the reply fired after 5.50 s. The listener peak was 0.879. Both the captured WAV and review Ogg passed the recording test. Idle, display, movement and extracted-player smoke checks passed separately. These measurements do not establish playback latency or perceived balance. Listen before approving the mix.
+
 ## Phosphor and optics · a5a33af
 
 [Windowed and batch checks](phosphor.txt) cover the relay, smoke route, traversal and display tests on the R9700. The extracted player passed the windowed Vulkan smoke test. See the [image comparison](../review.html#optics), [compact capture](phosphor-compact.jpg) and [archive hashes](a5a33af.sha256). The optics use an analytic glass approximation and modeled light sources. Performance timings below predate this pass.

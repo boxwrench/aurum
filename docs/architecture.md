@@ -9,6 +9,7 @@ golden_knight/                 Blender character source, generated exports, Unit
   v6/, v7/                     versioned Blender source/build scripts and FBX/GLB handoffs
   environment/                 Blender environment generators
   Courtyard/                   Unity scene, runtime scripts, resources, editor/build helpers
+audio/                         selected takes, prep, tests, provenance and route recording
 avatar/                        image/model iterations, reference material, sprite-stack workflow
 tools/                         Blender and mesh/image helper scripts
 native/, node_modules/         local CLI tools and installed JS packages
@@ -59,7 +60,7 @@ All paths below start at [Courtyard/Assets](../golden_knight/Courtyard/Assets/).
 | `Resources/RelayOptics.shader` | Glass window, recessed filaments and brass highlights | RelaySignal sets global power for optics and LoreCel spill. RelayHall supplies the lens geometry and center. |
 | `RelaySignal.cs` | Two record flags, two rotating dial sectors, relay response and chapter captions | F reads a nearby station or opens the lock with both records. Linked state survives leaving the hall, then resets on scene restart. |
 | `FoundryBench.cs` | Automated traversal, display, timing and motion tests | Run `-aurumRelay` after geometry changes. |
-| `Storm.cs` | Rain, synthesized audio and a 480 × 270 reflection camera | Runs after the follow camera. The mirror excludes layer 9 to avoid reflecting the floor and rain. |
+| `Storm.cs` | Rain visuals and a 480 × 270 reflection camera | Runs after the follow camera. The mirror excludes layer 9 to avoid reflecting the floor and rain. |
 | `LorePalette.cs` | Switches character and set materials, wet floor, ink and glow at runtime | Preserve the Rain fallback and compare the two modes at the same camera position. |
 | `Resources/*.shader` | Wet floor, patina, vapor and rain | Keep resource names synchronized with runtime lookups. Keep the hall lamp positions in Patina and LoreCel aligned with RelayHall. |
 | `Editor/LocalBuild.cs` and `RouteCheck.cs` | Editor entry points, Linux packaging and automated movement assertions | Update the scripted route and final position checks when changing spawn, layout or camera. |
@@ -80,3 +81,16 @@ The [development guide](development.md) covers the build and smoke tests. The [r
 ## Decision records
 
 See [decisions](decisions/README.md) for accepted decisions and the lightweight record template.
+
+## Foundry audio
+
+| Owner under Courtyard/Assets | Responsibility | Integration check |
+| --- | --- | --- |
+| AudioBoot.cs | Waits for the court, camera, hero and boot bones before adding components | One bootstrap for the continuous scene |
+| Soundscape.cs | Two streamed rain sources, Keep bed, placed steam and lamps, random pipe ticks and two reverb zones | Open at z = 15 m and sheltered by z = 19.7 m |
+| Footfalls.cs | Samples boots after the pivot overlay, plays armour and observes accepted draw state | No idle contacts or sounds from rejected input |
+| RelayVoice.cs | Schedules pulses and reads Response, Records and Linked | Two unique reads, one opening, reply after 5.5 seconds |
+| AudioCheck.cs and AudioRecorder.cs | Isolated test listener, idle and route assertions, WAV and timeline marks | Require audio callbacks and non-silent intervals |
+| Editor/AudioImport.cs | Streams named beds and preloads timed one-shots | Preserve the name and folder conventions in the [library](../audio/README.md) |
+
+Storm owns the rain image. Soundscape owns audible rain. The display check samples the live open-rain source, while offline tests decode both assets for loop checks. The test recorder uses a dedicated listener object so a filter on an individual source cannot masquerade as the combined mix.

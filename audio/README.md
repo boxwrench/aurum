@@ -1,0 +1,47 @@
+# Foundry sound library
+
+[Listen to the relay route](route-recording.ogg) · [Recording marks, seconds](route-recording.json) · [How it was made](../docs/primer/audio.md) · [Credits and source names](NOTICE)
+
+The player loads prepared audio from [Resources/Audio](../golden_knight/Courtyard/Assets/Resources/Audio). A normal Unity build needs neither Python nor ComfyUI. The [source folder](source/) holds 34 selected takes. The generated audition pages and rejected takes are outside the source tree.
+
+## Keepers
+
+| Role | Source | Prepared result |
+| --- | --- | --- |
+| Boots | Metal and echo takes plus two marches | 21 mono steps with tails capped at 2 s |
+| Armour | Dense and creak groups | 12 variations |
+| Equipment | Switch and grind | Separate draw and stow |
+| Machinery | Three pipe slices, vent and Keep ambience | One-shots, placed steam and a continuous bed |
+| Rain | Open and steel takes | Two loops blended over the arch |
+| Relay | Selected answer plus synthesized body | Opening impact and recurring response |
+| Electrical | [Hand synthesis](electrical.py) | Reactor, relay body, lamp hum and terminal data |
+
+## Reproduce the library
+
+Run from the audio branch root with Python 3.12, NumPy, SciPy and FFmpeg with libvorbis. This example builds an isolated copy first. On Nautilus the existing Python is shown below.
+
+```sh
+PY=/ai/environments/comfyui-rocm714/bin/python
+clips=golden_knight/Courtyard/Assets/Resources/Audio
+fresh=$(mktemp -d)
+"$PY" -I audio/prep.py audio/source "$fresh"
+"$PY" -I audio/test_prep.py "$fresh"
+diff -qr -x '*.meta' "$clips" "$fresh"
+"$PY" -I audio/test_prep.py --route audio/route-recording.ogg
+```
+
+[prep.py](prep.py) replaces **all WAV and Ogg files beneath its destination**. Keep that destination separate from the source picks. To promote a reviewed change, run `"$PY" -I audio/prep.py audio/source "$clips"`, inspect the diff and preserve Unity metadata. A fixed Ogg serial and bit-exact muxing stabilize output on the same toolchain. Run [the Unity checks](../docs/development.md#combined-audio-checks) after any promotion.
+
+## Regenerate audition candidates
+
+Optional. [run_sa3.sh](spike/run_sa3.sh) starts the workstation’s ROCm ComfyUI on loopback port 8199. Check the port is free first. It expects `/ai/comfyui`, the environment above, the Stable Audio 3 Small-SFX checkpoint and the T5Gemma encoder described in the [primer](../docs/primer/audio.md). GPU defaults to 1. Each round uses distinct output paths.
+
+```sh
+GPU=1 OUT=out_ai audio/spike/run_sa3.sh
+GPU=1 OUT=out_ai2 PROMPTS=round2.json audio/spike/run_sa3.sh
+GPU=1 OUT=out_ai3 PROMPTS=round3.json audio/spike/run_sa3.sh
+```
+
+Listen before replacing any pick. Round one lives in [sa3_run.py](spike/sa3_run.py). Later prompt sets are [round two](spike/round2.json) and [round three](spike/round3.json). The synth and page scripts preserve the original experiment. Reproduction of the released clips starts from the selected FLACs.
+
+Powered by Stability AI. See [NOTICE](NOTICE) for the model attribution, seed inventory and licensing notes.

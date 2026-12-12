@@ -59,7 +59,7 @@ def check():
         else:
             guids[guid[1]] = path
 
-    pages = [ROOT / "README.md", ROOT / "CONTRIBUTING.md", GAME / "ROADMAP.md",
+    pages = [ROOT / "audio/README.md", ROOT / "README.md", ROOT / "CONTRIBUTING.md", GAME / "ROADMAP.md",
              GAME / "validation/README.md", GAME / "Courtyard/README.md", GAME / "v7/README.md"]
     pages.extend((ROOT / "docs").rglob("*.md"))
     for page in pages:

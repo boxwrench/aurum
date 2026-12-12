@@ -1,0 +1,82 @@
+{
+ "footfall_metal": {
+  "text": "A single heavy armored footstep, a massive steel robot boot striking a hollow riveted steel deck, deep thud with a bright clanging metallic ring that sustains, armor plates clattering, wet surface, inside a huge echoing steel hall with a long reverberant tail. Length: 3 seconds",
+  "seconds": 3.5,
+  "seeds": [
+   77,
+   1977,
+   7,
+   707,
+   7077,
+   77077
+  ]
+ },
+ "footfall_echo": {
+  "text": "One massive iron footstep landing on a steel floor in a vast empty cathedral-sized industrial hall, booming low impact and metallic clang, long echo decaying into the distance, rain faintly outside. Length: 4 seconds",
+  "seconds": 4.5,
+  "seeds": [
+   77,
+   1977,
+   7,
+   707,
+   7077,
+   77077
+  ]
+ },
+ "armour_dense": {
+  "text": "Thick heavy steel and brass armor plates settling against each other as a massive knight shifts its weight, dull muted metallic thunk and low grind, dense and heavy, no rattle, no tinny clatter, close. Length: 2 seconds",
+  "seconds": 2.5,
+  "seeds": [
+   77,
+   1977,
+   7,
+   707,
+   7077,
+   77077
+  ]
+ },
+ "armour_creak": {
+  "text": "Heavy plate armor creaking and shifting under great weight, low dull metal-on-metal grind and a soft deep clunk, dense iron, damped, close perspective. Length: 2 seconds",
+  "seconds": 2.5,
+  "seeds": [
+   77,
+   1977,
+   7,
+   707,
+   7077,
+   77077
+  ]
+ },
+ "draw_grind": {
+  "text": "A massive mechanical arm unlocking and rotating, low servo motor whine rising, ratcheting steel gears, heavy hydraulic hiss, ends with a deep locking clunk, large reverberant hall. Length: 4 seconds",
+  "seconds": 4.5,
+  "seeds": [
+   7,
+   707,
+   7077,
+   77077
+  ]
+ },
+ "draw_switch": {
+  "text": "A heavy industrial mechanism engaging like a giant mechanical switch, sharp clacking relay latches, ratcheting steel gears, short servo whine, ending in a deep locking clunk, large hall. Length: 4 seconds",
+  "seconds": 4.5,
+  "seeds": [
+   77,
+   1977,
+   7,
+   707,
+   7077,
+   77077
+  ]
+ },
+ "march": {
+  "text": "Slow measured footsteps of a giant armored steel knight walking on wet metal plating inside a vast echoing industrial cathedral, each step a deep heavy thud with clanking armor, long reverberant tail, rain in the background. Length: 10 seconds",
+  "seconds": 10,
+  "seeds": [
+   7,
+   707,
+   7077,
+   77077
+  ]
+ }
+}
