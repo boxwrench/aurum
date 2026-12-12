@@ -12,6 +12,7 @@ Shader "Foundry/LoreCel"{
  #pragma vertex vert
  #pragma fragment frag
  #include "UnityCG.cginc"
+ float _AegisPower;
  float _Architecture,_Emit,_Metal,_Cloth;
  float4 _Color,_HeroPos; sampler2D _MainTex;
  struct V{float4 pos:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;float2 uv:TEXCOORD2;};
@@ -56,6 +57,11 @@ Shader "Foundry/LoreCel"{
   float3 col=pigment*light*facet;
   if(_Architecture>.5&&i.p.z>15){
    float2 offset=i.p.xy-float2(0,2.96);
+   float3 toCore=float3(0,2.96,27.7)-i.p;
+   float falloff=1/(.7+dot(toCore,toCore));
+   float3 dir=normalize(toCore);
+   float gleam=pow(saturate(dot(r,dir)),16);
+   col+=float3(1,.018,.004)*_AegisPower*falloff*(.14+.44*saturate(dot(n,dir))+3.5*gleam);
    float ring=abs(length(offset)-2.95);
    col+=float3(.19,.084,.021)*saturate(1-ring*4)*smoothstep(27,28,i.p.z);
    col+=float3(.018,.023,.031)*saturate(1-abs(i.p.x)*.6)*saturate(n.y);

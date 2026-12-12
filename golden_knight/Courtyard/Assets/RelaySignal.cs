@@ -58,37 +58,24 @@ public sealed class RelaySignal : MonoBehaviour {
   }
   float power=Linked?3.8f+4*Mathf.Exp(-2*(Time.time-activation)):(Records==3?1.45f:.18f)*Response+.07f;
   Energize(carrier,crimson,power*pulse);
+  Shader.SetGlobalFloat("_AegisPower",Mathf.Min(2.3f,power*pulse*.54f));
  }
+ void OnDisable(){Shader.SetGlobalFloat("_AegisPower",0);}
  void OnGUI(){
   if(!player||!player.Hints||(FoundryBench.Testing&&!FoundryBench.Relay)||RouteCheck.Active||Event.current.type!=EventType.Repaint)return;
   bool outside=hero.position.z<12;
   bool reply=Linked&&Time.time>=until&&Time.time<until+6;
   if(outside&&!reply&&Time.time>=until)return;
   int near=Nearby();
-  string task=Linked?"PATH OPEN    /    21ST CENTURY":
-    outside?"Reach the relay beyond the arch":Records==3?"Approach the central lock":Records==0?"Read both amber stations":
+  string task=Linked?"PATH OPEN  /  EARTH.21C":
+    outside?"Pass through the arch":Records==3?"Approach the central lock":Records==0?"Read both amber stations":
     Records==1?"Read the eastern station":"Read the western station";
   if(near>=0&&!Linked)
-   task=near==2?(Records==3?"F    Open the path to the past":"Lock sealed    /    Recover both records"):
-    ((Records&(1<<near))!=0?task:(near==0?"F    Read the west record":"F    Read the east record"));
-  var saved=GUI.matrix;var tint=GUI.color;
-  float scale=Mathf.Min(Screen.width/740f,Screen.height/440f,1.45f);
-  GUI.matrix=Matrix4x4.Scale(Vector3.one*scale);
-  float w=Screen.width/scale,h=Screen.height/scale;
-  void Panel(Rect box){
-   GUI.color=new Color(.015f,.021f,.029f,.94f);GUI.DrawTexture(box,Texture2D.whiteTexture);
-   GUI.color=Linked?new Color(1,.22f,.11f):new Color(.94f,.69f,.35f);
-   GUI.DrawTexture(new Rect(box.x,box.y,3,box.height),Texture2D.whiteTexture);
-  }
-  Panel(new Rect(18,18,317,56));
-  GUI.Label(new Rect(32,23,295,20),"04    /    AEGIS GOES QUIET      "+(Records==3?2:Records==0?0:1)+" / 2");
-  GUI.color=Color.white;
-  GUI.Label(new Rect(32,44,300,22),task);
-  if(Time.time<until||reply){
-   Panel(new Rect(w/2-302,h-112,604,42));
-   GUI.color=Color.white;
-   GUI.Label(new Rect(w/2-287,h-101,580,24),reply?"INCOMING    /    We hear you. What do we need to build?":"BX-77    /    "+line);
-  }
-  GUI.matrix=saved;GUI.color=tint;
+   task=near==2?(Records==3?"[F] Open temporal path":"Lock sealed. Read records."):
+    ((Records&(1<<near))!=0?task:(near==0?"[F] Read west record":"[F] Read east record"));
+  Phosphor.Status("AEGIS://04   SYS.REC   ["+(Records==3?2:Records==0?0:1)+"/2]",task);
+  if(Time.time<until||reply)
+   Phosphor.Message(reply?"RX  //  EARTH.21C":"BX-77  //  LOCAL",reply?"We hear you. What do we need to build?":line,
+                    reply?Time.time-until:Time.time-until+5.5f);
  }
 }

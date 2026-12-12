@@ -95,9 +95,10 @@ public static partial class Yard {
     Rod(origin+r*Radial(2*Mathf.PI*j/count),origin+r*Radial(2*Mathf.PI*(j+1)/count),gauge,finish);
   }
   Rod(center+Vector3.forward*.5f,center,3.42f,black);
+  var machined=new Material(Resources.Load<Shader>("RelayOptics"));
   Ring(3.39f,.04f,.15f,64,steel);
-  Ring(3.17f,.14f,.052f,64,brass);
-  Ring(2.82f,.2f,.11f,64,brass);
+  Ring(3.17f,.14f,.052f,64,machined);
+  Ring(2.82f,.2f,.11f,64,machined);
   Ring(2.56f,.27f,.038f,64,steel);
   // Two independently driven half-dials. Bake each to one moving mesh.
   for(int side=0;side<2;side++){
@@ -124,7 +125,7 @@ public static partial class Yard {
    signal.sectors[side]=dial.transform;
   }
   Ring(2.14f,.29f,.14f,48,steel);
-  Ring(1.91f,.32f,.057f,48,brass);
+  Ring(1.91f,.32f,.057f,48,machined);
   for(int j=0;j<60;j++){
    float a=j*Mathf.PI/30;
    Vector3 r=Radial(a);
@@ -136,12 +137,14 @@ public static partial class Yard {
    Rod(pin,pin-Vector3.forward*.37f,.09f,steel);
    Piece(center+1.56f*r-Vector3.forward*.21f,new Vector3(.59f,.22f,.3f),q,brass);
   }
-  Ring(1.58f,.53f,.11f,6,brass);
+  Ring(1.58f,.53f,.11f,6,machined);
   Ring(1.37f,.54f,.065f,6,steel);
   Ring(1.15f,.57f,.04f,6,signal.carrier);
   Rod(center,center-Vector3.forward*.58f,.91f,black);
-  Ring(.82f,.6f,.046f,48,steel);
-  for(int j=-2;j<=2;j++)Box(.165f*j,center.y,27.92f,.082f,1.23f-.42f*Mathf.Abs(j),.08f,signal.carrier);
+  Ring(.84f,.64f,.064f,64,machined);
+  var lens=new Material(machined);
+  lens.SetFloat("_LensMode",1);
+  Piece(center-Vector3.forward*.66f,new Vector3(1.64f,1.64f,.02f),Quaternion.identity,lens);
 
   // Rounded tiers follow the dial. Three low blockers approximate the skirt.
   var basePoint=new Vector3(0,0,28.66f);
@@ -156,8 +159,8 @@ public static partial class Yard {
    Rod(basePoint+Vector3.up*low,basePoint+Vector3.up*high,radius,mat);
   }
   Tier(0,.16f,2.68f,steel);Tier(.16f,.22f,2.61f,brass);Tier(.22f,.76f,2.51f,black);
-  Tier(.76f,.82f,2.54f,brass);Tier(.82f,.92f,2.48f,steel);Tier(.92f,1,2.21f,black);
-  Tier(1,1.05f,2.13f,brass);
+  Tier(.76f,.82f,2.54f,machined);Tier(.82f,.92f,2.48f,steel);Tier(.92f,1,2.21f,black);
+  Tier(1,1.05f,2.13f,machined);
   for(int j=-8;j<=8;j++){
    Quaternion q=Quaternion.Euler(0,j*10,0);
    Vector3 p=basePoint+q*Vector3.back*2.51f;
