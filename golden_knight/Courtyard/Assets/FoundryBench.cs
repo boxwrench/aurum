@@ -60,13 +60,17 @@ public class FoundryBench : MonoBehaviour {
                 new Vector3(-.94f,0,13.5f),new Vector3(.94f,0,13.5f)}){
             Teleport(position.x,position.z,0);
             float min=4,max=0;int blocked=0;
+            float lastReach=0,maxExtension=0;
             for(int i=0;i<72;i++){
                 yaw=i*5;yield return null;yield return null;
                 var pivot=transform.position+Vector3.up*1.28f;
                 float distance=Vector3.Distance(cam.transform.position,pivot);
+                if(i>0)maxExtension=Mathf.Max(maxExtension,distance-lastReach);
+                lastReach=distance;
                 min=Mathf.Min(min,distance);max=Mathf.Max(max,distance);
                 if(Physics.Linecast(pivot,cam.transform.position,1<<8))blocked++;
             }
+            Check($"camera release max={maxExtension:F3}",maxExtension<=.405f);
             Check($"orbit near {position} min={min:F2} max={max:F2}",blocked==0&&min<2&&max>3);
         }
         Teleport(0,-5,0);
@@ -175,18 +179,18 @@ public class FoundryBench : MonoBehaviour {
         Check("spawn to approach",Mathf.Abs(transform.position.z-8)<.35f);
         for(int i=0;i<8;i++)yield return End;
         Check("dormant relay",signal&&signal.Response<.01f);
-        RouteCheck.Capture(null,"/tmp/aurum04-approach.png");
+        if(!Application.isBatchMode)RouteCheck.Capture(null,"/tmp/aurum04-approach.png");
         yield return Move(Vector3.forward,185);
         Check("threshold crossed",transform.position.z>18&&Mathf.Abs(transform.position.y)<.09f);
         yield return End;
-        RouteCheck.Capture(null,"/tmp/aurum04-hall.png");
+        if(!Application.isBatchMode)RouteCheck.Capture(null,"/tmp/aurum04-hall.png");
         signal.Read();
         Check("out of range",signal.Records==0);
         yield return Move(Vector3.forward,145);
         Check("relay active",signal&&signal.Response>.99f);
         Check("dais blocks",transform.position.z>25.3f&&transform.position.z<25.9f);
         yield return End;
-        RouteCheck.Capture(null,"/tmp/aurum04-core.png");
+        if(!Application.isBatchMode)RouteCheck.Capture(null,"/tmp/aurum04-core.png");
         signal.Read();
         Check("lock needs both records",!signal.Linked);
         yield return WalkTo(0,20.7f);
@@ -200,7 +204,7 @@ public class FoundryBench : MonoBehaviour {
             signal.Read();
             Check("repeat "+i,signal.Records==expected&&!signal.Linked);
             for(int j=0;j<45;j++)yield return End;
-            RouteCheck.Capture(null,"/tmp/aurum04-node"+i+".png");
+            if(!Application.isBatchMode)RouteCheck.Capture(null,"/tmp/aurum04-node"+i+".png");
             if(expected!=3){
                 yield return WalkTo(0,20.7f);
                 yield return WalkTo(0,25);
@@ -217,12 +221,12 @@ public class FoundryBench : MonoBehaviour {
         signal.Read();
         Check("repeat activation",signal.Linked&&signal.Records==3);
         for(int i=0;i<75;i++)yield return End;
-        RouteCheck.Capture(null,"/tmp/aurum04-linked.png");
+        if(!Application.isBatchMode)RouteCheck.Capture(null,"/tmp/aurum04-linked.png");
         for(int i=0;i<133;i++)yield return End;
-        RouteCheck.Capture(null,"/tmp/aurum04-answer.png");
-        Screen.SetResolution(720,540,false);
+        if(!Application.isBatchMode)RouteCheck.Capture(null,"/tmp/aurum04-answer.png");
+        if(!Application.isBatchMode)Screen.SetResolution(720,540,false);
         for(int i=0;i<12;i++)yield return End;
-        RouteCheck.Capture(null,"/tmp/aurum04-compact.png");
+        if(!Application.isBatchMode)RouteCheck.Capture(null,"/tmp/aurum04-compact.png");
         yaw=180;
         yield return Move(Vector3.forward,213);
         Check("returned to Foundry",transform.position.z<14.9f&&transform.position.z>11);
@@ -230,7 +234,18 @@ public class FoundryBench : MonoBehaviour {
         Check("clear of gate",transform.position.z<11&&Mathf.Abs(transform.position.y)<.09f);
         Check("link persists outside",signal.Linked&&signal.Response<.01f);
     }
+    string studyDirectory;
+    void StudyFrame(string name){
+        if(Application.isBatchMode)cam.Render();
+        RouteCheck.Capture(target,System.IO.Path.Combine(studyDirectory,name));
+    }
     IEnumerator MarchStudy(){
+        studyDirectory=Environment.GetEnvironmentVariable("AURUM_STUDY")??"/tmp";
+        System.IO.Directory.CreateDirectory(studyDirectory);
+        if(Application.isBatchMode){
+            target=new RenderTexture(800,600,24,RenderTextureFormat.ARGB32){antiAliasing=2};
+            cam.targetTexture=target;
+        }
         fast=false;
         Teleport(0,-7,0);
         cam.fieldOfView=43;
@@ -260,12 +275,50 @@ public class FoundryBench : MonoBehaviour {
                 samples++;
             }
             last=planted;previous=planted.position;
-            RouteCheck.Capture(null,$"/tmp/aurum-march-{frame:D3}.png");
+            StudyFrame($"aurum-march-{frame:D3}.png");
         }
         Debug.Log($"PIVOT height={peakLift:F3} drift={plantedDrift:F4}");
         Check("pivot lifts boot",peakLift>.055f);
         Check("pivot support foot",plantedDrift<.004f);
         Debug.Log($"MARCH contactFrames={samples} meanSlipMM={1000*slip/Mathf.Max(samples,1):F3}");
+        foreach(bool sprint in new[]{false,true}){
+            fast=sprint;
+            Teleport(0,-7,0);
+            yaw=78;
+            Vector3 origin=Vector3.zero;
+            float drift=0,brake=0;
+            for(int frame=0;frame<120;frame++){
+                if(frame==36)origin=transform.position;
+                var heading=frame<36?Vector3.forward:frame<96?Vector3.back:Vector3.zero;
+                input=Quaternion.Euler(0,-yaw,0)*heading;
+                yield return End;
+                if(frame>=36){
+                    drift=Mathf.Max(drift,Mathf.Abs(transform.position.x-origin.x));
+                    brake=Mathf.Max(brake,transform.position.z-origin.z);
+                }
+                StudyFrame($"aurum-reverse-{(sprint?1:0)}-{frame:D3}.png");
+            }
+            Debug.Log($"REVERSE sprint={sprint} lateralMM={1000*drift:F2} stopMM={1000*brake:F2}");
+            Check("reverse stays in lane",drift<.005f);
+            Check("reverse braking distance",brake<(sprint?.28f:.06f));
+            Check("reverse finishes",Vector3.Dot(transform.forward,Vector3.back)>.99f&&transform.position.z<origin.z);
+        }
+        // Approach an unread console in the forward hemisphere, then clear its cue.
+        Teleport(-1.85f,20.65f,0);
+        yaw=158;cam.fieldOfView=55;
+        var helm=GetComponentsInChildren<Transform>().First(t=>t.name=="Helm");
+        Quaternion startHead=Quaternion.identity,lookHead=Quaternion.identity;
+        Vector3 cameraStart=Vector3.zero;
+        for(int frame=0;frame<75;frame++){
+            if(frame==39)FindFirstObjectByType<RelaySignal>().Read();
+            yield return End;
+            if(frame==1){startHead=helm.rotation;cameraStart=cam.transform.position;}
+            if(frame==32)lookHead=helm.rotation;
+            StudyFrame($"aurum-glance-{frame:D3}.png");
+        }
+        Check("visor notices station",Quaternion.Angle(startHead,lookHead)>15);
+        Check("visor returns",Quaternion.Angle(startHead,helm.rotation)<10);
+        Check("station leaves orbit alone",Vector3.Distance(cameraStart,cam.transform.position)<.02f&&transform.forward.z>.999f);
     }
     IEnumerator ColumnView(){
         Teleport(4.7f,-7.9f,18);

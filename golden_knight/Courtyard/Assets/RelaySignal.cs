@@ -21,6 +21,14 @@ public sealed class RelaySignal : MonoBehaviour {
    if((hero.position-Node(i)).sqrMagnitude<2.05f*2.05f)return i;
   return hero.position.z>24&&Mathf.Abs(hero.position.x)<1.8f?2:-1;
  }
+ // A glance at an unread console never turns the body or the orbit camera.
+ public float StationBearing(){
+  int i=Nearby();
+  if(i<0||i>1||(Records&(1<<i))!=0)return 0;
+  Vector3 delta=Vector3.ProjectOnPlane(Node(i)-hero.position,Vector3.up);
+  if(delta.sqrMagnitude<.04f||Vector3.Dot(hero.forward,delta)<=0)return 0;
+  return Vector3.SignedAngle(hero.forward,delta,Vector3.up);
+ }
  void Say(string message){line=message;until=Time.time+5.5f;}
  public void Read(){
   int near=Nearby();

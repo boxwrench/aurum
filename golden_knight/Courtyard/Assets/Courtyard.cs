@@ -28,6 +28,8 @@ public class Courtyard : MonoBehaviour {
  PivotMotion pivotMotion;
  float lead;
  Camera cam;
+ float cameraReach=3.9f,travel;
+ RelaySignal relay;
  PlayableGraph graph;
  AnimationMixerPlayable mix;
  float yaw,pitch=7,speed,clock,phase;
@@ -59,6 +61,7 @@ public class Courtyard : MonoBehaviour {
   cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.073f,.104f,.148f);
   QualitySettings.shadowDistance=24;QualitySettings.antiAliasing=2;
   Yard.Build(cam,transform);
+  relay=FindFirstObjectByType<RelaySignal>();
   cam.gameObject.AddComponent<LorePalette>().Install(knight,weave);
   if(FoundryBench.Testing||RouteCheck.Active)Application.runInBackground=true;
   if(FoundryBench.Testing)bench=gameObject.AddComponent<FoundryBench>();
@@ -86,15 +89,21 @@ public class Courtyard : MonoBehaviour {
   bool fast=bench?bench.fast:Input.GetKey(KeyCode.LeftShift)||RouteCheck.Active&&Time.time>1;
   float turn=free&&move.sqrMagnitude>.01f?Vector3.SignedAngle(transform.forward,move,Vector3.up):0;
   // The visor finds the bearing before the torso commits.
-  lead=Mathf.MoveTowards(lead,Mathf.Clamp(turn,-27,27),dt*165);
+  float look=turn;
+  bool scanning=relay&&free&&!pivotMotion.Busy&&speed<.025f&&input.sqrMagnitude<.01f;
+  if(scanning)look=relay.StationBearing();
+  lead=Mathf.MoveTowards(lead,Mathf.Clamp(look,-27,27),dt*(scanning?65:165));
+  // Hold the current bearing while braking into an about-face.
+  bool reverse=Mathf.Abs(turn)>=135;
   if(!pivotMotion.Busy&&speed<.025f&&Mathf.Abs(turn)>=65)pivotMotion.Begin(turn);
   bool planting=pivotMotion.Busy;
   if(planting)pivotMotion.Advance(dt);
-  else if(Mathf.Abs(turn)>.01f)transform.Rotate(0,Mathf.Clamp(turn,-240*dt,240*dt),0);
+  else if(!reverse&&Mathf.Abs(turn)>.01f)transform.Rotate(0,Mathf.Clamp(turn,-240*dt,240*dt),0);
   float goal=free&&!planting?move.magnitude*(fast?Charge:March)*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(28,105,Mathf.Abs(turn)))):0;
   speed=Mathf.MoveTowards(speed,goal,dt*(speed<goal?4.6f:7f));
   motor.Move((transform.forward*speed-Vector3.up*3)*dt);
   float actual=Vector3.ProjectOnPlane(motor.velocity,Vector3.up).magnitude;
+  travel=actual;
   float r=Mathf.InverseLerp(March,Charge,actual),w=Mathf.Clamp01(actual/March);
   mix.SetInputWeight(0,free?1-w:0);mix.SetInputWeight(1,w-r);mix.SetInputWeight(2,r);mix.SetInputWeight(3,free?0:1);
   mix.GetInput(0).SetTime((Time.time*.55f)%idle.length);
@@ -105,12 +114,14 @@ public class Courtyard : MonoBehaviour {
  }
  void LateUpdate(){
   // Animation writes the base pose before LateUpdate. Preserve the authored Draw.
-  pivotMotion.Pose(Time.deltaTime,free);
+  pivotMotion.Pose(Time.deltaTime,free,travel);
   if(helm&&free)helm.rotation=Quaternion.AngleAxis(lead,Vector3.up)*helm.rotation;
   var pivot=transform.position+Vector3.up*1.28f;var rot=Quaternion.Euler(pitch,yaw,0);
   var back=rot*Vector3.back;float d=3.9f;
   if(Physics.SphereCast(pivot,.19f,back,out var hit,d,1<<8)) d=Mathf.Max(.3f,hit.distance-.07f);
-  cam.transform.SetPositionAndRotation(pivot+back*d,rot);
+  // Retract immediately for clearance. Ease back out after passing a jamb.
+  cameraReach=Mathf.Min(d,cameraReach+6f*Time.deltaTime);
+  cam.transform.SetPositionAndRotation(pivot+back*cameraReach,rot);
  }
  public bool Hints {get;set;}=true;
  void OnGUI(){

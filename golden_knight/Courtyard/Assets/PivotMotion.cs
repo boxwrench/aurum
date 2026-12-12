@@ -3,7 +3,8 @@ using UnityEngine;
 
 // Procedural overlay on the V7 rest pose. All leg targets are in world metres.
 sealed class PivotMotion {
-    readonly Transform root, pelvis;
+    readonly Transform root, pelvis, chest;
+    float lean, previousSpeed, fabric;
     readonly Transform[] cape;
     readonly Leg[] legs;
     readonly float[] trail=new float[3];
@@ -41,6 +42,7 @@ sealed class PivotMotion {
     public PivotMotion(Transform actor,Transform knight){
         root=actor;
         var bones=knight.GetComponentsInChildren<Transform>();
+        chest=bones.First(t=>t.name=="Chest");
         pelvis=bones.First(t=>t.name=="Pelvis");
         cape=Enumerable.Range(0,3).Select(i=>bones.First(t=>t.name=="Cape"+i)).ToArray();
         legs=new[]{new Leg(root,bones,".L"),new Leg(root,bones,".R")};
@@ -60,11 +62,19 @@ sealed class PivotMotion {
         section=elapsed/duration*pairs;
         root.rotation=Bearing(Mathf.Floor(section)+Mathf.SmoothStep(0,1,section%1));
     }
-    public void Pose(float dt,bool free){
+    public void Pose(float dt,bool free,float speed){
         float yaw=root.eulerAngles.y;
         float flow=Mathf.Clamp(Mathf.DeltaAngle(lastYaw,yaw)/Mathf.Max(.001f,dt),-300,300);
         lastYaw=yaw;
-        if(!free){System.Array.Clear(trail,0,3);return;}
+        if(!free){System.Array.Clear(trail,0,3);lean=previousSpeed=fabric=0;return;}
+        // Pitch above the hips so weight transfer leaves the support foot alone.
+        float acceleration=Mathf.Clamp((speed-previousSpeed)/Mathf.Max(dt,.001f),-7,5);
+        previousSpeed=speed;
+        float target=1.2f*speed+Mathf.Max(0,acceleration)*.55f;
+        lean=Mathf.Lerp(lean,target,1-Mathf.Exp(-dt*(target>lean?12:6)));
+        chest.rotation=Quaternion.AngleAxis(lean,root.right)*chest.rotation;
+        fabric=Mathf.Lerp(fabric,speed*2,1-Mathf.Exp(-dt*4));
+        cape[0].rotation=Quaternion.AngleAxis(fabric-lean,root.right)*cape[0].rotation;
         // Each lower link catches up slightly later than the one above it.
         for(int i=0;i<3;i++){
             trail[i]=Mathf.Lerp(trail[i],i==0?flow:trail[i-1],1-Mathf.Exp(-dt*12));
