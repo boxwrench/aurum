@@ -5,6 +5,14 @@ using UnityEngine;
 // scan only while held, and a hold that starts with the latch on leaves it on.
 public static class ScanInput {
     public const float TapLength=.35f;
+    public struct State{public bool Latched;public float DownAt;}
+    // One frame of V. Hold time is measured from the press's timestamp, so a hitch on the frame before the
+    // press (the scan's first open compiles shaders) can't make a tap read as a hold.
+    public static bool Step(ref State s,bool down,bool held,bool up,float now){
+        if(down)s.DownAt=now;
+        if(!held&&!up)return s.Latched;
+        return Next(s.Latched,held,up,now-s.DownAt,out s.Latched);
+    }
     public static bool Next(bool latched,bool held,bool up,float heldFor,out bool latchedOut){
         latchedOut=up&&heldFor<TapLength?!latched:latched;
         return latchedOut||(held&&!up);
@@ -55,8 +63,9 @@ public sealed class DiagnosticScan : MonoBehaviour {
     readonly float[] toneAt=new float[2],nextCrackle=new float[2];
     AudioSource ui;
     readonly AudioSource[] crackle=new AudioSource[2];
+    public IEnumerable<AudioSource> Emitters{get{for(int i=0;i<2;i++){if(tone[i])yield return tone[i].GetComponent<AudioSource>();yield return crackle[i];}}}
     AudioClip on,off;
-    bool latched;float heldFor,amount;
+    ScanInput.State press;float amount;
     readonly List<GameObject> overlay=new List<GameObject>();
 
     // The lock ring stands on the lock's face, toward the hall, one notch per feed on its own side.
@@ -104,8 +113,8 @@ public sealed class DiagnosticScan : MonoBehaviour {
         var s=new GameObject(name).AddComponent<AudioSource>();
         s.transform.position=at;s.clip=Resources.Load<AudioClip>("Audio/"+clip);
         if(!s.clip)Debug.LogError("Missing audio clip Audio/"+clip);
-        s.playOnAwake=false;s.loop=loop;s.spatialBlend=blend;s.rolloffMode=AudioRolloffMode.Logarithmic;
-        s.minDistance=1.5f;s.maxDistance=20;s.dopplerLevel=0;
+        s.playOnAwake=false;s.loop=loop;s.spatialBlend=blend;s.dopplerLevel=0;
+        AudioLevels.Fade(s,1.5f,20);
         AudioLevels.Tag(s,Bus.Scan,volume);
         return s;
     }
@@ -155,10 +164,8 @@ public sealed class DiagnosticScan : MonoBehaviour {
     void Update(){
         if(!signal)signal=FindFirstObjectByType<RelaySignal>();
         if(!AudioBoot.Automated){
-            bool held=Input.GetKey(KeyCode.V),up=Input.GetKeyUp(KeyCode.V);
-            if(Input.GetKeyDown(KeyCode.V))heldFor=0;
-            if(held||up)heldFor+=Time.unscaledDeltaTime;
-            if(held||up)Set(ScanInput.Next(latched,held,up,heldFor,out latched));
+            bool down=Input.GetKeyDown(KeyCode.V),held=Input.GetKey(KeyCode.V),up=Input.GetKeyUp(KeyCode.V);
+            if(down||held||up)Set(ScanInput.Step(ref press,down,held,up,Time.unscaledTime));
         }
         Breaks=0;LiveFeeds=0;
         float motion=ReducedMotion?0:1;

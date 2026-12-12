@@ -36,7 +36,7 @@
 | 2 Poll and neglected machinery | **done** | test_prep PASS. Idle: `poll plays once` True, `POLL pings=6 started=1.62s done=6.02s`. Route: `NEGLECT dips=31 crackles=31 stalls=2`, lamp, motor and poll asserts True, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. Motor take: `motor_stall_c_s707` (alternatives `b_s707`, `c_s77` in `audio/spike/out_ai4`, untracked). |
 | 3 Diagnostic vision prototype | **done** (96c79c0) | test_prep PASS. Self-test: three `scan input` asserts True. Route: `scan shows two breaks`, `scan shows one break`, `scan updates while visible`, `reduced motion stills chevrons`, `scan sounds once per toggle` True. `SCAN on=2 off=2 breaks=0 live=2`, `AUDIO_FAILURES 0`, `FOUNDRY_FAILURES 0`. Captures `/tmp/aurum-scan-{0,1,2}.png` checked by eye: dashed feeds and ✕ glyphs; one chevron feed; two chevron feeds and two lit notches; the centre is clear. |
 | 4 Docs, handoff, recording | **done** (2824504) | `tools/check_aurum.py` passed, `git diff --check` clean, `test_prep --route audio/slice-route.ogg` PASS. |
-| Final review | running | A fresh reviewer is checking the audio commits only (eaa780a, 7201b05, f53de23, 96c79c0, 2824504). |
+| Final review | **done** | Fresh reviewer (Opus 5.5), audio commits only: no Critical findings, 2 Important. Fixed in one pass, each with a check watched failing then passing (below). Suite: AUDIO_FAILURES 0, FOUNDRY_FAILURES 0 on two runs; test_prep PASS; check_aurum passed. |
 
 **Rulings:**
 - T1: no `LeveledSource.OneShot`. `PlayOneShot` output is already scaled by the source volume, which `LeveledSource` sets to `Base × Level` every LateUpdate, so one-shots follow the bus live, even mid-sound.
@@ -60,6 +60,15 @@
 - T3: the docs' "last powered junction" is shown as the ✕ at the station, where power stops in the current hall. Rerouting stays in the handoff.
 - T4 (recording): the new route is in `audio/slice-route.ogg` and `.json` (76.3 s, route check PASS). `chapter-route.ogg` was not overwritten: the runtime owner's review page (uncommitted on their side) hard-codes its 67.2 s length and jump times, and the docs hold final media checks for the owner. Swap the file when the owner updates the page.
 - T4 (handoff): `docs/handoff-scan.md` also notes the two things that changed in the runtime docs during this plan: `RelaySignal.circuits` (replaces DiagnosticScan's copied path once committed) and the altar step (`HasKey`), a possible third scan state. It also offers narration ducking, from the docs' masking concern.
+- Final (fixed):
+  - The roll call played under the opening film. Its 1.5 s delay now counts quiet time after `Courtyard.Film` stops (`poll waits for opening film`).
+  - The handoff gave `AudioLevels.Set` as 0–100. It takes 0–1 and stores whole percent. Doc and comment fixed; no test (documentation).
+  - Re-graded from Minor because players would notice:
+    - The screen treatment's aspect was inverted, putting the tint on the top and bottom (`scan screen clears centre and tints sides`: side/top 1.05/1.72 → 2.74/1.72).
+    - The first tap after the open hitch could read as a hold. `ScanInput.Step` now times from the press's timestamp (`scan tap after a hitch toggles`).
+    - The motor, lamp crackle and scan sounds carried to the archive 256 m below. `AudioLevels.Fade` gives a custom rolloff that ends at silence (`far sounds fall silent`).
+    - Handoff item 3 called `circuits` the floor path. It is the overhead cable, so the item now asks which route is canonical. V's controls line and gating were added to the handoff.
+- Final (deferred minors): V not gated during films (handed off); overlays pop rather than fade; "lamp crackles match dips" can't fail; no scene-level late-join test; no cap on non-steady pulse errors; `Set` saves on every call (noted in the handoff); scan objects have no `OnDestroy`; the older Soundscape emitters still use Logarithmic rolloff (quiet beds, lower priority).
 
 ---
 

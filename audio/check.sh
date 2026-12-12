@@ -24,5 +24,5 @@ sed 's/^/idle: /' <(grep -E "^(ASSERT|POLL|AUDIO_FAILURES)" "$LOGS/idle.log")
 # 2. The relay route, out to the dais and back.
 "$PROJECT/Build/Aurum.x86_64" -force-vulkan -screen-fullscreen 0 -screen-width 640 -screen-height 360 \
   -aurumRelay -aurumAudio "$@" -logFile "$LOGS/route.log" >/dev/null 2>&1
-grep -E "^(ASSERT|SOUNDSCAPE|RELAYVOICE|FOOTFALLS|MIX|LEVELS|UNTAGGED|NEGLECT|SCAN|AUDIO_FAILURES|FOUNDRY_FAILURES)" "$LOGS/route.log"
+grep -E "^(ASSERT|SOUNDSCAPE|RELAYVOICE|FOOTFALLS|MIX|LEVELS|UNTAGGED|NEGLECT|SCAN|SCANSCREEN|AUDIO_FAILURES|FOUNDRY_FAILURES)" "$LOGS/route.log"
 grep -q "AUDIO_FAILURES 0" "$LOGS/idle.log" && grep -q "FOUNDRY_FAILURES 0" "$LOGS/route.log" && grep -q "AUDIO_FAILURES 0" "$LOGS/route.log"

@@ -4,6 +4,7 @@ using UnityEngine;
 // The failed roll call. Early in a new session BX-77 polls the Keeps: six pings, each followed by open
 // line where an answer should be. None comes. The rain rises a little in the space after.
 // A session that already has progress (a restored checkpoint) skips it, as do scripted bench routes.
+// The delay counts quiet time after the opening film, so the roll call never plays under it.
 public sealed class Poll : MonoBehaviour {
     public int Pings;
     public bool Started,Done;
@@ -18,8 +19,12 @@ public sealed class Poll : MonoBehaviour {
         s.PlayScheduled(at);
     }
     public static bool ShouldPoll(int records,bool linked)=>records==0&&!linked;
+    public static float Quiet(float quiet,bool filmPlaying,float dt)=>filmPlaying?0:quiet+dt;
     IEnumerator Start(){
-        yield return new WaitForSeconds(Delay);
+        var court=FindFirstObjectByType<Courtyard>();
+        yield return null; // let Courtyard.Start begin the opening film
+        float quiet=0;
+        while(quiet<Delay){quiet=Quiet(quiet,court&&court.Film&&court.Film.Playing,Time.deltaTime);yield return null;}
         var signal=FindFirstObjectByType<RelaySignal>();
         if(FoundryBench.Testing||(signal&&!ShouldPoll(signal.Records,signal.Linked))){Destroy(this);yield break;}
         var ping=Resources.Load<AudioClip>("Audio/poll_ping");

@@ -12,7 +12,7 @@ Shader "Hidden/Aurum/DiagnosticScreen" {
             sampler2D _MainTex; float4 _MainTex_TexelSize; float _Amount;
             fixed4 frag(v2f_img i):SV_Target {
                 fixed3 c=tex2D(_MainTex,i.uv).rgb;
-                float2 d=(i.uv-.5)*float2(_MainTex_TexelSize.w*_MainTex_TexelSize.x,1);
+                float2 d=(i.uv-.5)*float2(_MainTex_TexelSize.z*_MainTex_TexelSize.y,1); // width/height
                 float r=length(d)*2;
                 float w=smoothstep(.25,.85,r)*_Amount;
                 float l=dot(c,float3(.3,.59,.11));

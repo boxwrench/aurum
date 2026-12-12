@@ -12,20 +12,22 @@ It changes nothing in the world. It shows `RelaySignal.Records` and nothing else
 
 1. **A real fault.** Today a feed is "dead" only because its record is unread. A real fault needs a source of truth for the scan to read. Suggested API on RelaySignal: `public int Breaks` (a bitmask like Records) and `public Vector3 BreakAt(int feed)`, the last powered junction. DiagnosticScan places its ✕ at the station today. Once `BreakAt` exists it should move to that junction.
 2. **Reroute.** The brief's loop: the player follows the conduit to the break and uses the existing F interaction there to reroute power. Then a pulse travels to the station, its mechanism engages and its status changes. The scan already draws the travelling pulse and plays its tone. A reroute only needs to clear the bit in `Breaks`.
-3. **Paths.** DiagnosticScan copies the conduit corners from RelayHall.cs (station front at z = 22.45 → (x, 25.38) → centre). `RelaySignal.circuits` now holds the real paths. Once that is committed, replace `DiagnosticScan.Path` with `signal.circuits[i]` so the two can't drift.
+3. **Which route is power?** DiagnosticScan follows the floor conduits in RelayHall.cs (station front at z = 22.45 → (x, 25.38) → centre), copied from there. The record pulse the player sees, though, rises along `RelaySignal.circuits`: the overhead cable from the station crest to the ceiling hub (UpperWorks.cs), which never reaches the lock. Choose the canonical route. If it is the floor, expose the conduit points from RelayHall so the scan reads rather than copies them. If it is overhead, the scan should follow `circuits` and the lock ring moves to the hub.
 4. **The altar step.** After both reads, the lock still waits for the hilt (`HasKey`). A third scan state could mark the right altar as the missing link. Ask before adding it, because it could give the puzzle away.
 5. **Tag new sources.** Every AudioSource must go through `AudioLevels.Tag(source, bus, baseVolume)`. Then write `GetComponent<LeveledSource>().Base`, never `volume`. ChapterFilm already does this. The audio check allowlists two untagged runtime sources, `Aurum` and `Counterweight` in SovereignLift. Tag them on `Bus.World` (or Signal for the echo voices) and delete `RuntimeSources` in AudioCheck.cs.
+
+6. **Controls line and gating.** Add "V scan" to the in-game controls line (Phosphor.cs). V works everywhere today, including during films and lift transit; tell the audio side if it should be gated like F (`!Film.Playing`).
 
 ## Settings screen
 
 | Call | Range | Persisted as |
 | --- | --- | --- |
-| `AudioLevels.Set(Bus.Steps / World / Signal / Scan, percent)` | 0–100, default 100 | PlayerPrefs `Aurum.Level.<Bus>` |
+| `AudioLevels.Set(Bus.Steps / World / Signal / Scan, level)` | 0–1, default 1 (values above 1 clamp to full) | PlayerPrefs `Aurum.Level.<Bus>`, whole percent |
 | `AudioLevels.Level(bus)` | Read back as 0–1 | — |
 | `DiagnosticScan.ReducedMotion = true/false` | bool | PlayerPrefs `Aurum.ReducedMotion` |
 | Master volume, M, minus and plus | Already in AudioBoot | `Aurum.MasterPercent` |
 
-Automated runs (`AudioBoot.Automated`) never write PlayerPrefs. ChapterFilm narration currently uses Signal. If narration needs its own slider, add `Bus.Voice` to the enum: everything else follows.
+`Set` saves PlayerPrefs on every call, so call it when a slider is released rather than every frame of a drag. Automated runs (`AudioBoot.Automated`) never write PlayerPrefs. ChapterFilm narration currently uses Signal. If narration needs its own slider, add `Bus.Voice` to the enum: everything else follows.
 
 ## Checkpoint restore order
 

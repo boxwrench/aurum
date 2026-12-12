@@ -63,6 +63,11 @@ public sealed class AudioCheck : MonoBehaviour {
         Check("scan input tap toggles",ScanInput.Next(false,true,false,.1f,out _)&&ScanInput.Next(false,false,true,.2f,out tapLatch)&&tapLatch);
         Check("scan input hold is momentary",ScanInput.Next(false,true,false,.5f,out _)&&!ScanInput.Next(false,false,true,.5f,out holdLatch)&&!holdLatch);
         Check("scan input hold while latched",ScanInput.Next(true,true,false,.5f,out _)&&ScanInput.Next(true,false,true,.5f,out keepLatch)&&keepLatch);
+        Check("poll waits for opening film",Poll.Quiet(1.4f,true,.1f)==0&&Poll.Quiet(1.4f,false,.2f)>=1.5f);
+        var press=new ScanInput.State();
+        ScanInput.Step(ref press,true,true,false,1.0f);
+        bool afterHitch=ScanInput.Step(ref press,false,false,true,1.3f);
+        Check("scan tap after a hitch toggles",afterHitch&&press.Latched);
         Check("poll skipped with progress",!Poll.ShouldPoll(1,false)&&!Poll.ShouldPoll(0,true)&&Poll.ShouldPoll(0,false));
     }
     // Sources the runtime owner creates (SovereignLift's latch on the hero and winch on the counterweight).
@@ -157,6 +162,8 @@ public sealed class AudioCheck : MonoBehaviour {
         CheckSteps();
         CheckNeglect();
         CheckScanSounds();
+        CheckFarSilence();
+        CheckScanScreen();
         CheckMix();
         if(voice)lines.Add($"RELAYVOICE pulses={voice.Pulses} maxPeakError={voice.MaxPeakError*1000:F2}ms medianPeakError={median*1000:F2}ms steadyMax={steadyMax*1000:F2}ms steady={steady}/{(voice?voice.PeakErrors.Count:0)} booms={voice.Booms} terminalPeak={voice.TerminalPeak:F2} reads={voice.ReadSounds}/{recordEvents} opens={voice.OpenSounds} replyDelay={voice.RepliedAt-voice.OpenedAt:F2}s endGain={endGain:F2}");
         Report();
@@ -205,6 +212,31 @@ public sealed class AudioCheck : MonoBehaviour {
         if(records==1)yield break; // stays up through the second read
         for(int i=0;i<15;i++)yield return null;
         scan.Set(false);
+    }
+    // Far sounds must reach silence: Logarithmic rolloff holds its last level beyond maxDistance, which would
+    // carry the courtyard's motor and crackles down to the archive 256 m below.
+    void CheckFarSilence(){
+        var far=new List<AudioSource>();
+        var neglect=FindFirstObjectByType<Neglect>();if(neglect)far.AddRange(neglect.Emitters);
+        if(!scan)scan=FindFirstObjectByType<DiagnosticScan>();if(scan)far.AddRange(scan.Emitters);
+        bool ok=far.Count>=6;
+        foreach(var s in far)ok&=s&&s.rolloffMode==AudioRolloffMode.Custom&&s.GetCustomCurve(AudioSourceCurveType.CustomRolloff).Evaluate(1)<.001f;
+        Check("far sounds fall silent",ok);
+    }
+    // The screen treatment at 16:9: centre untouched, sides tinted more than top (radius in short-side units).
+    void CheckScanScreen(){
+        var m=new Material(Shader.Find("Hidden/Aurum/DiagnosticScreen"));m.SetFloat("_Amount",1);
+        var src=RenderTexture.GetTemporary(320,180,0,RenderTextureFormat.ARGB32);
+        var dst=RenderTexture.GetTemporary(320,180,0,RenderTextureFormat.ARGB32);
+        Graphics.Blit(Texture2D.grayTexture,src);Graphics.Blit(src,dst,m);
+        var was=RenderTexture.active;RenderTexture.active=dst;
+        var t=new Texture2D(320,180,TextureFormat.RGB24,false);t.ReadPixels(new Rect(0,0,320,180),0,0);t.Apply();
+        RenderTexture.active=was;RenderTexture.ReleaseTemporary(src);RenderTexture.ReleaseTemporary(dst);
+        Color centre=t.GetPixel(160,90),side=t.GetPixel(256,90),top=t.GetPixel(160,144);
+        float Ratio(Color c)=>c.g/Mathf.Max(c.r,.004f);
+        Check("scan screen clears centre and tints sides",Mathf.Abs(centre.g-centre.r)<.02f&&Ratio(side)>Ratio(top)+.5f);
+        lines.Add(System.FormattableString.Invariant($"SCANSCREEN centre={centre.r:F2},{centre.g:F2} side={Ratio(side):F2} top={Ratio(top):F2}"));
+        Destroy(t);Destroy(m);
     }
     void CheckScanSounds(){
         if(!scan)scan=FindFirstObjectByType<DiagnosticScan>();

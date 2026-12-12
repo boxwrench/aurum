@@ -11,13 +11,14 @@ public sealed class Neglect : MonoBehaviour {
     float baseIntensity,nextBurst,nextStall,dipEnds=-1;
     int dipsLeft;
     AudioSource crackle,motor;
+    public AudioSource[] Emitters=>new[]{crackle,motor};
 
     static AudioSource Emitter(string name,string clip,Vector3 at,float min,float max,float volume){
         var s=new GameObject(name).AddComponent<AudioSource>();
         s.transform.position=at;s.clip=Resources.Load<AudioClip>("Audio/"+clip);
         if(!s.clip)Debug.LogError("Missing audio clip Audio/"+clip);
-        s.playOnAwake=false;s.spatialBlend=1;s.rolloffMode=AudioRolloffMode.Logarithmic;
-        s.minDistance=min;s.maxDistance=max;s.dopplerLevel=0;
+        s.playOnAwake=false;s.spatialBlend=1;s.dopplerLevel=0;
+        AudioLevels.Fade(s,min,max);
         AudioLevels.Tag(s,Bus.World,volume);
         return s;
     }
