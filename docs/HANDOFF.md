@@ -1,5 +1,7 @@
 # Aurum handoff
 
+Start with the [implementation plan and working method](IMPLEMENTATION.md). The next coding task is the west-first relay test. Keep the existing east-first route intact.
+
 ## Current state
 
 The current playable study is **Aegis Goes Quiet**, a chapter 04 interpretation. Walk from the Foundry through the arch, recover both records in either order in the relay hall, then activate the dais and wait for the reply. The link remains open until restart. Walk back through the same arch to return. The approved dais design is in the playable build and the local review page.
@@ -20,7 +22,7 @@ The Linux archive is `golden_knight/Aurum-a5a33af-Linux.tar.gz`. Extract it, the
 
 ## Worktree and shared changes
 
-The window-pacing feature worktree is `/tmp/aurum-pace-git`, branch `feature/window-pacing`, with the pre-handoff docs at `ea41041`. The playable build is `a5a33af`. The shared `/ai/wrong-stack` `main` checkout has many dirty, uncommitted feature and documentation changes, including the relay room, review page, validation captures, and current docs. Do not reset, checkout over, or replace those files. Inspect `git status` before editing. The temporary worktree can disappear after a reboot. Use `git worktree list` and `git log -1 feature/window-pacing` to locate the latest snapshot. Keep local archives beside the review page in the shared checkout.
+The window-pacing feature worktree is `/tmp/aurum-pace-git`, branch `feature/window-pacing`. The playable build is `a5a33af`. The shared `/ai/wrong-stack` `main` checkout has many dirty, uncommitted feature and documentation changes, including the relay room, review page, validation captures, and current docs. Do not reset, checkout over, or replace those files. Inspect `git status` before editing. The temporary worktree can disappear after a reboot. Use `git worktree list` and `git log -1 feature/window-pacing` to locate the latest snapshot. Keep local archives beside the review page in the shared checkout.
 
 ## Next steps
 
