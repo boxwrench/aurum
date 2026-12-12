@@ -13,9 +13,10 @@ public class FoundryBench : MonoBehaviour {
     public static readonly bool Column=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumColumn")>=0;
     public static readonly bool March=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumMarch")>=0;
     public static readonly bool Relay=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumRelay")>=0;
-    public static bool Testing=>Relay||March||Column||Pace||Active||Traverse||Review;
+    public static readonly bool Vault=Array.IndexOf(Environment.GetCommandLineArgs(),"-aurumVault")>=0;
+    public static bool Testing=>Vault||Relay||March||Column||Pace||Active||Traverse||Review;
     public Vector3 input;
-    public float yaw;
+    public float yaw,pitch=7;
     public bool use;
     public bool fast=true;
     RenderTexture target;
@@ -239,6 +240,59 @@ public class FoundryBench : MonoBehaviour {
         if(Application.isBatchMode)cam.Render();
         RouteCheck.Capture(target,System.IO.Path.Combine(studyDirectory,name));
     }
+    IEnumerator VaultStudy(){
+        studyDirectory=Environment.GetEnvironmentVariable("AURUM_STUDY")??"/tmp";
+        System.IO.Directory.CreateDirectory(studyDirectory);
+        if(Application.isBatchMode){
+            target=new RenderTexture(1280,720,24,RenderTextureFormat.ARGB32){antiAliasing=2};
+            cam.targetTexture=target;
+        }
+        IEnumerator View(string label,float x,float z,float angle,float tilt){
+            Teleport(x,z,angle);
+            pitch=tilt;
+            for(int i=0;i<30;i++)yield return End;
+            Check(label+" sightline",cam.transform.position.y>.23f&&Vector3.Angle(cam.transform.forward,Quaternion.Euler(tilt,angle,0)*Vector3.forward)<.1f);
+            StudyFrame("vault-"+label+".png");
+        }
+        yield return View("arrival",0,-10,0,7);
+        yield return View("bridge",0,-9,-9,-39);
+        yield return View("arch",0,10,0,-34);
+        yield return View("room",0,19,0,7);
+        yield return View("gallery",0,17.2f,20,-32);
+        yield return View("idle",0,21.8f,0,-87);
+        var relay=FindFirstObjectByType<RelaySignal>();
+        for(int i=0;i<2;i++){
+            Teleport(RelaySignal.Node(i).x,20.7f,0);
+            yield return null;
+            relay.Read();
+            bool pulsed=false;
+            for(int j=0;j<48;j++){
+                yield return End;
+                pulsed|=relay.sparks[i].gameObject.activeSelf;
+            }
+            Check("single pulse "+i,pulsed&&!relay.sparks[i].gameObject.activeSelf);
+            relay.Read();
+            yield return End;
+            Check("no repeat pulse "+i,!relay.sparks[i].gameObject.activeSelf);
+            Check("ceiling index "+i,Quaternion.Angle(relay.crowns[i].localRotation,Quaternion.identity)>70);
+            if(i==0)yield return View("single",0,21.8f,0,-87);
+        }
+        Teleport(0,25,0);
+        yield return null;
+        relay.Read();
+        var start=relay.crowns[0].localEulerAngles.y;
+        yield return View("linked",0,21.8f,0,-87);
+        Check("ceiling running",relay.Linked&&Mathf.DeltaAngle(start,relay.crowns[0].localEulerAngles.y)>8);
+        yield return View("rise",0,18.8f,0,-38);
+        if(Environment.GetEnvironmentVariable("AURUM_TILT")=="1"){
+            for(int frame=0;frame<180;frame++){
+                float t=Mathf.SmoothStep(0,1,Mathf.InverseLerp(15,134,frame));
+                pitch=Mathf.Lerp(7,-58,t);
+                yield return End;
+                StudyFrame($"tilt-{frame:D3}.png");
+            }
+        }
+    }
     IEnumerator MarchStudy(){
         studyDirectory=Environment.GetEnvironmentVariable("AURUM_STUDY")??"/tmp";
         System.IO.Directory.CreateDirectory(studyDirectory);
@@ -380,7 +434,7 @@ public class FoundryBench : MonoBehaviour {
         if(!Pace)Time.captureFramerate=30;
         yield return null;
         cam=Camera.main;motor=GetComponent<CharacterController>();
-        if(Relay)yield return RelayRoute();else if(March)yield return MarchStudy();else if(Column)yield return ColumnView();else if(Pace)yield return WindowPacing();else if(Active)yield return Profile();else if(Review)yield return ReviewDisplay();else yield return Exercise();
+        if(Vault)yield return VaultStudy();else if(Relay)yield return RelayRoute();else if(March)yield return MarchStudy();else if(Column)yield return ColumnView();else if(Pace)yield return WindowPacing();else if(Active)yield return Profile();else if(Review)yield return ReviewDisplay();else yield return Exercise();
         Debug.Log("FOUNDRY_FAILURES "+failures);
         RouteCheck.Finish(failures==0?0:2);
     }

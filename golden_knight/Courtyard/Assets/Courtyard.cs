@@ -72,10 +72,10 @@ public class Courtyard : MonoBehaviour {
   if(Input.GetKeyDown(KeyCode.H))Hints=!Hints;
   if(Input.GetKeyDown(KeyCode.Escape))Application.Quit();
   if(RouteCheck.Active&&Time.time>2.98f)yaw=145;
-  if(bench)yaw=bench.yaw;
+  if(bench){yaw=bench.yaw;pitch=bench.pitch;}
   else if(Input.GetMouseButton(1)){
    yaw+=Input.GetAxisRaw("Mouse X")*2.6f;
-   pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,-8,62);
+   pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,-87,62);
   }
   if((bench?bench.use:Input.GetKeyDown(KeyCode.E))&&!pivotMotion.Busy&&direction==0&&speed<.05f){direction=free?1:-1;free=false;}
   if(direction!=0){
@@ -116,12 +116,17 @@ public class Courtyard : MonoBehaviour {
   // Animation writes the base pose before LateUpdate. Preserve the authored Draw.
   pivotMotion.Pose(Time.deltaTime,free,travel);
   if(helm&&free)helm.rotation=Quaternion.AngleAxis(lead,Vector3.up)*helm.rotation;
-  var pivot=transform.position+Vector3.up*1.28f;var rot=Quaternion.Euler(pitch,yaw,0);
-  var back=rot*Vector3.back;float d=3.9f;
+  // Decouple sightline from boom below the old -8 degree limit. Lift above
+  // the crest and shorten the arm so looking straight up shows the bay overhead.
+  float sky=Mathf.SmoothStep(0,1,Mathf.InverseLerp(-8,-80,pitch));
+  var pivot=transform.position+Vector3.up*(1.28f+1.1f*sky);
+  var rot=Quaternion.Euler(pitch,yaw,0);
+  var back=Quaternion.Euler(Mathf.Max(-8,pitch)*(1-sky),yaw,0)*Vector3.back;
+  float d=3.9f;
   if(Physics.SphereCast(pivot,.19f,back,out var hit,d,1<<8)) d=Mathf.Max(.3f,hit.distance-.07f);
   // Retract immediately for clearance. Ease back out after passing a jamb.
   cameraReach=Mathf.Min(d,cameraReach+6f*Time.deltaTime);
-  cam.transform.SetPositionAndRotation(pivot+back*cameraReach,rot);
+  cam.transform.SetPositionAndRotation(pivot+back*Mathf.Min(cameraReach,Mathf.Lerp(3.9f,.45f,sky)),rot);
  }
  public bool Hints {get;set;}=true;
  void OnGUI(){

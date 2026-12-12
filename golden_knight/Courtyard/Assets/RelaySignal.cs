@@ -5,6 +5,9 @@ public sealed class RelaySignal : MonoBehaviour {
  public Transform hero;
  public Material carrier;
  public Material[] paths;
+ public readonly Transform[] sparks=new Transform[2];
+ public readonly Vector3[][] circuits=new Vector3[2][];
+ public readonly Transform[] crowns=new Transform[2];
  public readonly Transform[] sectors=new Transform[2];
  readonly float[] turns=new float[2];
  public float Response {get;private set;}
@@ -62,6 +65,21 @@ public sealed class RelaySignal : MonoBehaviour {
    turns[i]=Mathf.MoveTowards(turns[i],recovered?1:0,Time.deltaTime*.75f);
    float spin=Mathf.SmoothStep(0,360,turns[i])+(Linked?Mathf.SmoothStep(0,180,(Time.time-activation)/2.2f):0);
    sectors[i].localRotation=Quaternion.AngleAxis(spin*(i==0?1:-1),Vector3.forward);
+   // A single upward pulse on the first read. Re-reading cannot restart it.
+   float progress=turns[i]*3;
+   var spark=sparks[i];
+   bool visible=progress>0&&progress<3;
+   if(spark.gameObject.activeSelf!=visible)spark.gameObject.SetActive(visible);
+   if(visible){
+    int j=(int)progress;
+    Vector3 a=circuits[i][j],b=circuits[i][j+1];
+    spark.position=Vector3.Lerp(a,b,progress-j);
+    spark.rotation=Quaternion.FromToRotation(Vector3.up,b-a);
+   }
+   // Each recovered circuit indexes its own overhead ring. They run together after contact.
+   float travel=turns[i]*turns[i]*(3-2*turns[i])*75;
+   if(Linked)travel+=12*(Time.time-activation);
+   crowns[i].localRotation=Quaternion.AngleAxis(travel*(i==0?1:-1),Vector3.up);
    Energize(paths[i],recovered?crimson:amber,recovered?2.4f:.25f+.66f*pulse);
   }
   float power=Linked?3.8f+4*Mathf.Exp(-2*(Time.time-activation)):(Records==3?1.45f:.18f)*Response+.07f;

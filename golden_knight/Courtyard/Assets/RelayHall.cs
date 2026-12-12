@@ -96,6 +96,7 @@ public static partial class Yard {
   }
   Rod(center+Vector3.forward*.5f,center,3.42f,black);
   var machined=new Material(Resources.Load<Shader>("RelayOptics"));
+  UpperWorks(signal,machined);
   Ring(3.39f,.04f,.15f,64,steel);
   Ring(3.17f,.14f,.052f,64,machined);
   Ring(2.82f,.2f,.11f,64,machined);

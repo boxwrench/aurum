@@ -36,6 +36,11 @@ Shader "Foundry/RelayOptics" {
  float4 frag(V i):SV_Target {
   float3 delta=i.p-float3(0,2.96,27.92);
   float3 v=normalize(_WorldSpaceCameraPos-i.p), n=normalize(i.n);
+  if(_LensMode>1.5){
+   // Reuse the dial glass in the local plane of the downward-facing ceiling lens.
+   delta=(i.p-float3(0,6.56,22.25)).xzy*(.81/.48);
+   v=v.xzy;
+  }
   float3 ruby=float3(1,.012,.002);
   float3 c;
   if(_LensMode>.5){
