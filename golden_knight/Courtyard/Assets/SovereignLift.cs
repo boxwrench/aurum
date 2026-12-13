@@ -28,6 +28,7 @@ public sealed class SovereignLift : MonoBehaviour {
     AudioClip gate;
     float time;
     readonly Material[] galleries=new Material[6];
+    readonly Material[] halos=new Material[6];
     readonly float[] delays={0,.72f,1.52f,2.51f,3.79f,6.1f};
     float elapsed;
     public int Replies {get;private set;}
@@ -62,26 +63,40 @@ public sealed class SovereignLift : MonoBehaviour {
         t.rotation=Quaternion.Slerp(t.rotation,Quaternion.LookRotation(aim-t.position),push);
         view.fieldOfView=Mathf.Lerp(55,23,push);
     }
-    public Material Gallery(int i,float offset,float width){
+    public Material Gallery(int i,float offset,float width,out Material aura){
         var lamp=galleries[i]=new Material(Resources.Load<Shader>("Echo"));
         lamp.SetFloat("_Start",offset);
         lamp.SetFloat("_Width",width);
+        aura=halos[i]=new Material(lamp){renderQueue=3001};
+        aura.SetFloat("_Halo",1);
+        aura.SetInt("_Dst",1);
+        aura.SetInt("_Write",0);
         return lamp;
     }
+    void Illuminate(int i,float age,float level){
+        var state=new Vector4(age,level,0,0);
+        galleries[i].SetVector("_Pulse",state);
+        halos[i].SetVector("_Pulse",state);
+    }
     void Answer(float dt){
-        if(elapsed>=7.4f){Scan(dt);return;}
+        if(elapsed>=7.4f){
+            Scan(dt);
+            if(scan-dt<.8f)for(int i=0;i<6;i++)Illuminate(i,elapsed+scan-delays[i],1-.76f*Mathf.SmoothStep(0,1,scan/.76f));
+            return;
+        }
         elapsed+=dt;
         while(Replies<6&&elapsed>=delays[Replies]){
             Lamps[Replies].Play();
             Replies++;
         }
         for(int i=0;i<Replies;i++){
-            galleries[i].SetFloat("_Age",elapsed-delays[i]);
+            Illuminate(i,elapsed-delays[i],1);
         }
         if(elapsed>=7.4f)player.Film.Begin("end");
     }
     void OnDestroy(){
         if(throne)Destroy(throne);
+        foreach(var m in halos)if(m)Destroy(m);
         foreach(var m in galleries)if(m)Destroy(m);
     }
     const float Close=.82f,Travel=2.6f,Open=1.45f;

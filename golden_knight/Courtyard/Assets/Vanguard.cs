@@ -54,28 +54,79 @@ public static partial class Yard {
     if(j%8==0)Rod(p-Vector3.up*16,p-Vector3.up*.65f,.39f,iron);
    }
   }
-  // Six galleries recede into the chamber. Each group shares one lit batch.
+  // Six viaducts. Keep the central sightline open, especially across the hands.
+  float[] heights={.15f,1.34f,2.34f,5.05f,6.9f,11.65f};
   for(int tier=0;tier<6;tier++){
-   float z=-16-6*tier;
-   float y=new[]{.29f,1.27f,2.8f,4.8f,7.7f,11.7f}[tier];
-   float x0=tier%2==0?-1:1;
+   float z=-16-6*tier, side=tier%2==0?-1:1, unit=1+tier*.18f;
    float width=6+tier*3.3f;
    float offset=tier<2?2.1f:2.6f+tier;
-   Vector3 Bay(float u)=>new Vector3(x0*(offset+width*u),y+u*(1+tier*.22f),z-u*3);
-   var signal=lift.Gallery(tier,offset,width);
-   Girder(Bay(0),Bay(1),.77f,.32f,iron);
-   Girder(Bay(0)+Vector3.up*.28f,Bay(1)+Vector3.up*.28f,.084f,.067f,brass);
-   for(int j=0;j<=12;j++){
-    var p=Bay(j/12f);
-    Rod(p,p+Vector3.up*.55f,.046f,steel);
-    Rod(p+Vector3.up*.34f,p+Vector3.up*.61f,.083f+tier*.013f,signal);
-    if(j%4!=0)continue;
-    Rod(p-Vector3.up*19,p,.18f+tier*.046f,iron);
-    Rod(p-Vector3.up*.68f,p-Vector3.up*.16f,.31f+tier*.043f,brass);
+   if(tier==4)offset+=4.6f;
+   var signal=lift.Gallery(tier,offset,width,out var aura);
+   Vector3 Bay(float u)=>new Vector3(side*(offset+width*u),
+    heights[tier]+unit*(1.24f*u-.48f*Mathf.Sin(Mathf.PI*u)),z-3*u-2*Mathf.Sin(Mathf.PI*u));
+   var up=Vector3.up*unit;
+   var face=Vector3.forward*unit;
+   // One mechanical repeater on the rail for each distant reply. Its
+   // local x lies inside the gallery start, so it always fires on the strike.
+   float index=2+2*(tier/2);
+   var hub=new Vector3(side*index*.39f,1.004f,-10.61f+.009f*index*index);
+   Vector3 axis=new Vector3(-side*index*.046f,.14f,1).normalized;
+   void Disc(float a,float b,float r,Material m)=>Rod(hub+axis*a,hub+axis*b,r,m);
+   Disc(-.09f,.091f,.159f,iron);
+   Disc(.09f,.125f,.148f,brass);
+   Disc(.125f,.14f,.119f,steel);
+   Disc(.14f,.15f,.085f,signal);
+   Disc(.15f,.164f,.055f,iron);
+   Disc(.164f,.175f,.023f,signal);
+   var lens=hub+axis*.18f;
+   Box(lens.x,lens.y,lens.z,.66f,.66f,.002f,aura);
+   for(int k=0;k<8;k++){
+    float a=k*Mathf.PI/4;
+    var stud=hub+Quaternion.LookRotation(axis)*new Vector3(.13f*Mathf.Cos(a),.13f*Mathf.Sin(a),.125f);
+    Rod(stud,stud+axis*.012f,.01f,steel);
+   }
+   for(int j=0;j<=18;j++){
+    float u=j/18f;
+    var p=Bay(u);
+    if(j<18){
+     var q=Bay((j+1)/18f);
+     Girder(p,q,.59f*unit,.17f*unit,iron);
+     Girder(p+face*.30f,q+face*.30f,.037f*unit,.036f*unit,signal);
+     Girder(p+up*.22f+face*.22f,q+up*.22f+face*.22f,.03f*unit,.03f*unit,brass);
+     // Suspended catenary above a scalloped steel arch with vertical webbing.
+     Vector3 Rib(int n,float h)=>Bay(n/18f)+up*(h*Mathf.Pow((n%6-3)/3f,2)-.18f);
+     var r=Rib(j,-1.14f);
+     Girder(r,Rib(j+1,-1.14f),.29f*unit,.096f*unit,steel);
+     Girder(r,p,.064f*unit,.06f*unit,brass);
+     if(tier>0)Girder(Rib(j,1.32f)+up*.59f,Rib(j+1,1.32f)+up*.59f,.026f*unit,.026f*unit,iron);
+    }
+    bool pier=j%6==0;
+    float h=pier?.94f:.37f, radius=pier?.145f:.053f;
+    void Drum(float lo,float hi,float rad,Material m)=>Rod(p+up*lo,p+up*hi,rad*unit,m);
+    Drum(.07f,h,radius,steel);
+    Drum(h-.04f,h,radius*1.33f,brass);
+    float cap=h+(pier?.42f:.156f);
+    Drum(h,cap,radius,signal);
+    Drum(cap,cap+.067f,radius*1.23f,brass);
+    var center=p+up*((h+cap)*.5f)+face*(radius*1.22f);
+    float diameter=(pier?3.3f:1.06f)*unit;
+    Box(center.x,center.y,center.z,diameter,diameter,.002f,aura);
+    if(!pier)continue;
+    Drum(cap+.067f,cap+.19f,radius*.83f,steel);
+    Drum(cap+.19f,cap+.52f,radius*.22f,brass);
+    Drum(-.72f,-.08f,.23f,iron);
+    Drum(-.79f,-.69f,.25f,brass);
+    Drum(-1.43f,-.79f,.158f,steel);
+    Drum(-1.52f,-1.41f,.19f,brass);
     if(j==0){
-     Rod(p,p+Vector3.up*1.47f,.26f,steel);
-     Rod(p+Vector3.up*.78f,p+Vector3.up*1.35f,.28f,signal);
-     Flare(p+Vector3.up*1.06f,2.2f,2.7f,true);
+     Drum(-2.01f,-1.52f,.084f,iron);
+     Drum(-2.14f,-2.01f,.062f,ember);
+    }else Drum(-17,-1.52f,.13f,iron);
+    for(int k=-1;k<=1;k+=2){
+     var post=face*.105f+Vector3.right*(k*.114f*unit);
+     Girder(p+post+up*h,p+post+up*cap,.029f*unit,.029f*unit,iron);
+     if(j+k*3>=0&&j+k*3<=18)
+      Girder(p-up*1.36f,Bay((j+k*3)/18f)-up*.17f,.09f*unit,.083f*unit,iron);
     }
    }
   }
@@ -90,6 +141,40 @@ public static partial class Yard {
      var a=Joint(i);var b=Joint(i+1);
      Rod(a,b,.15f,black);
      Rod(a,Vector3.Lerp(a,b,.22f),.19f,i%6==0?brass:steel);
+    }
+   }
+  }
+  // High suspended bundles break the straight edge of the distant vault.
+  var crown=new Vector3(0,17.1f,-35.7f);
+  Rod(crown-Vector3.right*2.29f,crown+Vector3.right*2.29f,.82f,iron);
+  for(int j=-3;j<=3;j++){
+   var collar=crown+Vector3.right*(j*.69f);
+   Rod(collar-Vector3.right*.07f,collar+Vector3.right*.07f,.91f,brass);
+  }
+  void Seal(float a,float b,float r,Material m)=>Rod(crown+Vector3.forward*a,crown+Vector3.forward*b,r,m);
+  Seal(.36f,.87f,1.35f,iron);
+  Seal(.87f,.98f,1.21f,brass);
+  Seal(.98f,1.04f,1.07f,steel);
+  Seal(1.04f,1.08f,.64f,ember);
+  Seal(1.08f,1.15f,.55f,black);
+  for(int j=0;j<12;j++){
+   var axis=Quaternion.AngleAxis(j*30,Vector3.forward)*Vector3.up;
+   var start=crown+Vector3.forward*1.06f;
+   Rod(start+axis*.77f,start+axis*.97f,.045f,brass);
+  }
+  foreach(int brace in new[]{-1,1})Rod(new Vector3(2*brace,16,-35.7f),new Vector3(2*brace,24,-35.7f),.34f,steel);
+  foreach(int side in new[]{-1,1}){
+   for(int k=0;k<3;k++){
+    Vector3 Cable(float u)=>new Vector3(side*(17-15*u),16.6f+k*.49f-8*u*(1-u),-25-11*u+k*.3f);
+    for(int j=0;j<20;j++){
+     var a=Cable(j/20f);var b=Cable((j+1)/20f);
+     Rod(a,b,.14f,iron);
+     Rod(a,Vector3.Lerp(a,b,.16f),.18f,j%4==0?brass:steel);
+     if(j%4==0&&k==0){
+      Rod(a,a+Vector3.up*6,.059f,steel);
+      Rod(a-Vector3.up*.28f,a+Vector3.up*1.33f,.21f,brass);
+      Rod(a-Vector3.up*.52f,a-Vector3.up*.29f,.112f,ember);
+     }
     }
    }
   }
