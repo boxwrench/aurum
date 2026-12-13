@@ -379,11 +379,16 @@ public class FoundryBench : MonoBehaviour {
         lift.Read();
         Check("call started",lift.Calling&&!lift.Reading);
         lift.Read();
+        int stillFrames=0;
         for(int f=0;f<450&&lift.Calling;f++){
             while(GetComponent<Courtyard>().Film.Playing)yield return null;
             yield return End;
+            if(lift.QuietTime>0&&lift.QuietTime<SovereignLift.Stillness&&lift.throne.GetVector("_Scanner").y==0)stillFrames++;
             if(Environment.GetEnvironmentVariable("AURUM_RIDE")=="1")StudyFrame($"echo-{f:D3}.png");
         }
+        Check("still interval before scanner",stillFrames>=18);
+        Check("six ratchets seated",lift.Wheels.Select((wheel,i)=>wheel&&Quaternion.Angle(wheel.localRotation,
+            Quaternion.AngleAxis(DiagnosticScan.ReducedMotion?0:(i%2==0?96:-96),Vector3.forward))<.1f).All(ok=>ok));
         Check("six returns",!lift.Calling&&lift.Watching&&lift.Replies==6&&!lift.Reading);
         Check("gallery lamps strike on their own sources",System.Linq.Enumerable.All(lift.Lamps,l=>l&&l.clip&&l.clip.name=="echo_lamp")&&System.Linq.Enumerable.Count(System.Linq.Enumerable.Distinct(lift.Lamps))==6);
         while(GetComponent<Courtyard>().Film.Playing)yield return null;

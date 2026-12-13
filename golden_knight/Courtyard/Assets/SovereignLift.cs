@@ -29,6 +29,11 @@ public sealed class SovereignLift : MonoBehaviour {
     float time;
     readonly Material[] galleries=new Material[6];
     readonly Material[] halos=new Material[6];
+    readonly Material[] shafts=new Material[6];
+    public readonly Transform[] Wheels=new Transform[6];
+    public const float Stillness=.68f;
+    float quiet;
+    public float QuietTime=>quiet;
     readonly float[] delays={0,.72f,1.52f,2.51f,3.79f,6.1f};
     float elapsed;
     public int Replies {get;private set;}
@@ -73,15 +78,32 @@ public sealed class SovereignLift : MonoBehaviour {
         aura.SetInt("_Write",0);
         return lamp;
     }
+    public Material Shaft(int i,Texture grain){
+        var m=shafts[i]=new Material(Resources.Load<Shader>("SovereignMist"));
+        m.SetTexture("_Grain",grain);
+        m.SetFloat("_Seed",i*.237f);
+        m.SetFloat("_Motion",DiagnosticScan.ReducedMotion?0:1);
+        return m;
+    }
     void Illuminate(int i,float age,float level){
         var state=new Vector4(age,level,0,0);
         galleries[i].SetVector("_Pulse",state);
         halos[i].SetVector("_Pulse",state);
+        shafts[i].SetVector("_Pulse",state);
+        // Opposed ratchets take up the load, overrun slightly, then seat.
+        float turn=Mathf.SmoothStep(0,101,(age-.035f)/.94f)-Mathf.SmoothStep(0,5,(age-.975f)/.21f);
+        Wheels[i].localRotation=Quaternion.AngleAxis(DiagnosticScan.ReducedMotion?0:(i%2==0?turn:-turn),Vector3.forward);
     }
     void Answer(float dt){
         if(elapsed>=7.4f){
+            // Film playback suspends Tick. Let the chamber go still on return.
+            if(quiet<Stillness){
+                quiet=Mathf.Min(Stillness,quiet+dt);
+                float level=1-.84f*Mathf.SmoothStep(0,1,quiet/.46f);
+                for(int i=0;i<6;i++)Illuminate(i,elapsed+quiet-delays[i],level);
+                return;
+            }
             Scan(dt);
-            if(scan-dt<.8f)for(int i=0;i<6;i++)Illuminate(i,elapsed+scan-delays[i],1-.76f*Mathf.SmoothStep(0,1,scan/.76f));
             return;
         }
         elapsed+=dt;
@@ -96,6 +118,7 @@ public sealed class SovereignLift : MonoBehaviour {
     }
     void OnDestroy(){
         if(throne)Destroy(throne);
+        foreach(var m in shafts)if(m)Destroy(m);
         foreach(var m in halos)if(m)Destroy(m);
         foreach(var m in galleries)if(m)Destroy(m);
     }

@@ -54,6 +54,35 @@ public static partial class Yard {
     if(j%8==0)Rod(p-Vector3.up*16,p-Vector3.up*.65f,.39f,iron);
    }
   }
+  // Share a single rotor mesh. The hub and outer bearing stay on the pier.
+  var rotorParts=new System.Collections.Generic.List<CombineInstance>();
+  void Tooth(float angle,float r,float width,float length,float depth,float z=0){
+   var turn=Quaternion.AngleAxis(angle,Vector3.forward);
+   rotorParts.Add(new CombineInstance{mesh=cube,transform=Matrix4x4.TRS(
+    turn*Vector3.up*r+Vector3.forward*z,turn,new Vector3(width,length,depth))});
+  }
+  for(int j=0;j<30;j++){
+   Tooth(j*12,.77f,.17f,.12f,.16f);
+   Tooth(j*12,.866f,.079f,.112f,.121f);
+   if(j%5==0)Tooth(j*12,.436f,.088f,.605f,.128f);
+   if(j<5)Tooth(j*12,.644f,.15f,.136f,.17f);
+  }
+  int metalIndices=rotorParts.Count*(int)cube.GetIndexCount(0);
+  // Short asymmetric brass inlays show rotation even against a dark pier.
+  for(int j=0;j<5;j++)Tooth(j*12,.77f,.128f,.053f,.014f,.083f);
+  Tooth(0,.434f,.037f,.406f,.012f,.069f);
+  Tooth(180,.77f,.064f,.064f,.014f,.083f);
+  var wheelMesh=new Mesh{name="Keep ratchet"};
+  wheelMesh.CombineMeshes(rotorParts.ToArray());
+  var indices=wheelMesh.triangles;
+  wheelMesh.subMeshCount=2;
+  wheelMesh.SetTriangles(indices,0,metalIndices,0);
+  wheelMesh.SetTriangles(indices,metalIndices,indices.Length-metalIndices,1);
+  var wheelMetal=new Material(Resources.Load<Shader>("VaultMetal"));
+  wheelMetal.color=new Color(.56f,.32f,.115f);
+  wheelMetal.SetFloat("_Glossiness",.88f);
+  wheelMetal.SetTexture("_Grain",grain);
+  wheelMetal.SetVector("_Origin",new Vector3(0,-SovereignLift.Depth,SovereignLift.Landing));
   // Six viaducts. Keep the central sightline open, especially across the hands.
   float[] heights={.15f,1.34f,2.34f,5.05f,6.9f,11.65f};
   for(int tier=0;tier<6;tier++){
@@ -66,6 +95,24 @@ public static partial class Yard {
     heights[tier]+unit*(1.24f*u-.48f*Mathf.Sin(Mathf.PI*u)),z-3*u-2*Mathf.Sin(Mathf.PI*u));
    var up=Vector3.up*unit;
    var face=Vector3.forward*unit;
+   var bearing=Bay(0)-up*1.12f+face*.31f;
+   Rod(bearing-face*.33f,bearing+face*.15f,.19f*unit,brass);
+   Rod(bearing+face*.15f,bearing+face*.19f,.112f*unit,steel);
+   Rod(bearing+face*.19f,bearing+face*.2f,.064f*unit,signal);
+   var rotor=new GameObject("Keep escapement "+(tier+1));
+   lift.Wheels[tier]=rotor.transform;
+   rotor.transform.SetParent(root,false);
+   rotor.transform.localPosition=bearing;
+   rotor.transform.localScale=Vector3.one*unit;
+   rotor.AddComponent<MeshFilter>().sharedMesh=wheelMesh;
+   var shell=rotor.AddComponent<MeshRenderer>();
+   shell.sharedMaterials=new[]{wheelMetal,signal};
+   shell.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+   // Raking light behind the metalwork, broken up by moving suspended dust.
+   var air=lift.Shaft(tier,grain);
+   var source=Bay(.34f)-face*.67f;
+   Piece(source+up*2.6f,new Vector3(4.8f,14,.003f)*unit,
+    Quaternion.AngleAxis(side*(12+tier),Vector3.forward),air);
    // One mechanical repeater on the rail for each distant reply. Its
    // local x lies inside the gallery start, so it always fires on the strike.
    float index=2+2*(tier/2);
