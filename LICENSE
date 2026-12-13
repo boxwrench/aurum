@@ -1,0 +1,38 @@
+Aurum by Boxwrench
+Copyright 2026 Boxwrench
+
+Software
+--------
+The original software in this project, including source code, scripts,
+shaders and executable workflow graphs, is licensed under the PolyForm
+Noncommercial License 1.0.0. The license terms are incorporated by reference
+and are available at https://polyformproject.org/licenses/noncommercial/1.0.0
+
+Required Notice: Aurum by Boxwrench, copyright 2026 Boxwrench. https://github.com/boxwrench/aurum
+
+Pass on this Required Notice and the license terms or their URL with copies
+of the software, including modified versions.
+
+Documentation and creative material
+-----------------------------------
+To the extent Boxwrench holds the applicable rights, original documentation,
+lore, artwork, models, animations, films and audio are licensed under Creative
+Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0).
+https://creativecommons.org/licenses/by-nc/4.0/
+https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+Credit Aurum by Boxwrench, link to https://github.com/boxwrench/aurum and
+the CC license, and indicate changes. Do not imply endorsement.
+
+Scope and exceptions
+--------------------
+These grants apply only to rights held by the licensor. Third-party code,
+fonts, dependencies and other separately licensed material retain their own
+terms. Preserve applicable notices, including those in:
+  avatar/sprite-stack/vendor/LICENSE
+  golden_knight/Courtyard/Assets/Resources/DejaVuLicense.txt
+  audio/NOTICE
+
+No rights to third-party software, model weights or services are granted
+by these licenses. No trademark rights are granted. For commercial uses
+outside these grants, obtain separate permission from the rights holders.

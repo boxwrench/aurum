@@ -1,5 +1,7 @@
 # Aurum · Foundry courtyard
 
+**[Explore the workflow](docs/workflows/README.md)** · [Watch the opening](golden_knight/validation/echo-open.mp4) · [Hear the narrator](audio/narration-preview.ogg)
+
 A third-person playable story about BX-77 recovering the last signal from Aegis. Boxwrench, the playable knight, has four animation clips and a 39-bone rig. Walk through the lit arch, recover both relay records, imprint the hilt and connect at the dais. Space skips the film. After the reply, return through the rain and descend the illuminated lift. At the lower rail, press F to call six echoes. The `end.webm` memory film follows, then a giant recessed red scanner sweeps across the Sovereign monument. Press F while still to inspect the supplied memory image, then F again to leave and return by the lift. All spaces share one scene.
 
 [Chapter 04 experience goals and playtest guide](docs/player-experience.md) · [Roadmap](golden_knight/ROADMAP.md)
@@ -51,3 +53,9 @@ For a quick source check, run `python3 tools/check_aurum.py` from this directory
 ## Sound credits
 
 Powered by Stability AI. Selected physical effects were generated with Stable Audio 3 Small-SFX. The reactor, relay body, lamp and terminal are synthesized locally. See the [source inventory and notice](audio/NOTICE) and [listen to the recorded route](audio/chapter-route.ogg).
+
+## Reuse and credit
+
+Aurum is source-available for noncommercial use. The [license](LICENSE) covers original software under [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) and original documentation and media under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Keep the required notice with software. Credit the project, link the license and describe changes when sharing creative work. Third-party terms still apply.
+
+Suggested media credit — *Aurum by Boxwrench*, https://github.com/boxwrench/aurum, CC BY-NC 4.0. Add a note describing any changes.
