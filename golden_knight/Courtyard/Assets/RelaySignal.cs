@@ -15,6 +15,44 @@ public sealed class RelaySignal : MonoBehaviour {
  public static readonly Vector3 Altar=new Vector3(3.06f,0,25.2f);
  public bool HasKey {get;private set;}
  public Material chase;
+ public static readonly Vector3 Junction=new Vector3(4.25f,0,18.55f);
+ public static readonly Vector3 Bend=new Vector3(3,0,Junction.z);
+ public enum FeedState { Offline, Traced, Closing, Online }
+ public FeedState East {get;private set;}
+ public bool Online=>East==FeedState.Online;
+ public readonly Material[] links=new Material[12];
+ public Transform bridge;
+ bool heardFault;
+ float closure;
+ public void Trace(){
+  if(East!=FeedState.Offline)return;
+  int near=Nearby();
+  if(near==1||near==4)East=FeedState.Traced;
+ }
+ void Repair(){
+  if(East!=FeedState.Traced)return;
+  if(!HasKey){Say("Imprint the hilt at the altar on the right.");return;}
+  if(!player.CanBoard){Say("Stow with E and let the turn finish.");return;}
+  East=FeedState.Closing;
+  line="";until=0;
+  contact.Play();
+ }
+ AudioSource contact;
+ void TickFeed(){
+  if(East==FeedState.Closing){
+   closure=Mathf.Min(1,closure+Time.deltaTime/2);
+   bridge.localRotation=Quaternion.Euler(Mathf.SmoothStep(65,0,closure*4),0,0);
+   if(closure>=1){
+    East=FeedState.Online;
+    Say("Contact. The east archive is awake.");
+   }
+  }
+  for(int i=0;i<links.Length;i++){
+   float rise=Mathf.Clamp01((closure-.25f)*16-i);
+   float level=i==0&&!Online?.45f+.24f*Mathf.Cos(Time.time*4):.025f;
+   Energize(links[i],amber,level+rise*(1.1f+6*(1-rise)));
+  }
+ }
  public bool Linked {get;private set;}
  Courtyard player;
  string line;
@@ -23,6 +61,7 @@ public sealed class RelaySignal : MonoBehaviour {
  static readonly Color crimson=new Color(1,.012f,.003f);
  public static Vector3 Node(int i)=>new Vector3(i==0?-3:3,0,22);
  int Nearby(){
+  if((hero.position-Junction).sqrMagnitude<1.85f*1.85f)return 4;
   for(int i=0;i<2;i++)
    if((hero.position-Node(i)).sqrMagnitude<2.05f*2.05f)return i;
   if((hero.position-Altar).sqrMagnitude<1.72f*1.72f)return 3;
@@ -40,6 +79,14 @@ public sealed class RelaySignal : MonoBehaviour {
  public void Read(){
   int near=Nearby();
   if(near<0||Linked)return;
+  if(near==4){Repair();return;}
+  if(near==1&&!Online){
+   if(!heardFault&&East!=FeedState.Closing){
+    heardFault=true;
+    Say("The east feed is dead. I need to trace the break.");
+   }
+   return;
+  }
   if(near==3){
    if(HasKey)return;
    HasKey=true;
@@ -61,6 +108,11 @@ public sealed class RelaySignal : MonoBehaviour {
  }
  void Start(){
   player=hero.GetComponent<Courtyard>();
+  contact=bridge.gameObject.AddComponent<AudioSource>();
+  contact.playOnAwake=false;contact.spatialBlend=1;
+  contact.clip=Resources.Load<AudioClip>("Audio/echo_lamp");
+  AudioLevels.Fade(contact,1.5f,14);
+  AudioLevels.Tag(contact,Bus.Signal,.55f);
   if(!FoundryBench.Testing&&!RouteCheck.Active&&!player.Film.Playing)
    Say("This morning I counted only rain.");
  }
@@ -70,6 +122,7 @@ public sealed class RelaySignal : MonoBehaviour {
  }
  void Update(){
   if(!player.Film.Playing&&Input.GetKeyDown(KeyCode.F))Read();
+  TickFeed();
   float distance=Vector2.Distance(new Vector2(hero.position.x,hero.position.z),new Vector2(0,28));
   Response=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(4,11,distance));
   float pulse=.84f+.16f*Mathf.Cos(Time.time*2.5f);
@@ -93,7 +146,7 @@ public sealed class RelaySignal : MonoBehaviour {
    float travel=turns[i]*turns[i]*(3-2*turns[i])*75;
    if(Linked)travel+=12*(Time.time-activation);
    crowns[i].localRotation=Quaternion.AngleAxis(travel*(i==0?1:-1),Vector3.up);
-   Energize(paths[i],recovered?crimson:amber,recovered?2.4f:.25f+.66f*pulse);
+   Energize(paths[i],recovered?crimson:amber,recovered?2.4f:i==1&&!Online?.028f:.25f+.66f*pulse);
   }
   chase.SetFloat("_Running",Linked?1:Records==3?.65f:0);
   float power=Linked?3.8f+4*Mathf.Exp(-2*(Time.time-activation)):(Records==3?1.45f:.18f)*Response+.07f;
@@ -108,12 +161,17 @@ public sealed class RelaySignal : MonoBehaviour {
   bool reply=Linked&&Time.time>=until&&Time.time<until+6;
   if(outside&&!reply&&Time.time>=until)return;
   int near=Nearby();
-  string task=Linked?"Return through the arch":
-    outside?"Pass through the arch":Records==3?(HasKey?"Approach the central lock":"Find the right altar"):Records==0?"Read both amber stations":
-    "Read the amber station";
-  if(near>=0&&!Linked)
-   task=near==3?(HasKey?task:"[F] Imprint hilt"):near==2?(Records==3?(HasKey?"[F] Connect seal":"Find the right altar"):Records==0?"Find the amber stations.":"One amber station left."):
-    ((Records&(1<<near))!=0?task:(near==0?"[F] Read west record":"[F] Read east record"));
+  string task=Linked?"Return through the arch":outside?"Pass through the arch":
+    East==FeedState.Closing?"EAST // restoring power":
+    near==3&&!HasKey?"[F] Imprint hilt":
+    near==4&&!Online?(East==FeedState.Offline?"[V] Trace east feed":!HasKey?"Find the right altar":!player.CanBoard?"Stow and stand still":"[F] Bridge east feed"):
+    near==1&&!Online&&East==FeedState.Offline?"[V] Trace dead feed":
+    near==0&&(Records&1)==0?"[F] Read west record":
+    near==1&&Online&&(Records&2)==0?"[F] Read east record":
+    East==FeedState.Traced?(!HasKey?"Find the right altar":"Follow feed to break"):
+    !Online?(Records==0&&!heardFault?"Inspect both stations":"[V] Scan east station"):
+    Records!=3?((Records&2)==0?"Read east record":"Read west record"):
+    near==2?"[F] Connect seal":"Approach central lock";
   Phosphor.Status("AEGIS://04   SYS.REC   ["+(Records==3?2:Records==0?0:1)+"/2]",task);
   if(Time.time<until||reply)
    Phosphor.Message(reply?"RX  //  EARTH.21C":"BX-77  //  LOCAL",reply?"We hear you. What do we need to build?":line,

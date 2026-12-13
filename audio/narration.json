@@ -40,6 +40,14 @@
       "text": "One route still carries a signal. It leads into our past.",
       "say": "One route still carries a signal. | It leads into our past."
     },
+    "fault": {
+      "text": "The east feed is dead. I need to trace the break.",
+      "say": "The east feed is dead. | I need to trace the break."
+    },
+    "repair": {
+      "text": "Contact. The east archive is awake.",
+      "say": "Contact. | The east archive is awake."
+    },
     "hilt": {
       "text": "The seal is in the hilt. I can hear the line.",
       "say": "The seal is in the hilt. | I can hear the line."

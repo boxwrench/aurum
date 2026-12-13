@@ -19,9 +19,9 @@ public static class ScanInput {
     }
 }
 
-// Diagnostic vision, look and sound only: it shows the state the relay hall already has. Each station feed
-// is traced along its floor conduit to the lock. A dead feed is a dim dashed line with a pulsing break glyph
-// at the station, where power stops; a live feed carries chevrons and a travelling tone toward the lock.
+// A close scan identifies the broken supply. Each record feed
+// is dashed until read. Only the broken east supply crackles. Once repaired, its chevrons reverse
+// toward the console. Reading the record carries a travelling tone toward the lock.
 // The lock ring lights one notch per live feed. Shape, motion and sound carry the meaning as well as colour.
 public sealed class DiagnosticScan : MonoBehaviour {
     public bool Visible{get;private set;}
@@ -57,7 +57,9 @@ public sealed class DiagnosticScan : MonoBehaviour {
     RelaySignal signal;
     readonly Material[] flow=new Material[2];
     readonly GameObject[] feed=new GameObject[2],glyph=new GameObject[2],notch=new GameObject[2];
-    GameObject ring;
+    GameObject ring,supply,restored;
+    Material trace,powered;
+    Courtyard hero;
     Material glyphMat,ringMat,screen;
     readonly LeveledSource[] tone=new LeveledSource[2];
     readonly float[] toneAt=new float[2],nextCrackle=new float[2];
@@ -130,6 +132,15 @@ public sealed class DiagnosticScan : MonoBehaviour {
             tone[i]=s.GetComponent<LeveledSource>();tone[i].Base=0;s.Play();
             crackle[i]=Voice("Scan break "+i,"scan_break",RelaySignal.Node(i)+Vector3.up*2,1,.7f,false);
         }
+        hero=signal.hero.GetComponent<Courtyard>();
+        trace=Mat(1);
+        trace.SetColor("_Color",new Color(1,.56f,.09f));
+        var route=new[]{RelaySignal.Node(1)-Vector3.forward*.55f,RelaySignal.Bend,RelaySignal.Junction};
+        for(int j=0;j<route.Length;j++)route[j].y=.1f;
+        supply=Piece("East service line",Ribbon(route,.25f),trace);
+        System.Array.Reverse(route);
+        powered=Mat(1);
+        restored=Piece("Restored east supply",Ribbon(route,.14f),powered);
         glyphMat=Mat(2);ringMat=Mat(0);
         var bar=Quad(.55f,.07f);
         for(int i=0;i<2;i++){
@@ -163,10 +174,22 @@ public sealed class DiagnosticScan : MonoBehaviour {
     }
     void Update(){
         if(!signal)signal=FindFirstObjectByType<RelaySignal>();
-        if(!AudioBoot.Automated){
+        bool allowed=signal&&signal.isActiveAndEnabled&&!hero.Film.Playing&&!hero.Connecting&&!signal.Linked;
+        if(!allowed&&Visible){Set(false);press=default;}
+        if(allowed&&!AudioBoot.Automated){
             bool down=Input.GetKeyDown(KeyCode.V),held=Input.GetKey(KeyCode.V),up=Input.GetKeyUp(KeyCode.V);
             if(down||held||up)Set(ScanInput.Step(ref press,down,held,up,Time.unscaledTime));
         }
+        if(Visible&&allowed)signal.Trace();
+        bool broken=signal&&!signal.Online;
+        supply.SetActive(Visible&&broken);
+        restored.SetActive(Visible&&!broken);
+        trace.SetFloat("_Motion",ReducedMotion?0:1);
+        trace.SetFloat("_Fade",amount);
+        powered.SetFloat("_Fade",amount);
+        powered.SetFloat("_Motion",ReducedMotion?0:1);
+        var origin=broken?RelaySignal.Junction+new Vector3(-.43f,1.93f,0):RelaySignal.Node(1)+Vector3.up*2;
+        glyph[1].transform.position=crackle[1].transform.position=origin;
         Breaks=0;LiveFeeds=0;
         float motion=ReducedMotion?0:1;
         var cam=Camera.main?Camera.main.transform:null;
@@ -178,6 +201,16 @@ public sealed class DiagnosticScan : MonoBehaviour {
             notch[i].GetComponent<Renderer>().sharedMaterial.SetFloat("_Motion",motion);
             if(Visible){
                 glyph[i].SetActive(!live);
+                // Crossed contacts locate the fault. Parallel bars mark a readable archive.
+                if(!live){
+                    bool fault=i==1&&broken;
+                    for(int j=0;j<2;j++){
+                        var bar=glyph[i].transform.GetChild(j);
+                        int side=2*j-1;
+                        bar.localRotation=Quaternion.Euler(0,0,fault?side*45:0);
+                        bar.localPosition=Vector3.up*(fault?0:side*.078f);
+                    }
+                }
                 if(cam)glyph[i].transform.rotation=Quaternion.LookRotation(glyph[i].transform.position-cam.position);
             }
             // The tone rides the power from station to lock, then starts again.
@@ -185,7 +218,7 @@ public sealed class DiagnosticScan : MonoBehaviour {
             toneAt[i]=(toneAt[i]+Time.deltaTime*Speed)%PathLength(path);
             tone[i].transform.position=PointAt(path,toneAt[i])+Vector3.up*.3f;
             tone[i].Base=Visible&&live?.5f:0;
-            if(Visible&&!live&&Time.time>=nextCrackle[i]){crackle[i].PlayOneShot(crackle[i].clip);nextCrackle[i]=Time.time+Random.Range(1.5f,3f);}
+            if(Visible&&broken&&i==1&&Time.time>=nextCrackle[i]){crackle[i].PlayOneShot(crackle[i].clip);nextCrackle[i]=Time.time+Random.Range(1.5f,3f);}
         }
         glyphMat.SetFloat("_Motion",motion);
         foreach(var m in flow)m.SetFloat("_Fade",Mathf.Max(amount,.01f));

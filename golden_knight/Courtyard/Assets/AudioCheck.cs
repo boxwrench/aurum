@@ -165,7 +165,7 @@ public sealed class AudioCheck : MonoBehaviour {
         // The route reads both records, imprints the hilt and connects; Earth answers. Hints have no clips.
         var said=LineVoice.Spoken;
         bool once(string n)=>said.FindAll(x=>x==n).Count==1;
-        Check("story lines voiced once",once("west")&&once("east")&&once("hilt")&&once("open_line")&&once("earth")&&said.Count==5);
+        Check("story lines voiced once",once("west")&&once("east")&&once("hilt")&&once("open_line")&&once("earth")&&once("fault")&&once("repair")&&said.Count==7);
         lines.Add("LINEVOICE "+string.Join(",",said));
         CheckSteps();
         CheckNeglect();

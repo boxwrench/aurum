@@ -172,22 +172,73 @@ public class FoundryBench : MonoBehaviour {
         for(int i=0;i<12;i++)yield return null;
         Check("waypoint "+target,Vector3.Distance(target,transform.position)<.55f);
     }
-    IEnumerator PresentKey(RelaySignal signal){
+    IEnumerator RepairEast(RelaySignal signal){
+        int records=signal.Records;
+        bool walking=Descent||Relay;
+        var scan=FindFirstObjectByType<DiagnosticScan>();
         signal.Read();
-        Check("key required",!signal.Linked);
-        var hero=GetComponent<Courtyard>();
-        if(Descent||Relay){
-            yield return WalkTo(0,23.5f);
+        Check("dead console refuses record",signal.Records==records&&!signal.Online);
+        yield return null;
+        if(Vault){
+            Teleport(2.92f,18.55f,90);
+            signal.Read();
+            Check("untraced junction stays open",signal.East==RelaySignal.FeedState.Offline);
+            Teleport(0,15,0);
+            scan.Set(true);
+            for(int i=0;i<12;i++)yield return End;
+            Check("distant scan cannot diagnose",signal.East==RelaySignal.FeedState.Offline);
+            Teleport(3,20.7f,0);
+        }
+        scan.Set(true);
+        for(int i=0;i<12;i++)yield return End;
+        Check("scan locates fault",signal.East==RelaySignal.FeedState.Traced);
+        if(walking){
+            yield return WalkTo(2.85f,18.55f);
+            signal.Read();
+            Check("junction needs seal",signal.East==RelaySignal.FeedState.Traced);
+            yield return WalkTo(1.45f,20.7f);
+            yield return WalkTo(1.45f,23.55f);
             yield return WalkTo(2.8f,24.12f);
         }else Teleport(2.8f,24.12f,0);
         signal.Read();
         Check("altar pickup",signal.HasKey&&!signal.Linked);
         signal.Read();
-        Check("pickup independent of draw",!hero.DrawActive&&signal.HasKey);
-        if(Descent||Relay){
-            yield return WalkTo(0,23.35f);
-            yield return WalkTo(0,25);
-        }else Teleport(0,25,0);
+        if(walking){
+            yield return WalkTo(1.45f,23.55f);
+            yield return WalkTo(1.45f,20.7f);
+            yield return WalkTo(2.92f,18.55f);
+        }else Teleport(2.9f,18.55f,90);
+        for(int i=0;i<32;i++)yield return End;
+        bool capture=Vault&&Environment.GetEnvironmentVariable("AURUM_REPAIR")=="1";
+        if(capture){
+            yaw=41;pitch=16;
+            for(int i=0;i<22;i++)yield return End;
+            StudyFrame("repair-trace.png");
+            scan.Set(false);
+            for(int i=0;i<15;i++)yield return End;
+        }
+        signal.Read();
+        Check("seal closes contact",signal.East==RelaySignal.FeedState.Closing);
+        for(int i=0;i<88||(!signal.Online&&i<600);i++){
+            if(i==24)signal.Read();
+            yield return End;
+            if(capture)StudyFrame($"repair-{i:D3}.png");
+        }
+        Check("power restored once without reading",signal.Online&&signal.Records==records&&signal.HasKey);
+        signal.Read();
+        Check("repeat preserves repair",signal.Online&&signal.Records==records);
+        if(capture){
+            scan.Set(true);
+            for(int i=0;i<14;i++)yield return End;
+            StudyFrame("repair-online.png");
+        }
+        if(!AudioBoot.Check)scan.Set(false);
+        if(walking)yield return WalkTo(2.4f,20.7f);
+        else Teleport(3,20.7f,0);
+    }
+    IEnumerator PresentKey(RelaySignal signal){
+        var hero=GetComponent<Courtyard>();
+        Check("repair preserves seal",signal.HasKey&&signal.Online&&!hero.DrawActive&&!signal.Linked);
         for(int i=0;i<34;i++)yield return null;
         signal.Read();
         Check("connection shot",hero.Connecting);
@@ -225,6 +276,7 @@ public class FoundryBench : MonoBehaviour {
         int expected=0;
         foreach(int i in westFirst?new[]{0,1}:new[]{1,0}){
             yield return WalkTo(RelaySignal.Node(i).x*.8f,20.7f);
+            if(i==1)yield return RepairEast(signal);
             signal.Read();
             expected|=1<<i;
             Check("record "+i,signal.Records==expected);
@@ -396,6 +448,7 @@ public class FoundryBench : MonoBehaviour {
         for(int i=0;i<2;i++){
             Teleport(RelaySignal.Node(i).x,20.7f,0);
             yield return null;
+            if(i==1)yield return RepairEast(relay);
             relay.Read();
             bool pulsed=false;
             for(int j=0;j<48;j++){
@@ -567,6 +620,7 @@ public class FoundryBench : MonoBehaviour {
         yield return Sample("dais",25);
         foreach(int i in new[]{0,1}){
             Teleport(RelaySignal.Node(i).x,20.7f,0);
+            if(i==1)yield return RepairEast(signal);
             signal.Read();
             yield return new WaitForSecondsRealtime(1.5f);
         }

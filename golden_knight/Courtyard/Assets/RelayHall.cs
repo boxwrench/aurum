@@ -86,6 +86,36 @@ public static partial class Yard {
    for(int k=0;k<18;k++)Box(s*1.9f,.009f,16+k*.5f,.16f,.013f,.06f,steel);
   }
 
+  // A split hexagonal contact faces the aisle. Its bridge turns into
+  // alignment before the eleven conduit lights feed the east console.
+  Vector3 socket=RelaySignal.Junction+Vector3.up*1.24f;
+  Box(4.59f,1.03f,socket.z,.68f,2.06f,1.32f,iron,true);
+  for(int i=0;i<signal.links.Length;i++)signal.links[i]=new Material(glow);
+  Vector3 Hex(int k,float r)=>socket+new Vector3(-.12f,r*Mathf.Cos(k*Mathf.PI/3),r*Mathf.Sin(k*Mathf.PI/3));
+  for(int k=0;k<6;k++){
+   Rod(Hex(k,.58f),Hex(k+1,.58f),.056f,brass);
+   Rod(Hex(k,.43f),Hex(k+1,.43f),.03f,signal.links[0]);
+  }
+  foreach(int side in new[]{-1,1}){
+   Box(4.05f,1.24f+side*.34f,socket.z,.16f,.21f,.16f,brass);
+   Rod(socket+new Vector3(-.08f,side*.34f,0),socket+new Vector3(-.31f,side*.34f,0),.07f,signal.links[0]);
+  }
+  var contactBar=GameObject.CreatePrimitive(PrimitiveType.Cube);
+  Object.Destroy(contactBar.GetComponent<Collider>());
+  contactBar.name="East contact";
+  signal.bridge=contactBar.transform;
+  signal.bridge.SetParent(root,false);
+  signal.bridge.localPosition=socket-Vector3.right*.29f;
+  signal.bridge.localScale=new Vector3(.09f,.55f,.11f);
+  signal.bridge.localRotation=Quaternion.Euler(65,0,0);
+  contactBar.GetComponent<Renderer>().sharedMaterial=brass;
+  Vector3 Feed(int i)=>i<=3?Vector3.Lerp(RelaySignal.Junction,RelaySignal.Bend,i/3f):
+    Vector3.Lerp(RelaySignal.Bend,RelaySignal.Node(1)-Vector3.forward*.55f,(i-3)/8f);
+  for(int i=1;i<signal.links.Length;i++){
+   var a=Feed(i-1);var b=Feed(i);
+   Rod(a,b,.062f,steel);
+   Rod(Vector3.Lerp(a,b,.09f)+Vector3.up*.055f,Vector3.Lerp(a,b,.91f)+Vector3.up*.055f,.029f,signal.links[i]);
+  }
   var altar=RelaySignal.Altar;
   Box(altar.x,.53f,altar.z,.88f,1.06f,.88f,black,true);
   foreach(float y in new[]{.09f,.23f,.94f,1.04f})

@@ -71,10 +71,10 @@ static class Phosphor {
         if(Event.current.type!=EventType.Repaint)return;
         Color saved=GUI.color;
         float u=Scale,y=Screen.height-49*u;
-        Panel(new Rect(18*u,y,821*u,32*u));
+        Panel(new Rect(18*u,y,823*u,32*u));
         string controls=!captured?"> Cursor free   CLICK or TAB to resume mouse look":
             held?"> E stow to walk    TAB cursor    ESC quit":
-            "> WASD move  SHIFT run  TAB cursor  F use  E draw  L look  -/+ vol  M mute  H hide  ESC quit";
+            "> WASD  SHIFT run  TAB cursor  F use  V scan  E draw  L look  -/+ vol  M mute  H hide  ESC quit";
         Print(30*u,y+5*u,controls,Size(14),dim);
         GUI.color=saved;
     }
