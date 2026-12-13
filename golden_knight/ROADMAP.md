@@ -2,7 +2,13 @@
 
 **Current milestone — Aegis Goes Quiet.** The playable route now continues from the relay through rain to a processional bridge and arch, down to six echoes and a memory of the Schiltron Sovereign. Each chapter should let players discover a part of the lore through an action. This remains a playable interpretation of chapter 04. The [story and style guide](../docs/boxwrench.md) distinguishes published events from our choices.
 
-## East feed · local build 592030b
+## Sovereign galleries · local build aeffb3f
+
+[Watch the rail and galleries](review.html#galleries). Six brass indicators pair the near rail with the distant viaducts. A pulse travels out and back on each strike. After the memory film the lamps dim as the scanner turns.
+
+For the next playtest, watch from both ends of the rail. Can a player follow the last reply across the gap and notice when the eye changes direction? Check the delay before the sixth strike with sound on.
+
+## East feed · included from 592030b
 
 [Watch the repair](review.html#repair) or [review the automated checks](validation/repair-checks.txt). BX-77 can now trace the east fault, imprint the hilt and close the wall switch. The pulse leads back to a newly readable station. The west record works before or after the repair.
 
