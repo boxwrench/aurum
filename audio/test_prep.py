@@ -10,9 +10,10 @@ import numpy as np
 SR = 48000
 PULSE = 2 * np.pi / 2.5
 REQUIRED = ["draw/draw", "draw/stow", "scan_on", "scan_off", "scan_flow", "scan_break", "poll_ping", "poll_listen", "lamp_crackle", "motor_stall", "reactor", "relay_body", "relay_boom", "rain_open", "rain_sheltered",
-            "keep", "steam", "lamp", "terminal", "echo_lamp"]
-BEDS = ["rain_open", "rain_sheltered", "keep", "steam"]
-LOOPS = ["scan_flow", "reactor", "relay_body", "lamp", "terminal", "rain_open", "rain_sheltered", "keep", "steam"]
+            "keep", "steam", "lamp", "terminal", "echo_lamp",
+            "archive_air", "lift_run", "lift_clack", "lift_gate", "sovereign_scan", "sovereign_lock"]
+BEDS = ["rain_open", "rain_sheltered", "keep", "steam", "archive_air"]
+LOOPS = ["archive_air", "lift_run", "sovereign_scan", "scan_flow", "reactor", "relay_body", "lamp", "terminal", "rain_open", "rain_sheltered", "keep", "steam"]
 
 
 def load(path):
@@ -74,9 +75,19 @@ def check_assets(root):
             n = len(load(p))
             if n != round(PULSE * SR):
                 fails.append(f"{name} is {n} samples, want {round(PULSE * SR)}")
-    p = find(root, "echo_lamp")
-    if p:
-        fails += strike_fails(load(p).mean(1), "echo_lamp")
+    settle = [p for p in glob.glob(os.path.join(root, "archive", "settle_*")) if not p.endswith(".meta")]
+    if len(settle) < 3:
+        fails.append(f"only {len(settle)} archive settle sounds, need >= 3")
+    # One-shots heard in the archive: nothing may read as a beep or end on a cut tail.
+    # Judge each as heard: Unity plays lift_gate and sovereign_lock slowed to a fixed pitch.
+    heard_at = {"lift_gate": 0.69, "sovereign_lock": 0.52}
+    for name in ["echo_lamp", "lift_gate", "sovereign_lock"] + [os.path.relpath(p, root)[:-4] for p in settle]:
+        p = find(root, name)
+        if p:
+            x = load(p).mean(1)
+            pitch = heard_at.get(name, 1.0)
+            x = np.interp(np.arange(0, len(x) - 1, pitch), np.arange(len(x)), x)
+            fails += strike_fails(x, name)
     return fails
 
 

@@ -7,9 +7,10 @@ public sealed class Soundscape : MonoBehaviour {
     public Transform hero;
     public float ShelterWeight{get;private set;}
     public float Swell; // extra rain after the failed roll call; set by Poll, fades out over about 4 s
+    public int PipesBelow; // Foundry pipe ticks are not heard in the archive; ArchiveSound has its own
     const float ArchStart=15f,HallThreshold=19.7f,RainLevel=.55f; // beds sit under the footfalls
     AudioSource keep,rainOpen,rainSheltered;
-    LeveledSource openLevel,shelteredLevel;
+    LeveledSource keepLevel,openLevel,shelteredLevel;
     public AudioSource OpenRain=>rainOpen;
     AudioClip[] pipes;
     float nextTick;
@@ -57,7 +58,7 @@ public sealed class Soundscape : MonoBehaviour {
         keep=Bed("keep",.4f);
         rainOpen=Bed("rain_open",RainLevel);
         rainSheltered=Bed("rain_sheltered",0);
-        openLevel=rainOpen.GetComponent<LeveledSource>();shelteredLevel=rainSheltered.GetComponent<LeveledSource>();
+        keepLevel=keep.GetComponent<LeveledSource>();openLevel=rainOpen.GetComponent<LeveledSource>();shelteredLevel=rainSheltered.GetComponent<LeveledSource>();
         var steam=Clusters("Steam",1.5f);
         foreach(var p in steam)Emitter("steam",p,.7f,14);
         var lamps=Clusters("Amber",1f);
@@ -75,11 +76,15 @@ public sealed class Soundscape : MonoBehaviour {
         Swell=Mathf.Max(0,Swell-Time.deltaTime*.35f/4);
         openLevel.Base=RainLevel*(1-ShelterWeight)*surface*(1+Swell);
         shelteredLevel.Base=RainLevel*ShelterWeight*surface*(1+Swell);
+        float deep=hero?ArchiveSound.Depth(hero.position.y):0;
+        keepLevel.Base=.4f*(1-.75f*deep);   // the Keep's drone recedes overhead
+        if(hero&&pipes.Length>0&&Time.time>=nextTick&&deep>.5f){nextTick=Time.time+Random.Range(2f,7f);}
         if(hero&&pipes.Length>0&&Time.time>=nextTick){
             nextTick=Time.time+Random.Range(2f,7f);
             var dir=Random.insideUnitCircle.normalized*Random.Range(4f,12f);
             var at=hero.position+new Vector3(dir.x,Random.Range(1.5f,5f),dir.y);
             var s=new GameObject("Pipe tick").AddComponent<AudioSource>();
+            if(deep>.5f)PipesBelow++;
             s.transform.position=at;s.clip=pipes[Random.Range(0,pipes.Length)];
             AudioLevels.Tag(s,Bus.World,.5f);
             s.spatialBlend=1;s.minDistance=2;s.maxDistance=20;s.pitch=Random.Range(.9f,1.08f);s.dopplerLevel=0;

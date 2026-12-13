@@ -9,6 +9,7 @@ from scipy.io import wavfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import electrical as el
+import archive as ar
 
 SR = 48000
 BED_RMS_DB = -26.0
@@ -151,6 +152,16 @@ def main(src, out):
     write(out, "scan_flow", peak_to(el.scan_flow(), -12.0), wav=True)
     write(out, "scan_break", peak_to(el.scan_break(), -8.0))
     write(out, "echo_lamp", peak_to(el.echo_lamp(), -6.0))
+
+    # The Sovereign archive and its express lift: hand synthesis on its own random stream (archive.py).
+    write(out, "archive_air", rms_to(ar.archive_air(), BED_RMS_DB))
+    for i, x in enumerate(ar.settles()):
+        write(out, f"archive/settle_{i:02d}", peak_to(x, -6.0))
+    write(out, "lift_run", peak_to(ar.lift_run(), -6.0), wav=True)
+    write(out, "lift_clack", peak_to(ar.lift_clack(), -6.0))
+    write(out, "lift_gate", peak_to(ar.lift_gate(), -3.0))
+    write(out, "sovereign_scan", peak_to(ar.sovereign_scan(), -6.0), wav=True)
+    write(out, "sovereign_lock", peak_to(ar.sovereign_lock(), -3.0))
 
 
 if __name__ == "__main__":

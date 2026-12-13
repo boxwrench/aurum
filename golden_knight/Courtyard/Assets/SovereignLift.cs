@@ -103,7 +103,7 @@ public sealed class SovereignLift : MonoBehaviour {
     void Start(){
         echo=lower.AddComponent<AudioSource>();
         echo.playOnAwake=false;
-        echo.clip=Resources.Load<AudioClip>("Audio/poll_ping");
+        echo.clip=Resources.Load<AudioClip>("Audio/sovereign_lock");
         AudioLevels.Tag(echo,Bus.Signal,.54f);
         var strike=Resources.Load<AudioClip>("Audio/echo_lamp");
         for(int i=0;i<6;i++){
@@ -118,11 +118,11 @@ public sealed class SovereignLift : MonoBehaviour {
         motor=GetComponent<CharacterController>();
         winch=car.AddComponent<AudioSource>();
         winch.playOnAwake=false;winch.loop=true;
-        winch.clip=Resources.Load<AudioClip>("Audio/relay_body");
+        winch.clip=Resources.Load<AudioClip>("Audio/lift_run");
         winch.volume=0;
         latch=gameObject.AddComponent<AudioSource>();
         latch.playOnAwake=false;latch.pitch=.69f;latch.volume=.24f;
-        gate=Resources.Load<AudioClip>("Audio/draw/stow");
+        gate=Resources.Load<AudioClip>("Audio/lift_gate");
     }
     void Entry(float fraction){
         aperture=fraction;
