@@ -22,3 +22,9 @@ normalised, beds crossfade-looped, march and pipe takes sliced into single event
 
 Hand synthesis (audio/electrical.py, no third-party material): reactor, relay_body, lamp, terminal, poll_ping,
 poll_listen, lamp_crackle.
+
+Narrator voice (audio/narrator.py, golden_knight/Courtyard/Assets/StreamingAssets/{open,send,end}.wav)
+  Speech from Kokoro-82M (hexgrad/Kokoro-82M, revision f3ff357, voice am_adam), Apache License 2.0, via the
+  kokoro and misaki packages (Apache License 2.0). The vocoder and preset come from the project owner's own
+  vocoder workbench; the 16-band channel vocoder is implemented here in NumPy/SciPy. No third-party audio.
+  The helmet clip (audio/narrator_clip.py) uses the project's own v7 helmet render.

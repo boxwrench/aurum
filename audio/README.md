@@ -68,6 +68,21 @@ The far-left amber lamp fails in bursts of two to five dips. Its halo goes out d
 
 V toggles it on a tap and shows it while held. The open and close sounds are 2D. A flow tone rides each live feed toward the lock. A dead feed stutters every 1.5–3 s at its ✕. Everything is on the Scan bus and silent while the view is closed. In the [slice recording](slice-route.ogg) the view opens at `threshold`, and again at the first read. It stays open through the second read.
 
+## Narrator voice
+
+BX-77 narrates the three chapter films in a vocoded voice: [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) speech through a 16-band sawtooth channel vocoder, ported from the project owner's vocoder workbench with its Centurion preset: 80 Hz carrier, clarity 0.25, 0.86× speed, 350 ms pauses. [narration.json](narration.json) holds the lines and settings; `|` in a line inserts a pause. [Hear each film's sound with narration](narration-preview.ogg) at game levels, or watch [the helmet clip](narrator-demo.mp4).
+
+```sh
+K=/ai/environments/kokoro/bin/python        # Python 3.12, kokoro 0.9.4, CPU PyTorch; weights in /ai/huggingface
+"$K" -I audio/narrator.py say "Six echoes. | All of them mine." -o take.wav     # audition a line
+"$K" -I audio/narrator.py say "..." --carrier 70 --clarity .35                  # try settings (or --dry)
+"$K" -I audio/narrator.py render                                                # write StreamingAssets/{open,send,end}.wav
+"$K" -I audio/test_narrator.py --rerender      # fits each caption, matched loudness, renders identically
+"$PY" -I audio/narrator_clip.py                 # helmet clip with the sweeping optic
+```
+
+The game loads `<film>.wav` beside each film. Each line starts after 0.5 s and must end before the caption does, 0.55 s before the picture ends. Lines are matched at −17 dB speech level, under a −1 dBFS peak, and sit 10–13 dB above the H3 stems. Renders are deterministic: seed 42, pinned model revision, one CPU thread. To recreate the environment: `python3.12 -m venv /ai/environments/kokoro`, then `pip install torch --index-url https://download.pytorch.org/whl/cpu` and `pip install kokoro soundfile scipy`. Kokoro fetches its weights and an English spaCy model on first use. To check the player loads them, run a descent with films (`-aurumDescent -aurumCinema`) and pass its log: `audio/test_narrator.py --log cinema.log`.
+
 ### Master volume
 
 The game defaults to 50% of the former master gain (−6.02 dB). Press minus or plus (the equals key also works) for 5% steps. M toggles mute. Adjusting level clears mute. Both settings persist via PlayerPrefs. Automated checks use the default without changing player preferences. The offline review player starts at half volume. The original Ogg file retains its recorded level.

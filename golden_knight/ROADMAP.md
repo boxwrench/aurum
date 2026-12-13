@@ -64,7 +64,7 @@ Use the [implementation plan and working method](../docs/IMPLEMENTATION.md) for 
 | 1 | Play both orders with physical controls | Both scripted routes passed. Check physical F input and doorway camera by hand |
 | 2 | Recheck timing on an idle desktop and watch the transition in motion | Check for hitches during the opening itself. The [measurements](validation/chapter.txt) cover settled views |
 | 3 | Review the integrated soundscape | Confirm shelter, station feedback, lock activation and reply timing in the [recorded run](../audio/chapter-route.ogg). Listen across the threshold in both directions. The [slice recording](../audio/slice-route.ogg) adds the failing lamp, the stalled motor and diagnostic vision. |
-| 4 | Validate films and narration | Confirm all three WebM pictures render in the packaged player; check optional H3 and narration stems, Space skip, H captions, timeout and sync. |
+| 4 | Validate films and narration | Confirm all three WebM pictures render in the packaged player; check optional H3 and narration stems, Space skip, H captions, timeout and sync. The narrator stems now exist and load in the descent check; judge the voice by ear ([preview](../audio/narration-preview.ogg)). |
 | 5 | Review story clarity | A first-time player can describe what failed, what BX-77 recovered, who answered and what the six echoes mean. Record confusing prompts and retest. |
 | 6 | Sign off on the candidate | Record exact build hash and checks after final validation; preserve the previous package. |
 

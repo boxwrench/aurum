@@ -1,0 +1,20 @@
+{
+  "about": "Narrator voice for the chapter films. Kokoro TTS through a 16-band sawtooth channel vocoder, after the user's vocoder workbench (Centurion preset). '|' inserts pause_ms of silence. Render with audio/narrator.py render.",
+  "preset": {
+    "voice": "am_adam",
+    "seed": 42,
+    "speed": 0.86,
+    "carrier_hz": 80.0,
+    "detune": 1.0035,
+    "clarity": 0.25,
+    "pause_ms": 350,
+    "lead_s": 0.5,
+    "peak_dbfs": -1.0,
+    "loudness_db": -17.0
+  },
+  "cues": {
+    "open": "At this hour, | six Keeps used to answer.",
+    "send": "Earth. | This is Aegis. | You still have time.",
+    "end": "Six echoes. | All of them mine."
+  }
+}

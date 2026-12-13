@@ -12,7 +12,7 @@ Start with the [implementation plan and working method](IMPLEMENTATION.md). The 
 - `send.wav`: “Earth. This is Aegis. You still have time.”
 - `end.wav`: “Six echoes. All of them mine.”
 
-Keep these as short optional reads, with space around the H3 effects. The actual rendered-film presentation and scanner timing still need validation. Do not mark the candidate tested or assign it a final build hash; the owner will record those after the remaining media and checks are complete.
+These are now rendered in BX-77's vocoded narrator voice ([narrator](../audio/README.md#narrator-voice)); the player loads all three. Change a line in `audio/narration.json` and rerun `audio/narrator.py render`. Keep them short, with space around the H3 effects. The actual rendered-film presentation and scanner timing still need validation. Do not mark the candidate tested or assign it a final build hash; the owner will record those after the remaining media and checks are complete.
 
 ### Audio, look and diagnostic vision
 
