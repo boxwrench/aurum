@@ -78,12 +78,14 @@ BX-77 narrates the three chapter films in a vocoded voice: [Kokoro](https://hugg
 K=.venv-kokoro/bin/python        # Python 3.12, kokoro 0.9.4, CPU PyTorch
 "$K" -I audio/narrator.py say "Six echoes. | All of them mine." -o take.wav     # audition a line
 "$K" -I audio/narrator.py say "..." --carrier 70 --clarity .35                  # try settings (or --dry)
-"$K" -I audio/narrator.py render                                                # write StreamingAssets/{open,send,end}.wav
-"$K" -I audio/test_narrator.py --rerender      # fits each caption, matched loudness, renders identically
+"$K" -I audio/narrator.py render                                                # films to StreamingAssets, message lines to Resources/Voice
+"$K" -I audio/test_narrator.py --rerender      # fits each caption and message window, matched loudness, renders identically
 "$PY" -I audio/narrator_clip.py                 # helmet clip with the sweeping optic
 ```
 
 The game loads `<film>.wav` beside each film. Each line starts after 0.5 s and must end before the caption does, 0.55 s before the picture ends. Lines are matched at −17 dB speech level, under a −1 dBFS peak, and sit 10–13 dB above the H3 stems. Renders are deterministic: seed 42, pinned model revision, one CPU thread. To recreate the environment: `python3.12 -m venv .venv-kokoro && source .venv-kokoro/bin/activate`, then `pip install torch --index-url https://download.pytorch.org/whl/cpu` and `pip install kokoro==0.9.4 soundfile scipy`. Kokoro fetches its weights and an English spaCy model on first use. To check the player loads them, run a descent with films (`-aurumDescent -aurumCinema`) and pass its log: `audio/test_narrator.py --log cinema.log`.
+
+The same voice speaks seven of the green message-box lines: BX-77's five relay-hall lines and Aegis's "That last one wasn't an echo." at the Sovereign rail. Earth's reply ("We hear you. What do we need to build?") is a different speaker: Kokoro `af_heart` through a telephone-band radio with line hiss, no vocoder. [Hear all seven](lines-preview.ogg). `render` writes them to `Resources/Voice/<name>.wav` with `Voice/lines.txt`, which maps each clip to its on-screen text. A line's `text` in narration.json must match the game's copy exactly; `say` is the spoken script when it adds pauses. Hints have no clip and stay silent. A line asked for during a film waits for it to end, or is dropped after 6 s, when its text has also gone. A film that starts mid-line fades the line, unless less than 0.4 s is left. "The line is open…" must end by 3.35 s, because the seal shot runs 3.1 s and the send film's narration begins 0.5 s into the film. A route log lists what played on `LINEVOICE` lines.
 
 ### Master volume
 

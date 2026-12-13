@@ -341,6 +341,7 @@ public class FoundryBench : MonoBehaviour {
         lift.Read();
         yield return Move(Vector3.back,212);
         Check("back at car",lift.AtLift);
+        Check("aegis line voiced after the scanner",LineVoice.Spoken.FindAll(n=>n=="echo").Count==1);
         lift.Read();
         for(int j=0;j<166;j++)yield return null;
         yaw=0;

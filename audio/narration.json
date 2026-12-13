@@ -1,5 +1,5 @@
 {
-  "about": "Narrator voice for the chapter films. Kokoro TTS through a 16-band sawtooth channel vocoder, after the user's vocoder workbench (Centurion preset). '|' inserts pause_ms of silence. Render with audio/narrator.py render.",
+  "about": "Narrator voice for the chapter films (cues) and the message-box lines (lines). Kokoro TTS through a 16-band sawtooth channel vocoder, after the user's vocoder workbench (Centurion preset). '|' inserts pause_ms of silence. A line's text must match the on-screen copy exactly, because the game finds its clip by that text; 'say' is the spoken script when it differs. Earth speaks through the radio style instead of the vocoder. Render with audio/narrator.py render.",
   "preset": {
     "voice": "am_adam",
     "seed": 42,
@@ -16,5 +16,47 @@
     "open": "At this hour, | six Keeps used to answer.",
     "send": "Earth. | This is Aegis. | You still have time.",
     "end": "Six echoes. | All of them mine."
+  },
+  "radio": {
+    "voice": "af_heart",
+    "speed": 0.95,
+    "band_hz": [
+      320,
+      3200
+    ],
+    "drive": 2.2,
+    "hiss_db": -44
+  },
+  "lines": {
+    "rain": {
+      "text": "This morning I counted only rain.",
+      "say": "This morning | I counted only rain."
+    },
+    "west": {
+      "text": "I called every Keep on the line. Only my own signal returned.",
+      "say": "I called every Keep on the line. | Only my own signal returned."
+    },
+    "east": {
+      "text": "One route still carries a signal. It leads into our past.",
+      "say": "One route still carries a signal. | It leads into our past."
+    },
+    "hilt": {
+      "text": "The seal is in the hilt. I can hear the line.",
+      "say": "The seal is in the hilt. | I can hear the line."
+    },
+    "open_line": {
+      "text": "The line is open. Sending the fault record to Earth.",
+      "max_s": 3.35,
+      "about": "Voiced at Connect. The seal shot runs 3.1 s and the send film's narration starts 0.5 s into the film, so the line must end by 3.35 s; LineVoice lets it finish over the film's first frames."
+    },
+    "earth": {
+      "text": "We hear you. What do we need to build?",
+      "style": "radio",
+      "about": "RX // EARTH.21C: a human on the line, not BX-77."
+    },
+    "echo": {
+      "text": "That last one wasn’t an echo.",
+      "about": "AEGIS // 04 at the rail once the scanner has passed."
+    }
   }
 }

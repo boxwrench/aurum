@@ -112,6 +112,7 @@ public sealed class RelayVoice : MonoBehaviour {
             ReplySounds++;RepliedAt=Time.time;replyAt=-1;
             replyLevel.Base=.9f;reply.time=0;reply.Play();
             boom.PlayOneShot(boom.clip,.5f);
+            LineVoice.Cue("earth");   // RelaySignal shows Earth's reply at this same moment
         }
         if(RepliedAt>0&&reply.isPlaying){
             float left=RepliedAt+ReplyLength-Time.time;

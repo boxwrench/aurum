@@ -97,6 +97,7 @@ See [decisions](decisions/README.md) for accepted decisions and the lightweight 
 | AudioLevels.cs | Four buses; `Tag` adds a LeveledSource that applies `Base × level` each frame | Every AudioSource tagged; scripts never write `volume` |
 | CueLatch.cs | Adopts the first records and link state silently, then reports fresh reads and the opening | A restored game starts quiet |
 | Poll.cs | The opening roll call: six pings on the audio clock, then a rain swell | New game only; 4.4 s; skipped with progress |
+| LineVoice.cs and Resources/Voice | Voices the green message-box lines; RelaySignal.Say passes its text, RelayVoice cues Earth, the scanner cues Aegis | Hints stay silent; lines wait out films; a double press does not restart a line |
 | Neglect.cs | The failing far-left lamp, its halo and crackles; the stalling motor | One crackle per dip |
 | DiagnosticScan.cs, Resources/DiagnosticFlow.shader and DiagnosticScreen.shader | V tap/hold view of feeds, breaks and the lock ring, with Scan-bus sound; reads Records only | Breaks and live feeds follow Records while visible; [diagnostic vision](diagnostic-vision.md) |
 | AudioCheck.cs and AudioRecorder.cs | Isolated test listener, idle and route assertions, WAV and timeline marks | Require audio callbacks and non-silent intervals |

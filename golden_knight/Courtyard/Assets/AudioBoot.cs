@@ -61,6 +61,7 @@ public static class AudioBoot {
             scape.hero=hero.transform;
             hero.gameObject.AddComponent<RelayVoice>().hero=hero.transform;
             hero.gameObject.AddComponent<Footfalls>();
+            hero.gameObject.AddComponent<LineVoice>().hero=hero;
             Camera.main.gameObject.AddComponent<Poll>();
             new GameObject("Neglect").AddComponent<Neglect>();
             Camera.main.gameObject.AddComponent<DiagnosticScan>();

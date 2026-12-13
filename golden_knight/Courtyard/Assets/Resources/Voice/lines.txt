@@ -1,0 +1,7 @@
+rain	This morning I counted only rain.
+west	I called every Keep on the line. Only my own signal returned.
+east	One route still carries a signal. It leads into our past.
+hilt	The seal is in the hilt. I can hear the line.
+open_line	The line is open. Sending the fault record to Earth.
+earth	We hear you. What do we need to build?
+echo	That last one wasn’t an echo.

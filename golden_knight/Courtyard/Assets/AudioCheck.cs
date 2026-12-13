@@ -69,6 +69,9 @@ public sealed class AudioCheck : MonoBehaviour {
         bool afterHitch=ScanInput.Step(ref press,false,false,true,1.3f);
         Check("scan tap after a hitch toggles",afterHitch&&press.Latched);
         Check("poll skipped with progress",!Poll.ShouldPoll(1,false)&&!Poll.ShouldPoll(0,true)&&Poll.ShouldPoll(0,false));
+        Check("line waits out a film",!LineVoice.Ready(true,0,3)&&LineVoice.Ready(false,0,3)&&!LineVoice.Ready(false,0,LineVoice.Stale+.1f));
+        Check("film fades a long line, not a closing word",LineVoice.Interrupt(true,true,2)&&!LineVoice.Interrupt(true,true,.2f)&&!LineVoice.Interrupt(false,true,2));
+        Check("every message line has a clip",LineVoice.Lines>=7&&LineVoice.Clip("The seal is in the hilt. I can hear the line.")=="hilt"&&LineVoice.Clip("Stow with E and let the turn finish.")==null);
     }
     // Sources the runtime owner creates (SovereignLift's latch on the hero and winch on the counterweight).
     // They join a bus when the runtime calls AudioLevels.Tag; see docs/diagnostic-vision.md. A new untagged source fails.
@@ -159,6 +162,11 @@ public sealed class AudioCheck : MonoBehaviour {
         Check("lock silent until open",voice&&opensBeforeLink==0);
         Check("opening voiced once",voice&&linked&&voice.OpenSounds==1&&Mathf.Abs(voice.OpenedAt-linkedSeen)<=.05f);
         Check("reply on cue",voice&&voice.ReplySounds==1&&Mathf.Abs(voice.RepliedAt-voice.OpenedAt-5.5f)<=.05f);
+        // The route reads both records, imprints the hilt and connects; Earth answers. Hints have no clips.
+        var said=LineVoice.Spoken;
+        bool once(string n)=>said.FindAll(x=>x==n).Count==1;
+        Check("story lines voiced once",once("west")&&once("east")&&once("hilt")&&once("open_line")&&once("earth")&&said.Count==5);
+        lines.Add("LINEVOICE "+string.Join(",",said));
         CheckSteps();
         CheckNeglect();
         CheckScanSounds();

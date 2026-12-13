@@ -36,7 +36,7 @@ public sealed class RelaySignal : MonoBehaviour {
   if(delta.sqrMagnitude<.04f||Vector3.Dot(hero.forward,delta)<=0)return 0;
   return Vector3.SignedAngle(hero.forward,delta,Vector3.up);
  }
- void Say(string message){line=message;until=Time.time+5.5f;}
+ void Say(string message){line=message;until=Time.time+5.5f;LineVoice.Say(message);}
  public void Read(){
   int near=Nearby();
   if(near<0||Linked)return;

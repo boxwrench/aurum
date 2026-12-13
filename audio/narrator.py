@@ -6,7 +6,8 @@ narration.json beside this file; '|' inside a line inserts pause_ms of silence.
 
   narrator.py say "Six echoes. | All of them mine." -o take.wav     audition any line
   narrator.py say "..." --carrier 70 --clarity .35 --dry             try settings, or hear the plain TTS
-  narrator.py render                                                  write every cue to StreamingAssets/<name>.wav
+  narrator.py render                                                  write every film cue to StreamingAssets/<name>.wav
+                                                                      and every message line to Resources/Voice/<name>.wav
   narrator.py render --only send
 
 Runs in the Kokoro environment (see audio/README.md). Output is deterministic:
@@ -26,6 +27,7 @@ from scipy import signal
 HERE = Path(__file__).resolve().parent
 CONFIG = HERE / "narration.json"
 STREAMING = HERE.parent / "golden_knight/Courtyard/Assets/StreamingAssets"
+VOICE = HERE.parent / "golden_knight/Courtyard/Assets/Resources/Voice"   # outside Resources/Audio, which prep.py rewrites
 MODEL = "hexgrad/Kokoro-82M"
 REVISION = "f3ff3571791e39611d31c381e3a41a3af07b4987"
 TTS_RATE, OUT_RATE = 24000, 48000
@@ -73,6 +75,16 @@ def loudness(x, rate=OUT_RATE, window=0.4):
     return 20 * np.log10(np.mean(rms[rms > rms.max() * 0.1]) + 1e-12)
 
 
+def radio(speech, fs, band_hz, drive, hiss_db, seed):
+    """Earth on the line: telephone band, a little overdrive, and a bed of line hiss under the voice."""
+    x = signal.sosfilt(signal.butter(2, band_hz, btype="bandpass", fs=fs, output="sos"), speech)
+    x = np.tanh(drive * x / (np.max(np.abs(x)) + 1e-9))
+    hiss = signal.sosfilt(signal.butter(2, band_hz, btype="bandpass", fs=fs, output="sos"),
+                          np.random.default_rng(seed).standard_normal(len(x)))
+    x = x / (np.max(np.abs(x)) + 1e-9)
+    return x + hiss / (np.sqrt(np.mean(hiss ** 2)) + 1e-9) * 10 ** (hiss_db / 20)
+
+
 def to_pcm16(x):
     return np.round(np.clip(x, -1, 1) * 32767).astype("<i2")
 
@@ -83,6 +95,47 @@ def write_wav(path, x, rate=OUT_RATE):
         w.setsampwidth(2)
         w.setframerate(rate)
         w.writeframes(to_pcm16(x).tobytes())
+
+
+AUDIO_META = """fileFormatVersion: 2
+guid: {guid}
+AudioImporter:
+  externalObjects: {{}}
+  serializedVersion: 8
+  defaultSettings:
+    serializedVersion: 2
+    loadType: 0
+    sampleRateSetting: 0
+    sampleRateOverride: 44100
+    compressionFormat: 0
+    quality: 0.7
+    conversionMode: 0
+    preloadAudioData: 1
+  platformSettingOverrides: {{}}
+  forceToMono: 0
+  normalize: 0
+  loadInBackground: 0
+  ambisonic: 0
+  3D: 1
+  userData:
+  assetBundleName:
+  assetBundleVariant:
+"""
+
+
+def write_resource_meta(path, importer):
+    """Unity metadata for a Resources/Voice file. normalize: 0 keeps the loudness match. GUIDs come from the name."""
+    meta = path.with_name(path.name + ".meta")
+    if meta.exists():
+        return
+    guid = hashlib.md5(f"Aurum/Resources/Voice/{path.name}".encode()).hexdigest()
+    if importer == "audio":
+        meta.write_text(AUDIO_META.format(guid=guid))
+    else:
+        folder = "folderAsset: yes\n" if importer == "folder" else ""
+        kind = "TextScriptImporter" if importer == "text" else "DefaultImporter"
+        meta.write_text(f"fileFormatVersion: 2\nguid: {guid}\n{folder}{kind}:\n  externalObjects: {{}}\n"
+                        "  userData:\n  assetBundleName:\n  assetBundleVariant:\n")
 
 
 def write_meta(wav):
@@ -106,29 +159,35 @@ class Narrator:
         pinned = lambda name: hf_hub_download(MODEL, name, revision=REVISION)
         model = KModel(repo_id=MODEL, config=pinned("config.json"), model=pinned("kokoro-v1_0.pth"))
         self.pipeline = KPipeline(lang_code="a", repo_id=MODEL, model=model.eval())
-        self.voice_pack = pinned(f"voices/{self.preset['voice']}.pt")
+        self.pinned = pinned
+        self.config = json.loads(CONFIG.read_text())
 
-    def dry(self, text):
+    def dry(self, text, voice=None, speed=None):
         """Plain TTS at 24 kHz, with pause_ms of silence at each '|'."""
         p = self.preset
+        pack = self.pinned(f"voices/{voice or p['voice']}.pt")
         self.torch.manual_seed(p["seed"])
         np.random.seed(p["seed"])
         gap = np.zeros(int(TTS_RATE * p["pause_ms"] / 1000))
         parts = []
         for seg in filter(None, (normalize_text(s) for s in text.split("|"))):
             audio = [a.numpy() if hasattr(a, "numpy") else np.asarray(a) for _, _, a in
-                     self.pipeline(seg, voice=self.voice_pack, speed=p["speed"]) if a is not None]
+                     self.pipeline(seg, voice=pack, speed=speed or p["speed"]) if a is not None]
             if audio:
                 parts += [trim(np.concatenate(audio)), gap]
         if not parts:
             raise ValueError(f"nothing to say in {text!r}")
         return np.concatenate(parts[:-1])
 
-    def voice(self, text, vocoded=True):
+    def voice(self, text, vocoded=True, style=None):
         p = self.preset
-        x = self.dry(text)
-        if vocoded:
-            x = vocode(x, TTS_RATE, p["carrier_hz"], p["clarity"], p["detune"])
+        if style == "radio":
+            r = self.config["radio"]
+            x = radio(self.dry(text, r["voice"], r["speed"]), TTS_RATE, r["band_hz"], r["drive"], r["hiss_db"], p["seed"])
+        else:
+            x = self.dry(text)
+            if vocoded:
+                x = vocode(x, TTS_RATE, p["carrier_hz"], p["clarity"], p["detune"])
         x = signal.resample_poly(x, OUT_RATE // TTS_RATE, 1)
         # Match lines by loudness, not peak: a dense line normalised to the same peak sounds louder.
         x = x * 10 ** ((p["loudness_db"] - loudness(x)) / 20)
@@ -139,6 +198,14 @@ class Narrator:
         """A film stem: lead_s of silence, the vocoded line, a short tail."""
         lead = np.zeros(int(OUT_RATE * self.preset["lead_s"]))
         return np.concatenate([lead, self.voice(text), np.zeros(OUT_RATE // 10)])
+
+    def line(self, spec):
+        """A message-box line: it voices as the text starts typing, so only a 50 ms lead."""
+        p = self.preset
+        lead = np.zeros(OUT_RATE // 20)
+        x = np.concatenate([lead, self.voice(spec.get("say", spec["text"]), style=spec.get("style")), np.zeros(OUT_RATE // 10)])
+        x = x * 10 ** ((p["loudness_db"] - loudness(x)) / 20)   # match on the finished clip, padding included
+        return x * min(1.0, 10 ** (p["peak_dbfs"] / 20) / (np.max(np.abs(x)) + 1e-9))
 
 
 def main():
@@ -162,13 +229,27 @@ def main():
         print(f"Wrote {args.out}")
         return
     voice = Narrator()
-    for name, text in json.loads(CONFIG.read_text())["cues"].items():
+    for name, text in voice.config["cues"].items():
         if args.only and name != args.only:
             continue
         path = STREAMING / f"{name}.wav"
         write_wav(path, voice.stem(text))
         write_meta(path)
         print(f"Wrote {path.relative_to(HERE.parent)}")
+    lines = voice.config.get("lines", {})
+    VOICE.mkdir(exist_ok=True)
+    write_resource_meta(VOICE, "folder")
+    for name, spec in lines.items():
+        if args.only and name != args.only:
+            continue
+        path = VOICE / f"{name}.wav"
+        write_wav(path, voice.line(spec))
+        write_resource_meta(path, "audio")
+        print(f"Wrote {path.relative_to(HERE.parent)}")
+    # The game finds a line's clip by its on-screen text.
+    manifest = VOICE / "lines.txt"
+    manifest.write_text("".join(f"{name}\t{spec['text']}\n" for name, spec in lines.items()), encoding="utf-8")
+    write_resource_meta(manifest, "text")
 
 
 if __name__ == "__main__":
