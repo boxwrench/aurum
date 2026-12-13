@@ -2,6 +2,12 @@
 
 **Current milestone — Aegis Goes Quiet.** The playable route now continues from the relay through rain to a processional bridge and arch, down to six echoes and a memory of the Schiltron Sovereign. Each chapter should let players discover a part of the lore through an action. This remains a playable interpretation of chapter 04. The [story and style guide](../docs/boxwrench.md) distinguishes published events from our choices.
 
+## Sovereign awakening · local build 0eedb3b
+
+[Compare the awakening with the earlier galleries](review.html#awakening). Each strike turns one wheel and lights drifting dust behind the span. After the memory film the lamps fade, leaving a short pause before the eye wakes.
+
+Playtest the reveal from an offset approach and listen to the film handoff. Check whether players follow the last wheel back to the eye. Next, review Boxwrench’s weight on starts and stops alongside the planted turns.
+
 ## Sovereign galleries · local build aeffb3f
 
 [Watch the rail and galleries](review.html#galleries). Six brass indicators pair the near rail with the distant viaducts. A pulse travels out and back on each strike. After the memory film the lamps dim as the scanner turns.
