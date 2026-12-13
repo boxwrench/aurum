@@ -2,17 +2,17 @@
 
 Start with the [implementation plan and working method](IMPLEMENTATION.md). The current follow-up is the archive descent: cross the processional bridge and arch, call six echoes from the lower rail, watch the end film, see the red scanner sweep, then inspect the supplied memory while still.
 
-## Current work · feature/audio-environment
+## Playable build · e1ca020
 
 [Open the local review page](../golden_knight/review.html#echo) with `xdg-open /ai/wrong-stack/golden_knight/review.html`. The route follows the linked relay chapter back through rain to the lift. The new bridge and arch frame the descent. At the lower rail, F starts six spatial replies. The `end.webm` memory film follows the sixth echo; then the giant recessed red scanner sweeps across the monument. Press F at the rail while still to open the original memory image; F closes it. Return to the car and press F to ascend. Space skips films; H toggles captions. Optional narration and H3 soundscape are separate stems, so absence of a stem should not block play.
 
-### Narration cue drafts
+### Narration cues
 
 - `open.wav`: “At this hour, six Keeps used to answer.”
 - `send.wav`: “Earth. This is Aegis. You still have time.”
 - `end.wav`: “Six echoes. All of them mine.”
 
-These are now rendered in BX-77's vocoded narrator voice ([narrator](../audio/README.md#narrator-voice)); the player loads all three. Change a line in `audio/narration.json` and rerun `audio/narrator.py render`. Keep them short, with space around the H3 effects. The actual rendered-film presentation and scanner timing still need validation. Do not mark the candidate tested or assign it a final build hash; the owner will record those after the remaining media and checks are complete.
+These are now rendered in BX-77's vocoded narrator voice ([narrator](../audio/README.md#narrator-voice)); the player loads all three. Change a line in `audio/narration.json` and rerun `audio/narrator.py render`. Keep them short, with space around the H3 effects. The [Linux route log](../golden_knight/validation/echo-checks.txt) shows each film decoded through frame 123 with both stems loaded. Run the player with `-aurumDescent -aurumCinema -westFirst` to repeat that check. Review the audible balance, captions, skips and scanner timing by hand.
 
 ### Audio, look and diagnostic vision
 

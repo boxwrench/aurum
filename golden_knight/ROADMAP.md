@@ -4,11 +4,11 @@
 
 ## Echo sequence · current review
 
-[Review the echo sequence](review.html#echo). After linking the relay, return past spawn and descend the lift. Cross the bridge and arch to the lower rail. F starts six echo lights; the end memory film follows, then a giant recessed red scanner passes across the monument. F while still opens the supplied image; F again closes it. The upper relay state persists through the trip. This candidate's build hash and final tests are pending validation; do not treat the source changes as a packaged playback pass.
+[Review the echo sequence](review.html#echo). After linking the relay, return past spawn and descend the lift. Cross the bridge and arch to the lower rail. F starts six echo lights; the end memory film follows, then a giant recessed red scanner passes across the monument. F while still opens the supplied image; F again closes it. The upper relay state persists through the trip. The [e1ca020 Linux checks](validation/echo-checks.txt) cover the extracted player, all three film decodes and both record orders.
 
-Three silent-picture WebM clips use separate optional H3 `*.fx.wav` and narration `open.wav`, `send.wav`, `end.wav` stems in StreamingAssets. Space skips a film and H toggles captions. Confirm decoder/rendering behavior, optional stem fallback and sync in the packaged Linux player before sign-off. Narration cue drafts: open — “At this hour, six Keeps used to answer.”; send — “Earth. This is Aegis. You still have time.”; end — “Six echoes. All of them mine.” Revise after story and audio review.
+Three silent-picture WebM clips use separate optional H3 `*.fx.wav` and narration `open.wav`, `send.wav`, `end.wav` stems in StreamingAssets. Space skips a film and H toggles captions. Review caption sync, missing-stem fallback and the mix by ear. Recorded lines — open — “At this hour, six Keeps used to answer.”; send — “Earth. This is Aegis. You still have time.”; end — “Six echoes. All of them mine.” Revise after story and audio review.
 
-## Current preview · 487d599
+## Earlier preview · 487d599
 
 [Review the seal and throne](review.html#throne) · [Checks](validation/throne-checks.txt). E draws or stows. Read both amber stations with F. Press F at the right altar to imprint the hilt. Stop at the central lock with the sword stowed and press F to connect. Space skips the shot. Return through the rain past spawn to board the lift. Both record orders passed, including the packaged west-first skip. Next, watch a new player find the altar and check whether the connection reads clearly without hints. Review mouse recapture and the mix by hand.
 
