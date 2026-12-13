@@ -9,7 +9,7 @@ narration.json beside this file; '|' inside a line inserts pause_ms of silence.
   narrator.py render                                                  write every cue to StreamingAssets/<name>.wav
   narrator.py render --only send
 
-Runs in the Kokoro environment (/ai/environments/kokoro; see audio/README.md). Output is deterministic:
+Runs in the Kokoro environment (see audio/README.md). Output is deterministic:
 fixed seed, pinned model revision and a single CPU thread.
 """
 

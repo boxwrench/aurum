@@ -49,7 +49,7 @@ Keep chapter 04 focused on the Foundry, relay hall, processional bridge and Sove
 | 1 · Immediate | Weight, responsiveness and camera | Compare starts, braking, reversals and cape settling with the approved planted pivot. Check both doorway edges. |
 | 2 · Immediate | Arrival and onboarding | Observe an uncoached player discovering the arch and noticing the failed roll call. The roll call now plays after the opening film in a new game: six pings, each followed by line hiss. |
 | 3 | Environmental storytelling | Show the former purpose of the machinery and the effects of neglect before adding explanatory text. A far lamp now fails in crackling bursts and a wall motor stalls; judge them by ear. |
-| 4 | Diagnostic vision | Test one traceable fault with readable power flow and a non-color cue. The look-and-sound prototype is on V; the real fault and reroute are runtime work ([handoff](../docs/handoff-scan.md)). |
+| 4 | Diagnostic vision | Test one traceable fault with readable power flow and a non-color cue. The look-and-sound prototype is on V; the real fault and reroute are runtime work ([diagnostic vision](../docs/diagnostic-vision.md)). |
 | 5 | Engineering interaction | Restore one feed, show the change across the room and verify both station orders. |
 | 6 | Accessibility and persistence | Exercise settings, checkpoint restore and a clean restart. Design cues for accessibility from phase one. Four audio level buses, reduced motion and restore-safe story cues exist in code; a settings screen and checkpoint save do not. |
 | 7 · After review | Narrative expansion | Select the next location using first-play observations and the published story. |

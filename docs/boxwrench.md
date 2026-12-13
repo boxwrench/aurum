@@ -29,7 +29,7 @@ The creator’s brief is **imposing, inevitable, deliberate**. BX-77 has already
 | March | Keep the shoulders broad and the cadence even. Let the cape trail the change in speed. | Compare each boot against a fixed seam through stance. |
 | Turn | Let the helmet acquire the bearing, then bring the mass around. | Review 90° and 180° changes from front and rear. Check the gorget and cape. |
 | Arrival | Let the final foot bear the weight. Hold a moment before the next gesture. | Check for skating, oscillation or a snap to neutral. |
-| Sound · separate agent | A low boot impact, then a small plate movement that dies away into rain. | Compare near and far perspectives with the rain loop running. |
+| Sound | A low boot impact, then a small plate movement that dies away into rain. | Compare near and far perspectives with the rain loop running. |
 
 ## Visual direction
 

@@ -62,12 +62,14 @@ def check():
     pages = [ROOT / "audio/README.md", ROOT / "README.md", ROOT / "CONTRIBUTING.md", GAME / "ROADMAP.md",
              GAME / "validation/README.md", GAME / "Courtyard/README.md", GAME / "v7/README.md", ROOT / "lookdev/README.md"]
     pages.extend((ROOT / "docs").rglob("*.md"))
+    pages.append(GAME / "review.html")
     for page in pages:
         if not page.is_file():
             yield f"Missing page: {page.relative_to(ROOT)}"
             continue
         for line_no, line in enumerate(page.read_text().splitlines(), 1):
-            for link in re.findall(r"\]\(([^)]+)\)", line):
+            pattern = r'(?:src|href|poster)="([^"]+)"' if page.suffix == ".html" else r"\]\(([^)]+)\)"
+            for link in re.findall(pattern, line):
                 target = urlsplit(link)
                 if not target.scheme and not target.netloc and target.path:
                     if not (page.parent / unquote(target.path)).exists():
@@ -79,4 +81,4 @@ if __name__ == "__main__":
     if failures:
         print(*failures, sep="\n", file=sys.stderr)
         sys.exit(1)
-    print("Aurum source checks passed: exports, Unity inputs and metadata, local Markdown links.")
+    print("Aurum source checks passed: exports, Unity inputs and metadata, local documentation and review links.")

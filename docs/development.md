@@ -107,7 +107,7 @@ Expect the route, record and link assertions to pass and `FOUNDRY_FAILURES 0`. T
 Run from the audio branch root. Close the Unity editor for this checkout and avoid simultaneous GPU-heavy games during timing measurements. The runner builds a player, checks idle in batch mode and opens a 640 × 360 Vulkan window for the route. It overwrites the previous WAV and JSON marks in /tmp. Run only one capture job at a time.
 
 ```sh
-PY=/ai/environments/comfyui-rocm714/bin/python
+PY=python3
 "$PY" -I audio/test_prep.py golden_knight/Courtyard/Assets/Resources/Audio
 LOGS="$(mktemp -d)"
 LOGS="$LOGS" audio/check.sh
@@ -119,7 +119,7 @@ Expect AUDIO_FAILURES 0 in idle and route logs plus FOUNDRY_FAILURES 0 in the ro
 
 ### Full chapter regression on Linux
 
-Run `PY=/ai/environments/comfyui-rocm714/bin/python tools/verify_chapter.sh` on Nautilus or point PY at a Python environment with the audio dependencies. Use a visible desktop. The script builds once and sequentially checks both station orders, recorded mixes, traversal, and live timings. Each run prints a private temporary directory containing the logs, paired WAV and JSON files, and timing screenshots. Inspect the reported GPU and long frames even on success. Avoid concurrent captures because the player reuses names in /tmp.
+Run `PY=python3 tools/verify_chapter.sh` from the repository root or point PY at a Python environment with the audio dependencies. Use a visible desktop. The script builds once and sequentially checks both station orders, recorded mixes, traversal, and live timings. Each run prints a private temporary directory containing the logs, paired WAV and JSON files, and timing screenshots. Inspect the reported GPU and long frames even on success. Avoid concurrent captures because the player reuses names in /tmp.
 
 For a single reverse-order audio run use `audio/check.sh -westFirst`. The scripted interactions bypass keyboard input. Also play with F, H and L before signing off.
 

@@ -39,3 +39,7 @@ __pycache__/
 /audio/spike/out_*/
 /audio/spike/index.html
 /audio/spike/round1.html
+
+# Local Python environments and working notes
+/.venv*/
+/.local-notes/
