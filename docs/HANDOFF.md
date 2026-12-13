@@ -54,7 +54,7 @@ Use the candidate archive linked from the review page. Its final build identifie
 
 ## Worktree and shared changes
 
-`main` now holds the unified audio, look and archive work. Start new work from `main` in a worktree. Uncommitted files that were in the main checkout before the merge are kept in a git stash named "pre-unify main checkout"; see `git stash list`. Inspect `git status` before editing; preserve other work. Do not copy builds or report final checks until the owner finishes media validation and supplies the candidate hash.
+`main` now holds the unified audio, look and archive work. Start new work from `main` in a worktree. Inspect `git status` before editing; preserve other work. Do not copy builds or report final checks until the owner finishes media validation and supplies the candidate hash.
 
 ## Next steps
 
