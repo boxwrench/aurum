@@ -99,7 +99,7 @@ See [decisions](decisions/README.md) for accepted decisions and the lightweight 
 | Poll.cs | The opening roll call: six pings on the audio clock, then a rain swell | New game only; 4.4 s; skipped with progress |
 | LineVoice.cs and Resources/Voice | Voices the green message-box lines; RelaySignal.Say passes its text, RelayVoice cues Earth, the scanner cues Aegis | Hints stay silent; lines wait out films; a double press does not restart a line |
 | Neglect.cs | The failing far-left lamp, its halo and crackles; the stalling motor | One crackle per dip |
-| DiagnosticScan.cs, Resources/DiagnosticFlow.shader and DiagnosticScreen.shader | V tap/hold view of feeds, breaks and the lock ring, with Scan-bus sound; reads Records only | Breaks and live feeds follow Records while visible; [diagnostic vision](diagnostic-vision.md) |
+| DiagnosticScan.cs, Resources/DiagnosticFlow.shader and DiagnosticScreen.shader | V tap/hold displays feeds and calls RelaySignal.Trace near the fault | RelaySignal owns east power state independently of Records. RelayHall builds the switch and conduit. See; [diagnostic vision](diagnostic-vision.md) |
 | AudioCheck.cs and AudioRecorder.cs | Isolated test listener, idle and route assertions, WAV and timeline marks | Require audio callbacks and non-silent intervals |
 | Editor/AudioImport.cs | Streams named beds and preloads timed one-shots | Preserve the name and folder conventions in the [library](../audio/README.md) |
 

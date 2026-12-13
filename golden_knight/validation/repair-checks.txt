@@ -1,0 +1,73 @@
+Aurum 592030b | Linux Vulkan | Selected automated checks
+
+Vault
+ASSERT dead console refuses record True at (3.00, 0.01, 20.70)
+LINEVOICE fault at 15.37s, asked 15.33s
+ASSERT untraced junction stays open True at (2.92, 0.02, 18.55)
+ASSERT distant scan cannot diagnose True at (0.00, 0.01, 15.00)
+ASSERT scan locates fault True at (3.00, 0.01, 20.70)
+ASSERT seal closes contact True at (2.90, 0.02, 18.55)
+LINEVOICE repair at 20.47s, asked 20.47s
+ASSERT power restored once without reading True at (2.90, 0.02, 18.55)
+ASSERT repeat preserves repair True at (2.90, 0.02, 18.55)
+ASSERT repair preserves seal True at (0.00, 0.01, 25.00)
+FOUNDRY_FAILURES 0
+
+Descent
+ASSERT dead console refuses record True at (2.29, 0.01, 20.70)
+LINEVOICE fault at 28.00s, asked 27.97s
+ASSERT scan locates fault True at (2.29, 0.01, 20.70)
+ASSERT junction needs seal True at (2.82, 0.01, 18.67)
+ASSERT seal closes contact True at (2.85, 0.01, 18.66)
+LINEVOICE repair at 45.60s, asked 45.60s
+ASSERT power restored once without reading True at (2.85, 0.01, 18.66)
+ASSERT repeat preserves repair True at (2.85, 0.01, 18.66)
+ASSERT repair preserves seal True at (0.00, 0.01, 24.91)
+ASSERT six returns True at (0.00, -255.99, -27.12)
+ASSERT return link True at (0.00, 0.01, -8.66)
+FOUNDRY_FAILURES 0
+
+West
+ASSERT dead console refuses record True at (2.29, 0.01, 20.71)
+LINEVOICE fault at 40.97s, asked 40.93s
+ASSERT scan locates fault True at (2.29, 0.01, 20.71)
+ASSERT junction needs seal True at (2.82, 0.01, 18.67)
+ASSERT seal closes contact True at (2.84, 0.01, 18.67)
+LINEVOICE repair at 58.07s, asked 58.07s
+ASSERT power restored once without reading True at (2.84, 0.01, 18.67)
+ASSERT repeat preserves repair True at (2.84, 0.01, 18.67)
+ASSERT repair preserves seal True at (0.00, 0.01, 24.91)
+ASSERT six returns True at (0.00, -255.99, -27.12)
+ASSERT return link True at (0.00, 0.01, -8.66)
+FOUNDRY_FAILURES 0
+
+complete
+FILM decoded open ambience True narration True
+ASSERT dead console refuses record True at (2.29, 0.01, 20.71)
+LINEVOICE fault at 316.90s, asked 316.87s
+ASSERT scan locates fault True at (2.29, 0.01, 20.71)
+ASSERT junction needs seal True at (2.82, 0.01, 18.67)
+ASSERT seal closes contact True at (2.84, 0.01, 18.67)
+LINEVOICE repair at 334.00s, asked 334.00s
+ASSERT power restored once without reading True at (2.84, 0.01, 18.67)
+ASSERT repeat preserves repair True at (2.84, 0.01, 18.67)
+ASSERT repair preserves seal True at (0.00, 0.01, 24.91)
+FILM decoded send ambience True narration True
+FILM decoded end ambience True narration True
+ASSERT six returns True at (0.00, -255.99, -27.12)
+ASSERT return link True at (0.00, 0.01, -8.66)
+FOUNDRY_FAILURES 0
+
+audio-final/route
+ASSERT dead console refuses record True at (2.29, 0.01, 20.70)
+LINEVOICE fault at 28.00s, asked 27.97s
+ASSERT scan locates fault True at (2.29, 0.01, 20.70)
+ASSERT junction needs seal True at (2.82, 0.01, 18.67)
+ASSERT seal closes contact True at (2.85, 0.01, 18.66)
+LINEVOICE repair at 45.60s, asked 45.60s
+ASSERT power restored once without reading True at (2.85, 0.01, 18.66)
+ASSERT repeat preserves repair True at (2.85, 0.01, 18.66)
+ASSERT repair preserves seal True at (0.00, 0.01, 24.91)
+LINEVOICE fault,hilt,repair,east,west,open_line,earth
+AUDIO_FAILURES 0
+FOUNDRY_FAILURES 0

@@ -2,7 +2,7 @@
 
 **[Explore the workflow](docs/workflows/README.md)** · [Watch the opening](golden_knight/validation/echo-open.mp4) · [Hear the narrator](audio/narration-preview.ogg)
 
-A third-person playable story about BX-77 recovering the last signal from Aegis. Boxwrench, the playable knight, has four animation clips and a 39-bone rig. Walk through the lit arch, recover both relay records, imprint the hilt and connect at the dais. Space skips the film. After the reply, return through the rain and descend the illuminated lift. At the lower rail, press F to call six echoes. The `end.webm` memory film follows, then a giant recessed red scanner sweeps across the Sovereign monument. Press F while still to inspect the supplied memory image, then F again to leave and return by the lift. All spaces share one scene.
+A third-person playable story about BX-77 recovering the last signal from Aegis. Boxwrench, the playable knight, has four animation clips and a 39-bone rig. Walk through the lit arch, restore the east feed and recover both relay records. See the [repair walkthrough](golden_knight/review.html#repair) for the current source build. The downloadable preview predates this puzzle. Space skips the film. After the reply, return through the rain and descend the illuminated lift. At the lower rail, press F to call six echoes. The `end.webm` memory film follows, then a giant recessed red scanner sweeps across the Sovereign monument. Press F while still to inspect the supplied memory image, then F again to leave and return by the lift. All spaces share one scene.
 
 [Chapter 04 experience goals and playtest guide](docs/player-experience.md) · [Roadmap](golden_knight/ROADMAP.md)
 

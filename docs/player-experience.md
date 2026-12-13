@@ -2,7 +2,7 @@
 
 **Target** — A 10–15 minute first playthrough through the Foundry, relay hall, processional bridge and lower archive. The player should feel the weight of a machine built to maintain a civilization and discover what it means when nobody answers. Earn the time through observation, decisions and consequences. Let experienced players move faster.
 
-**Playable route** — Read both amber stations with F, imprint the hilt at the right altar and connect at the dais while stowed. After the reply, return past spawn to the lift and descend. Cross the processional bridge and arch to the rail. Press F for six spatial echoes and lights. The end memory film follows, then a giant recessed red scanner passes across the Sovereign monument. Press F while still to inspect the supplied memory image. F closes it and returns control for the ride back. Films are silent picture with separate H3 FX and optional narration WAV stems in StreamingAssets. Space skips; H toggles captions. Packaged movie rendering remains pending final validation. Story dialogue and visual interpretation remain provisional; published lore is recorded separately in [the story guide](boxwrench.md).
+**Playable route** — Trace the dead east feed with V at the console or wall junction. Press F at the altar to the right of the dais to imprint the hilt. With the sword stowed, stand still at the junction near the entrance and press F. Follow the amber pulse to the console. Read both stations in either order with F, then connect at the dais. After the reply, return past spawn to the lift and descend. Cross the processional bridge and arch to the rail. Press F for six spatial echoes and lights. The end memory film follows, then a giant recessed red scanner passes across the Sovereign monument. Press F while still to inspect the supplied memory image. F closes it and returns control for the ride back. Films are silent picture with separate H3 FX and optional narration WAV stems in StreamingAssets. Space skips; H toggles captions. The packaged Linux player decoded all three films with ambience and narration in [the automated route](../golden_knight/validation/repair-checks.txt). Review sync and mix by ear. Story dialogue and visual interpretation remain provisional; published lore is recorded separately in [the story guide](boxwrench.md).
 
 ## Five principles for design reviews
 
@@ -34,9 +34,9 @@ Sample phosphor terminal copy for the opening, subject to playtest.
 > RESPONSES ............ 0
 ```
 
-## First diagnostic vision prototype
+## East feed playtest
 
-Try one broken feed in the existing hall. Scanning reveals direction of flow, the last powered junction and a break. The player follows the conduit and uses the existing interaction to reroute power. A moving pulse reaches the station, its mechanism engages and its status changes. Scanning again confirms continuity. Keep both station orders possible and preserve a working route for comparison.
+Start a new player at the arch without explaining the repair. Watch whether they notice the dark station beside the lit west one. When they scan, ask where they expect power to go. After the switch closes, do they follow the pulse and read the console? Record the first place they stop or retrace their steps. Repeat with a player who finds the altar first.
 
 Use green for diagnostic text and keep BX-77’s optic crimson. Pair color with symbols, labels and motion. Offer a toggle alongside hold, support reduced motion and leave the center of the view clear. Test whether a player can locate and explain the break before adding historical signal overlays or more puzzle types.
 

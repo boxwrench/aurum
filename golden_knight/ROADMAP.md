@@ -2,7 +2,13 @@
 
 **Current milestone — Aegis Goes Quiet.** The playable route now continues from the relay through rain to a processional bridge and arch, down to six echoes and a memory of the Schiltron Sovereign. Each chapter should let players discover a part of the lore through an action. This remains a playable interpretation of chapter 04. The [story and style guide](../docs/boxwrench.md) distinguishes published events from our choices.
 
-## Echo sequence · current review
+## East feed · local build 592030b
+
+[Watch the repair](review.html#repair) or [review the automated checks](validation/repair-checks.txt). BX-77 can now trace the east fault, imprint the hilt and close the wall switch. The pulse leads back to a newly readable station. The west record works before or after the repair.
+
+Next, run the [blind playtest](../docs/player-experience.md#east-feed-playtest). Check whether the player notices the unlit console, finds the junction and returns to read the record without coaching. Listen for both new lines against the hall ambience before tuning the mix.
+
+## Echo sequence · public preview
 
 [Review the echo sequence](review.html#echo). After linking the relay, return past spawn and descend the lift. Cross the bridge and arch to the lower rail. F starts six echo lights; the end memory film follows, then a giant recessed red scanner passes across the monument. F while still opens the supplied image; F again closes it. The upper relay state persists through the trip. The [e1ca020 Linux checks](validation/echo-checks.txt) cover the extracted player, all three film decodes and both record orders.
 
