@@ -150,6 +150,7 @@ def main(src, out):
     write(out, "scan_off", peak_to(el.scan_off(), -8.0))
     write(out, "scan_flow", peak_to(el.scan_flow(), -12.0), wav=True)
     write(out, "scan_break", peak_to(el.scan_break(), -8.0))
+    write(out, "echo_lamp", peak_to(el.echo_lamp(), -6.0))
 
 
 if __name__ == "__main__":

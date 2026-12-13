@@ -10,7 +10,7 @@ import numpy as np
 SR = 48000
 PULSE = 2 * np.pi / 2.5
 REQUIRED = ["draw/draw", "draw/stow", "scan_on", "scan_off", "scan_flow", "scan_break", "poll_ping", "poll_listen", "lamp_crackle", "motor_stall", "reactor", "relay_body", "relay_boom", "rain_open", "rain_sheltered",
-            "keep", "steam", "lamp", "terminal"]
+            "keep", "steam", "lamp", "terminal", "echo_lamp"]
 BEDS = ["rain_open", "rain_sheltered", "keep", "steam"]
 LOOPS = ["scan_flow", "reactor", "relay_body", "lamp", "terminal", "rain_open", "rain_sheltered", "keep", "steam"]
 
@@ -74,6 +74,26 @@ def check_assets(root):
             n = len(load(p))
             if n != round(PULSE * SR):
                 fails.append(f"{name} is {n} samples, want {round(PULSE * SR)}")
+    p = find(root, "echo_lamp")
+    if p:
+        fails += strike_fails(load(p).mean(1), "echo_lamp")
+    return fails
+
+
+def strike_fails(x, name):
+    """The Sovereign's gallery lamps strike: no single tone in the beep range may carry the sound (the old
+    ping held 90 % of its energy within 25 Hz of 1.32 kHz, which read as a toy beep), and the hall tail must
+    die out before the clip ends."""
+    fails = []
+    spec = np.abs(np.fft.rfft(x)) ** 2
+    hz = np.fft.rfftfreq(len(x), 1 / SR)
+    peak = hz[hz > 300][spec[hz > 300].argmax()]
+    share = spec[np.abs(hz - peak) <= 25].sum() / spec.sum()
+    if share > 0.15:
+        fails.append(f"{name}: {100 * share:.0f} % of its energy within 25 Hz of {peak:.0f} Hz; it reads as a beep")
+    tail = 20 * np.log10(np.abs(x[-int(0.05 * SR):]).max() / np.abs(x).max() + 1e-12)
+    if tail > -45:
+        fails.append(f"{name}: last 50 ms at {tail:.0f} dB re peak, want <= -45 (cut tail)")
     return fails
 
 

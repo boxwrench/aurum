@@ -60,6 +60,8 @@ Every source is tagged with one of four buses: **Steps** (boots and armour), **W
 
 `CueLatch` adopts the first state it sees without a sound, then voices only later changes. A checkpoint that restores two records and the link starts quiet. The roll call plays once, 1.5 s into a new game, and only when nothing has been recovered: six pings on the audio clock, each answered by line hiss, then the rain swells.
 
+In the archive, each of the six galleries strikes its lamps with `echo_lamp`: a contactor clunk, a roll of arc tubes catching along the row, and mains hum in a long stone-hall tail. Each gallery is pitched a step lower and has its own source, so tails overlap rather than cut. It replaced a reused roll-call ping that read as a toy beep; `test_prep.py` fails any strike whose energy sits in one tone. [A/B: old ping, then the new strikes, each into the end film](sovereign-lamps-ab.ogg).
+
 ## Neglect
 
 The far-left amber lamp fails in bursts of two to five dips. Its halo goes out during each dip, and every dip has its own crackle. A motor high on the east wall tries and stalls every 25–45 s. Both are World sources and run whatever the story state.

@@ -161,3 +161,40 @@ def scan_break(sec=0.3):
     gate = (np.floor(tt * 40) % 3 != 1).astype(float) * np.exp(-tt / 0.12)
     buzz = np.sign(np.sin(2 * np.pi * 220 * tt)) * 0.3
     return filt(buzz + rng.standard_normal(len(tt)) * 0.4, "bandpass", [1200, 5000], 2) * gate
+
+
+def echo_lamp(sec=2.8):
+    """One far Sovereign gallery striking its lamps: a contactor's heavy clunk, a roll of arc tubes catching
+    along the row over the shader's 0.58 s sweep, and their mains hum, a long way off in a stone hall.
+    Nothing in it holds a pitch, so it never reads as a beep. Unity pitches it lower for each farther gallery."""
+    from scipy.signal import fftconvolve
+    tt = t(sec)
+    n = len(tt)
+    dry = np.zeros(n)
+    k = int(0.4 * SR)
+    tk = tt[:k]
+    thud = filt(rng.standard_normal(k), "lowpass", 220) * np.exp(-tk / 0.03)
+    body = modal([58, 97, 151, 233], [.09, .06, .035, .02], [1, .6, .35, .2], 0.4)
+    click = filt(rng.standard_normal(k), "highpass", 2500) * np.exp(-tk / 0.004)
+    dry[:k] += 1.3 * thud / np.abs(thud).max() + 0.45 * body / np.abs(body).max() + 0.6 * click / np.abs(click).max()
+    m = int(0.14 * SR)
+    tm = tt[:m]
+    for i, at in enumerate(np.sort(rng.uniform(0.06, 0.58, 7))):
+        s = int(at * SR)
+        tick = filt(rng.standard_normal(m), "bandpass", [800, 4500], 2) * np.exp(-tm / 0.008)
+        arc = filt(rng.standard_normal(m), "bandpass", [90, 400], 2) * np.exp(-tm / 0.05)
+        dry[s:s + m] += (1.0 * tick / np.abs(tick).max() + 0.4 * arc / np.abs(arc).max()) * (0.55 - 0.05 * i)
+    swell = np.clip((tt - 0.08) / 0.3, 0, 1) * np.exp(-np.maximum(tt - 0.4, 0) / 0.45)
+    hum = np.tanh(1.8 * sum(a * np.sin(2 * np.pi * 100 * h * tt + rng.uniform(0, 6.28)) for h, a in [(1, .5), (2, .3), (3, .1)]))
+    grit = filt(rng.standard_normal(n), "bandpass", [150, 1200], 2)
+    dry += (0.06 * filt(hum, "lowpass", 500, 2) + 0.05 * grit / np.abs(grit).max()) * swell
+    dry = filt(dry, "lowpass", 6500, 2)                      # air between BX-77 and the far galleries
+    ir_t = t(2.4)
+    ir = rng.standard_normal(len(ir_t)) * np.exp(-ir_t / 0.38)
+    ir = filt(ir, "lowpass", 3200, 2)
+    ir = np.concatenate([np.zeros(int(0.035 * SR)), ir])    # pre-delay off the far wall
+    wet = fftconvolve(dry, ir)[:n]
+    out = 0.55 * dry / np.abs(dry).max() + wet / np.abs(wet).max()
+    f = int(0.5 * SR)
+    out[-f:] *= np.cos(np.linspace(0, np.pi / 2, f)) ** 2
+    return out

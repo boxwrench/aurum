@@ -33,6 +33,8 @@ public sealed class SovereignLift : MonoBehaviour {
     public int Replies {get;private set;}
     public bool Calling {get;private set;}
     AudioSource echo;
+    // One source per gallery, so each strike's hall tail rings under the next instead of being cut.
+    public readonly AudioSource[] Lamps=new AudioSource[6];
     public Material throne;
     public bool Watching {get;private set;}
     float scan;
@@ -70,9 +72,7 @@ public sealed class SovereignLift : MonoBehaviour {
         if(elapsed>=7.4f){Scan(dt);return;}
         elapsed+=dt;
         while(Replies<6&&elapsed>=delays[Replies]){
-            echo.panStereo=Replies%2==0?.48f:-.48f;
-            echo.pitch=1-.083f*Replies;
-            echo.Play();
+            Lamps[Replies].Play();
             Replies++;
         }
         for(int i=0;i<Replies;i++){
@@ -90,6 +90,14 @@ public sealed class SovereignLift : MonoBehaviour {
         echo.playOnAwake=false;
         echo.clip=Resources.Load<AudioClip>("Audio/poll_ping");
         AudioLevels.Tag(echo,Bus.Signal,.54f);
+        var strike=Resources.Load<AudioClip>("Audio/echo_lamp");
+        for(int i=0;i<6;i++){
+            var lamp=Lamps[i]=lower.AddComponent<AudioSource>();
+            lamp.playOnAwake=false;lamp.clip=strike;
+            lamp.panStereo=i%2==0?.48f:-.48f;
+            lamp.pitch=1-.083f*i;
+            AudioLevels.Tag(lamp,Bus.World,.6f);
+        }
         Entry(0);Gate(0);
         player=GetComponent<Courtyard>();
         motor=GetComponent<CharacterController>();

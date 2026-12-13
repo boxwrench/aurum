@@ -333,6 +333,7 @@ public class FoundryBench : MonoBehaviour {
             if(Environment.GetEnvironmentVariable("AURUM_RIDE")=="1")StudyFrame($"echo-{f:D3}.png");
         }
         Check("six returns",!lift.Calling&&lift.Watching&&lift.Replies==6&&!lift.Reading);
+        Check("gallery lamps strike on their own sources",System.Linq.Enumerable.All(lift.Lamps,l=>l&&l.clip&&l.clip.name=="echo_lamp")&&System.Linq.Enumerable.Count(System.Linq.Enumerable.Distinct(lift.Lamps))==6);
         while(GetComponent<Courtyard>().Film.Playing)yield return null;
         if(ChapterFilm.Test)Check("three films decoded",GetComponent<Courtyard>().Film.Seen==3&&GetComponent<Courtyard>().Film.Soundscapes==3);
         lift.Read();Check("memory",lift.Reading&&lift.memory&&lift.memory.width==1672&&lift.memory.height==941);
