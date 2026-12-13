@@ -5,8 +5,8 @@
 - Native Sculta caps imported meshes at 200K faces. Decimate first (`tools/blender_decimate.py`).
 - Clipen needs Homebrew and Jolteon/Rootcause need Cargo: neither is installed.
 
-## TRELLIS (image to 3D, `/ai/trellis-studio/runtime/trellis-cli`)
-- Use the FULL-precision models in `/ai/trellis-studio/models` (q4 is not worth the speed loss, per the user).
+## TRELLIS (image to 3D, `$TRELLIS_HOME/runtime/trellis-cli`)
+- Use the FULL-precision models in `$TRELLIS_HOME/models`.
 - Pin the GPU with `GGML_VK_VISIBLE_DEVICES=<0|1>` and `--gpu 0`. Both are R9700s now; SETUP.md's map is stale.
 - ~4 min per run at `--res 1024`. Helper: `tools/run_trellis.sh`.
 - One crop in, one mesh out. It is right about the side it sees and invents the rest: front-only invents the back and a cleaver-shaped sword; back-only gives the backpack + wrench but invents the front. The 3/4 view is the best single input.

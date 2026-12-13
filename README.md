@@ -12,7 +12,7 @@ A third-person playable story about BX-77 recovering the last signal from Aegis.
 
 ## Start here
 
-For ongoing work, read the [agent handoff](docs/HANDOFF.md) and [implementation plan](docs/IMPLEMENTATION.md) before editing the shared workspace.
+See the [implementation guide](docs/IMPLEMENTATION.md) for the development and testing workflow.
 
 For source work, install Git LFS before cloning so Blender and Unity receive the model binaries.
 
@@ -25,7 +25,7 @@ python3 tools/check_aurum.py
 
 For an existing clone, run `git lfs pull` before opening Unity. GitHub Actions checks the LFS objects and source handoff on pushes to main and on pull requests.
 
-- **Play on Linux x86-64.** Extract the complete `golden_knight/Aurum-e1ca020-Linux.tar.gz` release and run `./Aurum-e1ca020/Aurum.x86_64` from the extraction directory. If the archive is absent, [build the player](docs/development.md).
+- **Play on Linux x86-64.** [Download Six Echoes](https://github.com/boxwrench/aurum/releases/download/v0.1.0-preview.1/Aurum-v0.1.0-preview.1-Linux.tar.gz), extract the entire folder and run `./Aurum/Aurum.x86_64`. The [release page](https://github.com/boxwrench/aurum/releases/tag/v0.1.0-preview.1) includes checksums and a Unity source bundle.
 - **Edit the game.** Open [Courtyard](golden_knight/Courtyard/README.md) with Unity **6000.0.85f2**. Load `Assets/Foundry.unity` and press Play. The knight and buildings appear at runtime.
 - **Edit Boxwrench.** Start with [V7 in Blender](golden_knight/v7/README.md). Keep V6 available for the import comparison.
 

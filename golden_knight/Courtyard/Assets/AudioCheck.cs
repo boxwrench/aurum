@@ -71,7 +71,7 @@ public sealed class AudioCheck : MonoBehaviour {
         Check("poll skipped with progress",!Poll.ShouldPoll(1,false)&&!Poll.ShouldPoll(0,true)&&Poll.ShouldPoll(0,false));
     }
     // Sources the runtime owner creates (SovereignLift's latch on the hero and winch on the counterweight).
-    // They join a bus when the runtime calls AudioLevels.Tag; see docs/handoff-scan.md. A new untagged source fails.
+    // They join a bus when the runtime calls AudioLevels.Tag; see docs/diagnostic-vision.md. A new untagged source fails.
     static readonly string[] RuntimeSources={"Aurum","Counterweight"};
     // A bus at zero silences exactly its own sources, loops and one-shots alike, and tests never save levels.
     IEnumerator LevelTest(){

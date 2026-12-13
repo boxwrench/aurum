@@ -21,10 +21,10 @@ The player loads prepared audio from [Resources/Audio](../golden_knight/Courtyar
 
 ## Reproduce the library
 
-Run from the audio branch root with Python 3.12, NumPy, SciPy and FFmpeg with libvorbis. This example builds an isolated copy first. On Nautilus the existing Python is shown below.
+Run from the repository root with Python 3.12, NumPy, SciPy and FFmpeg with libvorbis. This example builds an isolated copy first. Activate the Python environment first.
 
 ```sh
-PY=/ai/environments/comfyui-rocm714/bin/python
+PY=python3
 clips=golden_knight/Courtyard/Assets/Resources/Audio
 fresh=$(mktemp -d)
 "$PY" -I audio/prep.py audio/source "$fresh"
@@ -37,7 +37,7 @@ diff -qr -x '*.meta' "$clips" "$fresh"
 
 ## Regenerate audition candidates
 
-Optional. [run_sa3.sh](spike/run_sa3.sh) starts the workstation’s ROCm ComfyUI on loopback port 8199. Check the port is free first. It expects `/ai/comfyui`, the environment above, the Stable Audio 3 Small-SFX checkpoint and the T5Gemma encoder described in the [primer](../docs/primer/audio.md). GPU defaults to 1. Each round uses distinct output paths.
+Optional. [run_sa3.sh](spike/run_sa3.sh) starts the workstation’s ROCm ComfyUI on loopback port 8199. Check the port is free first. Set `COMFYUI_HOME` to your ComfyUI checkout and `COMFYUI_PYTHON` to its Python executable. It needs the Stable Audio 3 Small-SFX checkpoint and the T5Gemma encoder described in the [primer](../docs/primer/audio.md). GPU defaults to 1. Each round uses distinct output paths.
 
 ```sh
 GPU=1 OUT=out_ai audio/spike/run_sa3.sh
@@ -54,7 +54,7 @@ The full recording starts at spawn. The legacy mark `leftSpawn` denotes leaving 
 
 ## Level buses
 
-Every source is tagged with one of four buses: **Steps** (boots and armour), **World** (rain, beds, steam, pipes, lamp, motor), **Signal** (reactor, relay, station reads, the roll call, narration) and **Scan** (diagnostic vision). `AudioLevels.Tag` adds a `LeveledSource` that sets `volume = Base × bus level` each frame. Scripts write `Base`, never `volume`. The audio check fails on an untagged source. Levels persist as `Aurum.Level.<Bus>`; there is no settings screen yet ([handoff](../docs/handoff-scan.md)).
+Every source is tagged with one of four buses: **Steps** (boots and armour), **World** (rain, beds, steam, pipes, lamp, motor), **Signal** (reactor, relay, station reads, the roll call, narration) and **Scan** (diagnostic vision). `AudioLevels.Tag` adds a `LeveledSource` that sets `volume = Base × bus level` each frame. Scripts write `Base`, never `volume`. The audio check fails on an untagged source. Levels persist as `Aurum.Level.<Bus>`; there is no settings screen yet ([diagnostic vision](../docs/diagnostic-vision.md)).
 
 ## Story cues survive a restore
 
@@ -73,7 +73,7 @@ V toggles it on a tap and shows it while held. The open and close sounds are 2D.
 BX-77 narrates the three chapter films in a vocoded voice: [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) speech through a 16-band sawtooth channel vocoder, ported from the project owner's vocoder workbench with its Centurion preset: 80 Hz carrier, clarity 0.25, 0.86× speed, 350 ms pauses. [narration.json](narration.json) holds the lines and settings; `|` in a line inserts a pause. [Hear each film's sound with narration](narration-preview.ogg) at game levels, or watch [the helmet clip](narrator-demo.mp4).
 
 ```sh
-K=/ai/environments/kokoro/bin/python        # Python 3.12, kokoro 0.9.4, CPU PyTorch; weights in /ai/huggingface
+K=.venv-kokoro/bin/python        # Python 3.12, kokoro 0.9.4, CPU PyTorch
 "$K" -I audio/narrator.py say "Six echoes. | All of them mine." -o take.wav     # audition a line
 "$K" -I audio/narrator.py say "..." --carrier 70 --clarity .35                  # try settings (or --dry)
 "$K" -I audio/narrator.py render                                                # write StreamingAssets/{open,send,end}.wav
@@ -81,7 +81,7 @@ K=/ai/environments/kokoro/bin/python        # Python 3.12, kokoro 0.9.4, CPU PyT
 "$PY" -I audio/narrator_clip.py                 # helmet clip with the sweeping optic
 ```
 
-The game loads `<film>.wav` beside each film. Each line starts after 0.5 s and must end before the caption does, 0.55 s before the picture ends. Lines are matched at −17 dB speech level, under a −1 dBFS peak, and sit 10–13 dB above the H3 stems. Renders are deterministic: seed 42, pinned model revision, one CPU thread. To recreate the environment: `python3.12 -m venv /ai/environments/kokoro`, then `pip install torch --index-url https://download.pytorch.org/whl/cpu` and `pip install kokoro soundfile scipy`. Kokoro fetches its weights and an English spaCy model on first use. To check the player loads them, run a descent with films (`-aurumDescent -aurumCinema`) and pass its log: `audio/test_narrator.py --log cinema.log`.
+The game loads `<film>.wav` beside each film. Each line starts after 0.5 s and must end before the caption does, 0.55 s before the picture ends. Lines are matched at −17 dB speech level, under a −1 dBFS peak, and sit 10–13 dB above the H3 stems. Renders are deterministic: seed 42, pinned model revision, one CPU thread. To recreate the environment: `python3.12 -m venv .venv-kokoro && source .venv-kokoro/bin/activate`, then `pip install torch --index-url https://download.pytorch.org/whl/cpu` and `pip install kokoro==0.9.4 soundfile scipy`. Kokoro fetches its weights and an English spaCy model on first use. To check the player loads them, run a descent with films (`-aurumDescent -aurumCinema`) and pass its log: `audio/test_narrator.py --log cinema.log`.
 
 ### Master volume
 
